@@ -50,7 +50,7 @@ const ctx = {
 (async () => {
   fs.mkdirSync(UD, { recursive: true });
   const t = register(ctx);
-  const r = t.create({ name: 'Plantage réel', base: 'fake', kind: 'character', trigger: 'rsa woman', fake: { msPerStep: 25, ...FAKE } });
+  const r = t.create({ name: 'Plantage réel', base: 'fake', kind: 'character', trigger: 'jde woman', fake: { msPerStep: 25, ...FAKE } });
   if (!r.ok) throw new Error(`création refusée : ${r.error}`);
   t.update(r.id, { steps: STEPS, settings: { saveEvery: 10, sampleEvery: 0 } });
   t.addImages(r.id, [SET]);

@@ -424,7 +424,7 @@ function testCatalog() {
   check('« Complète » : aucune capacité, aucune pièce, une raison fr / en', cat('ltx-dev').caps.length === 0 && !cat('ltx-dev').needs && !cat('ltx-dev').condCaps
     && cat('ltx-dev').blocked.code === 'recipe' && /recette/.test(cat('ltx-dev').blocked.note.fr) && /recipe/.test(cat('ltx-dev').blocked.note.en));
   check('versions nommées par ce qu’elles sont, en français et en anglais', ['compact', 'compact50', 'full', 'complete'].every((k) => RULES.VERSIONS[k].tag.fr && RULES.VERSIONS[k].tag.en
-    && RULES.VERSIONS[k].desc.fr && RULES.VERSIONS[k].desc.en) && RULES.VERSIONS.compact.tag.fr === 'Compacte' && RULES.VERSIONS.full.tag.fr === 'Pleine'
+    && RULES.VERSIONS[k].desc.fr && RULES.VERSIONS[k].desc.en) && RULES.VERSIONS.compact.tag.fr === 'Normale' && RULES.VERSIONS.compact.recommended === true && RULES.VERSIONS.full.tag.fr === 'Pour entraîner'
     && RULES.VERSIONS.complete.tag.fr === 'Complète (non distillée)' && RULES.QUANT_LABEL.full.fr === 'Pleine' && RULES.QUANT_LABEL.compact.fr === 'Compacte');
   check('mémoire mesurée au catalogue : compacte ≈ 40 Go, pleine ≈ 71 Go, marge de 16 Go, réglages de la mesure',
     cat('ltx-int8').mem.peakGB === 40 && cat('ltx-int8').mem.basis === 'measured' && cat('ltx-nvfp4').mem.peakGB === 40 && cat('ltx-nvfp4').mem.basis === 'measured'
@@ -477,13 +477,13 @@ async function testVersions() {
   check('clés : int8, nvfp4, pleine, complète (bf16 et int8), autre', m.int8.key === 'ltx-int8' && m.nvfp4.key === 'ltx-nvfp4' && m.full.key === 'ltx-full'
     && m.dev.key === 'ltx-dev' && m.devInt8.key === 'ltx-dev' && m.custom.key === 'ltx-other', Object.fromEntries(Object.entries(m).map(([k, x]) => [k, x.key])));
   check('version résolue par le scanner (l’interface ne devine rien par le nom) : étiquette et phrase fr / en',
-    m.int8.version.key === 'compact' && m.int8.version.kind === 'compact' && m.int8.version.tag.fr === 'Compacte' && m.int8.version.tag.en === 'Compact'
-    && m.nvfp4.version.key === 'compact50' && m.nvfp4.version.kind === 'compact' && m.nvfp4.version.tag.fr === 'Compacte · RTX 50'
-    && m.full.version.key === 'full' && m.full.version.kind === 'full' && m.full.version.tag.fr === 'Pleine' && m.full.version.tag.en === 'Full'
-    && /bf16/.test(m.full.version.desc.fr) && /bf16/.test(m.full.version.desc.en)
+    m.int8.version.key === 'compact' && m.int8.version.kind === 'compact' && m.int8.version.tag.fr === 'Normale' && m.int8.version.tag.en === 'Normal' && m.int8.version.recommended === true
+    && m.nvfp4.version.key === 'compact50' && m.nvfp4.version.kind === 'compact' && m.nvfp4.version.tag.fr === 'Plus rapide' && !m.nvfp4.version.recommended
+    && m.full.version.key === 'full' && m.full.version.kind === 'full' && m.full.version.tag.fr === 'Pour entraîner' && m.full.version.tag.en === 'For training'
+    && /LoRA/.test(m.full.version.desc.fr) && /LoRA/.test(m.full.version.desc.en)
     && m.dev.version.kind === 'complete' && m.dev.version.tag.fr === 'Complète (non distillée)' && m.dev.version.tag.en === 'Complete (not distilled)'
     && m.custom.version === null && m.teInt8.version === null && m.minimax.version === null);
-  check('« Pleine » : libellé fr / en, prête, proposable à la main pour les quatre usages vidéo', m.full.label.fr === 'LTX 2.5 · Pleine' && m.full.label.en === 'LTX 2.5 · Full'
+  check('« Pleine » : libellé fr / en, prête, proposable à la main pour les quatre usages vidéo', m.full.label.fr === 'LTX 2.5 · Pour entraîner' && m.full.label.en === 'LTX 2.5 · For training'
     && m.full.status === 'ready' && VIDEO.every((c) => m.full.caps.includes(c) && inv.capabilities[c].options.includes(m.full.id))
     && resolveIn(inv, m.full.id, ['text-to-video']).id === m.full.id && m.full.baseKey === 'ltx' && m.full.blocked === null, [m.full.label, m.full.status, m.full.caps]);
   check('« Auto » ne change pas dans cette étape : la compacte int8 reste le défaut des quatre usages', VIDEO.every((c) => inv.capabilities[c].default === m.int8.id),
@@ -491,7 +491,7 @@ async function testVersions() {
   check('ordre des choix : int8, nvfp4, pleine, autre', inv.capabilities['text-to-video'].options.join() === [m.int8.id, m.nvfp4.id, m.full.id, m.custom.id].join(),
     inv.capabilities['text-to-video'].options.map((id) => inv.models.find((x) => x.id === id).key));
   check('le libellé et la phrase de la compacte gardent « LTX 2.5 » ; la phrase dit « mémoire », plus « mémoire vidéo »', m.int8.label.fr === 'LTX 2.5'
-    && /24 Go de mémoire\.$/.test(m.int8.desc.fr) && /24 GB of memory\.$/.test(m.int8.desc.en) && m.nvfp4.label.fr === 'LTX 2.5 · RTX 50');
+    && /24 Go de mémoire\.$/.test(m.int8.desc.fr) && /24 GB of memory\.$/.test(m.int8.desc.en) && m.nvfp4.label.fr === 'LTX 2.5 · Plus rapide');
 
   // --- le modèle complet (« dev ») : reconnu, nommé, jamais proposé
   for (const [k, d] of [['bf16', m.dev], ['int8', m.devInt8]]) {
@@ -648,7 +648,7 @@ async function testVersions() {
     && same(S.memOf({ vramGB: 21 }, RULES.CATALOG.find((c) => c.key === 'ltx-int8'), undefined), { gb: 21, basis: 'catalog', at: null })
     && S.memOf({ vramGB: 21 }, RULES.CATALOG.find((c) => c.key === 'ltx-int8'), '109.7').gb === 40
     && S.memOf({ vramGB: 21 }, RULES.CATALOG.find((c) => c.key === 'minimax'), 109.7).basis === 'catalog');
-  // images mesurées sur la RTX Spark le 19/11/2026, à côté d'un entraînement (SPEC §8.7) : leur pic avec la taille de la
+  // images mesurées sur le PC d’essai le 19/11/2026, à côté d'un entraînement (SPEC §8.7) : leur pic avec la taille de la
   // mesure (une image : pas de nombre d'images) ; une machine sans la place (pic + 16) garde le chiffre réglé pour 24 Go
   const catKlein = RULES.CATALOG.find((c) => c.key === 'flux2-klein9b'), catQwen = RULES.CATALOG.find((c) => c.key === 'qwen-image21');
   check('memOf (pure), images mesurées : Klein ≈ 29 en 1344 × 768, Qwen-Image 2.1 ≈ 23 en 2720 × 1536 à 94 Go ; 24 Go : 22 et 17 du catalogue',
@@ -937,15 +937,15 @@ async function testAuto() {
       const cat = await br.catalog({});
       const t2v = cat.types.find((t) => t.type === 't2v').params.find((p) => p.id === 'model').choices;
       const by = (id) => t2v.find((c) => c.value === id);
-      check(`mia_catalog (${lang}) : chaque version porte son nom et sa mémoire estimée`, !!by(ids.int8) && by(ids.int8).version === (lang === 'en' ? 'Compact' : 'Compacte') && by(ids.int8).memoryGB === 40
-        && by(ids.nvfp4).version === (lang === 'en' ? 'Compact · RTX 50' : 'Compacte · RTX 50') && by(ids.full).version === (lang === 'en' ? 'Full' : 'Pleine') && by(ids.full).memoryGB === 71
+      check(`mia_catalog (${lang}) : chaque version porte son nom et sa mémoire estimée`, !!by(ids.int8) && by(ids.int8).version === (lang === 'en' ? 'Normal' : 'Normale') && by(ids.int8).memoryGB === 40
+        && by(ids.nvfp4).version === (lang === 'en' ? 'Faster' : 'Plus rapide') && by(ids.full).version === (lang === 'en' ? 'For training' : 'Pour entraîner') && by(ids.full).memoryGB === 71
         && by('auto') && !('memoryGB' in by('auto')), t2v);
       check(`mia_catalog (${lang}) : le modèle complet n’est dans aucun choix d’aucun bloc`, cat.types.every((t) => (t.params || []).every((p) => !(p.choices || []).some((c) => c.value === at(inv, 'dev').id
         || /non distillée|not distilled/i.test(String(c.label))))));
       check(`mia_catalog (${lang}) : il figure dans « notOffered », avec sa raison`, cat.notOffered.length === 1 && cat.notOffered[0].label === (lang === 'en' ? 'LTX 2.5 · Complete (not distilled)' : 'LTX 2.5 · Complète (non distillée)')
         && (lang === 'en' ? /recipe is not validated/ : /recette de calcul n’est pas validée/).test(cat.notOffered[0].reason), cat.notOffered);
       check(`mia_catalog (${lang}) : machine.memoryGB, et le défaut de chaque usage avec sa mémoire`, cat.machine.memoryGB === 94
-        && cat.capabilities['text-to-video'].default === (lang === 'en' ? 'LTX 2.5 · Full' : 'LTX 2.5 · Pleine') && cat.capabilities['text-to-video'].memoryGB === 71
+        && cat.capabilities['text-to-video'].default === (lang === 'en' ? 'LTX 2.5 · For training' : 'LTX 2.5 · Pour entraîner') && cat.capabilities['text-to-video'].memoryGB === 71
         && cat.capabilities['3d-to-real'].default === 'LTX 2.5' && cat.capabilities['3d-to-real'].memoryGB === 40, [cat.machine, cat.capabilities['text-to-video'], cat.capabilities['3d-to-real']]);
     }
     // le service tel que Mia le crée (sans option) : « Auto » reste la compacte, même avec 109,7 Go retenus
@@ -1208,20 +1208,20 @@ async function testTexts() {
   try { variantOf = await loadVariantOf(); } catch (e) { check('profiles.js se charge hors de la fenêtre (variantOf)', false, e.message); }
   if (variantOf) {
     const full = variantOf({ ...LTX_FULL, version: RULES.VERSIONS.full });
-    check('variantOf : la version du scanner l’emporte — « Pleine » et sa phrase, pas « Standard »', same(full, { tag: 'Pleine', desc: RULES.VERSIONS.full.desc.fr }), full);
+    check('variantOf : la version du scanner l’emporte — « Pleine » et sa phrase, pas « Standard »', same(full, { tag: 'Pour entraîner', desc: RULES.VERSIONS.full.desc.fr }), full);
     check('variantOf : même un nom qui dit « nvfp4 » suit la version du scanner (l’écran ne devine rien par le nom)',
       same(variantOf({ file: FK.FILE.nvfp4, baseKey: 'ltx', version: { tag: { fr: 'Pleine', en: 'Full' }, desc: { fr: 'x', en: 'y' } } }), { tag: 'Pleine', desc: 'x' })
       && same(variantOf({ file: FK.FILE.int8, baseKey: 'ltx', version: { tag: { fr: 'Compacte', en: 'Compact' } } }), { tag: 'Compacte', desc: '' }));
     check('variantOf : une version sans famille connue est rendue quand même', same(variantOf({ file: 'x.safetensors', version: RULES.VERSIONS.complete }),
       { tag: 'Complète (non distillée)', desc: RULES.VERSIONS.complete.desc.fr }));
     check('variantOf sans version (inventaire d’avant, autre famille) : repli sur les variantes du profil de famille, comme avant',
-      variantOf(LTX_INT8).tag === 'Standard' && variantOf({ ...LTX_INT8, file: FK.FILE.nvfp4 }).tag === 'Rapide' && variantOf({ ...LTX_INT8, version: null }).tag === 'Standard'
-      && variantOf({ ...LTX_INT8, version: {} }).tag === 'Standard' && variantOf({ file: 'inconnu.safetensors' }) === null,
+      variantOf(LTX_INT8).tag === 'Normale' && variantOf({ ...LTX_INT8, file: FK.FILE.nvfp4 }).tag === 'Plus rapide' && variantOf({ ...LTX_INT8, version: null }).tag === 'Normale'
+      && variantOf({ ...LTX_INT8, version: {} }).tag === 'Normale' && variantOf({ file: 'inconnu.safetensors' }) === null,
       [variantOf(LTX_INT8), variantOf({ ...LTX_INT8, file: FK.FILE.nvfp4 })]);
     // témoin : sans la ligne qui lit m.version, ce banc le voit (la pleine redeviendrait « Standard »)
     const without = await loadVariantOf((s) => s.replace(/^\s*if \(m && m\.version && m\.version\.tag\) return[^\n]*\n/m, ''));
     check('témoin — sans la lecture de m.version, la pleine serait nommée « Standard » : le contrôle ci-dessus le verrait',
-      without({ ...LTX_FULL, version: RULES.VERSIONS.full }).tag === 'Standard');
+      without({ ...LTX_FULL, version: RULES.VERSIONS.full }).tag === 'Normale');
   }
   // une seule règle de place : la bibliothèque et la palette n'ont plus de seuils en dur
   const dup = ['ui/library.js', 'graph/palette.js'].filter((rel) => /v < 8\b|v < 16\b|1e9\) \/ 2 \*\* 30/.test(read(rel)) || !/from '\.\.\/nodes\/memory\.js'/.test(read(rel)));

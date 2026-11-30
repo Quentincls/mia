@@ -7,7 +7,7 @@
 //     frame (padded, never cropped), looped over the whole shot and given as an IC-LoRA guide at frame 0.
 //   MiniMax H3 (when chosen): first + last frame, turbo 8 steps, 24 fps (adapted from one of the author's tests).
 //     The sheet is ignored with MiniMax (note).
-//     « Rendu » (Model block, catalog `h3mode`, checked on the GPU 25/11 on the Spark, same shot each time):
+//     « Rendu » (Model block, catalog `h3mode`, checked on the GPU 25/11 on the test PC, same shot each time):
 //       standard = turbo lightx2v 8 steps (as before, 487 s) · pika = Pika H3 Flex LoRA, lcm, the 6 sigmas of the
 //       Comfy-Org template (354 s) · fast / draft = pi-H3 DWD adapter 4 / 2 steps (pi-Flow Scheduler, sigma shift
 //       12 / 3, the adapter predicts the pixels at the last step: « DWD Decode » instead of the VAE decode; 267 / 143 s).
@@ -37,7 +37,7 @@ const PAN2 = require('./pan2.js');
 const LTX_INT8 = 'ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors';
 const MINIMAX_INT8 = 'minimax_h3_fl2va_pruned_int8_convrot.safetensors';
 // « Rendu » of MiniMax H3 (catalog `h3mode`): the files each one needs, its steps, and the share of a standard run it
-// takes once the model is loaded (GPU 25/11, Spark: ≈ 70 s of loading, then ≈ 46 s a step at 704×1248×124)
+// takes once the model is loaded (GPU 25/11, test PC: ≈ 70 s of loading, then ≈ 46 s a step at 704×1248×124)
 const H3_MODES = {
   standard: { steps: 8, share: 1 },
   pika: { steps: 6, share: 0.75, lora: 'pika_h3_flex_fl2va_comfy_bf16.safetensors', name: 'Pika H3 Flex',
@@ -137,7 +137,9 @@ function keyFrames(frames, n, grid8 = false) {
 }
 
 /** The MiniMax « Rendu » asked for (catalog `h3mode`), standard when unknown. */
-const h3ModeOf = (x) => (H3_MODES[x.params && x.params.h3mode] ? x.params.h3mode : 'standard');
+// « Style Pika » (réglage à part depuis le 27/11/2026) l'emporte ; un ancien h3mode = "pika" vaut toujours Pika.
+const h3ModeOf = (x) => (x.params && x.params.pika === true && H3_MODES.pika ? 'pika'
+  : (H3_MODES[x.params && x.params.h3mode] ? x.params.h3mode : 'standard'));
 
 /**
  * Turns the minimax_i2v template (standard: turbo LoRA « 2 », res_multistep « 10 », 8-step scheduler « 11 », VAE

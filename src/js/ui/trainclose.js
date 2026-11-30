@@ -43,7 +43,7 @@ let current = null;            // one box at a time (a second × while it is sho
 export function askTrainingClose(training, answer, { askMs = ASK_MS } = {}) {
   const s = L();
   if (current) {
-    // the box is still up after the 4 min (Mia stayed open) and Quentin closes again: the box answers
+    // the box is still up after the 4 min (Mia stayed open) and the user closes again: the box answers
     if (current.quitting) answer({ quit: true });
     else { current.answer = answer; current.arm(); }
     return current;

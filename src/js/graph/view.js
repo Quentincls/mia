@@ -34,7 +34,7 @@ const h = (tag, cls, attrs) => {
 const glyph = (name, size) => icon(name, size) || icon('g-unknown', size) || '';
 
 /**
- * Titre affiché d'un bloc : celui donné par Quentin ; pour un Média, le rôle
+ * Titre affiché d'un bloc : celui donné par l’utilisateur ; pour un Média, le rôle
  * annoncé par la recette (« Image de début », gardé en FR et EN dans
  * `data.role` puis `data.placeholder`, et traduit à l'affichage : changer de
  * langue change le titre), sinon le nom du fichier ; sinon le nom du type.
@@ -47,7 +47,7 @@ export const displayTitle = (node) => node.title
   || (isModelBlock(node) && modelBlockTitle(node))       // bloc Modèle : le nom de sa famille (SPEC §23)
   || typeLabel(node.type) || node.type;
 
-/** Le titre « par défaut » (sans nom donné par Quentin) : revenir à lui = effacer le titre. */
+/** Le titre « par défaut » (sans nom donné par l’utilisateur) : revenir à lui = effacer le titre. */
 export const defaultTitle = (node) => displayTitle({ ...node, title: null });
 
 /**
@@ -470,7 +470,7 @@ export class NodeView {
     if (prev !== kind) el.dataset.state = kind;
     // une erreur qui arrive (pas celle qu'on retrouve en ouvrant la planche) : léger refus de l'en-tête
     if (kind === 'error' && prev !== 'error' && this._seenRun) replayClass(el, 'err-shake', { timeout: ms('fade') });
-    // un calcul qui finit bien devant Quentin : une petite coche qui se trace, une fois
+    // un calcul qui finit bien devant l’utilisateur : une petite coche qui se trace, une fois
     // (runs.js dit « done » quand une version existe, le repli de l'éditeur « idle »)
     if ((kind === 'done' || kind === 'idle') && (prev === 'running' || prev === 'queued' || prev === 'waiting-gpu')
       && current && current.status !== 'error' && current.runId !== this._lastDone) this._tick();
@@ -532,7 +532,7 @@ export class NodeView {
         }
       } else txt = t('graph.state.running');
       if (st.message) tip = tip ? `${st.message} — ${tip}` : st.message;
-      // à côté d'un entraînement de LoRA (SPEC §8.7) : « À côté de l’entraînement « Plumo » » en tête
+      // à côté d'un entraînement de LoRA (SPEC §8.7) : « À côté de l’entraînement « Pipo » » en tête
       if (st.beside) tip = [t('run.st.beside', { name: st.beside }), tip].filter(Boolean).join(' — ');
     } else if (kind === 'error') {
       txt = t('graph.state.error');

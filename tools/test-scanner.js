@@ -308,7 +308,7 @@ async function testLoras() {
   // dossier à part : le banc de retrait compte les LoRA de « mes-loras »
   const lora4 = path.join(base, 'conseils', 'style_conseil.safetensors');
   fakeLora(lora4, { meta: { 'modelspec.trigger_phrase': 'ancien mot' }, fill: 5 });
-  fs.writeFileSync(lora4.replace(/\.safetensors$/, '.mia.json'), JSON.stringify({ trigger: 'qntncls style', strength: 0.85,
+  fs.writeFileSync(lora4.replace(/\.safetensors$/, '.mia.json'), JSON.stringify({ trigger: 'mnstl style', strength: 0.85,
     advice: { fr: 'Paysages : 1,0', en: 'Landscapes: 1.0' } }));
   fakeModel(notLora);
   fs.writeFileSync(junk, 'pas un fichier de poids');
@@ -337,7 +337,7 @@ async function testLoras() {
     `dossier de LoRA : « ${f3 && f3.label.fr} » prêt, pour LTX, déclencheur lu, section « Mes LoRA »`);
   const inv4 = (await scan({ engineRoot: ENGINE_ROOT, cachePath: CACHE, writeCache: false, comfy: false, loraFolders: [path.join(base, 'conseils')] })).inventory;
   const f4 = inv4.models.find((m) => m.path.toLowerCase() === lora4.replace(/\\/g, '/').toLowerCase());
-  ok(f4 && f4.trigger === 'qntncls style' && f4.strength === 0.85 && f4.advice && f4.advice.fr === 'Paysages : 1,0',
+  ok(f4 && f4.trigger === 'mnstl style' && f4.strength === 0.85 && f4.advice && f4.advice.fr === 'Paysages : 1,0',
     'fiche de conseils <nom>.mia.json : mot déclencheur, force conseillée et aide lus');
   const lora5 = path.join(base, 'conseils', 'style_vide.safetensors');
   fakeLora(lora5, { meta: { 'modelspec.trigger_phrase': 'ancien mot' }, fill: 6 });
@@ -426,14 +426,14 @@ async function testTrainedLoras() {
   const mia = path.join(engine, 'models', 'loras', 'mia');
   fs.mkdirSync(path.join(engine, 'models', 'diffusion_models'), { recursive: true });
   const card = (file, o) => fs.writeFileSync(file.replace(/\.safetensors$/, '.mia.json'), JSON.stringify(o, null, 1));
-  const training = (o) => ({ id: 't_rosa01', base: 'ltx25', tool: 'ltx-trainer 1.6.2', steps: 2500, step: 2500, images: 32, rank: 32, date: '2026-11-19', ...o });
-  const rosaCard = (step) => ({ name: 'Rosa', kind: 'character', trigger: 'rsa woman', strength: 1.0,
+  const training = (o) => ({ id: 't_jade01', base: 'ltx25', tool: 'ltx-trainer 1.6.2', steps: 2500, step: 2500, images: 32, rank: 32, date: '2026-11-19', ...o });
+  const jadeCard = (step) => ({ name: 'Jade', kind: 'character', trigger: 'jde woman', strength: 1.0,
     advice: { fr: 'Entraîné dans Mia sur LTX 2.5.', en: 'Trained in Mia on LTX 2.5.' }, training: training({ step }) });
   // a) le point final et une étape intermédiaire du même entraînement, rangés par Mia
-  const final = path.join(mia, 'Rosa_ltx25_02500.safetensors');
-  const step1k = path.join(mia, 'Rosa_ltx25_01000.safetensors');
-  fakeLora(final, { fill: 11 }); card(final, rosaCard(2500));
-  fakeLora(step1k, { fill: 12 }); card(step1k, rosaCard(1000));
+  const final = path.join(mia, 'Jade_ltx25_02500.safetensors');
+  const step1k = path.join(mia, 'Jade_ltx25_01000.safetensors');
+  fakeLora(final, { fill: 11 }); card(final, jadeCard(2500));
+  fakeLora(step1k, { fill: 12 }); card(step1k, jadeCard(1000));
   // b) un LoRA de models\loras\mia SANS fiche : ni « entraîné ici », ni étape (le nom finit par 02000 : ignoré)
   const bare = path.join(mia, 'Mara_ltx25_02000.safetensors');
   fakeLora(bare, { fill: 13 });
@@ -462,8 +462,8 @@ async function testTrainedLoras() {
   // e) une fiche d'entraînement recopiée hors du dossier de Mia (dossier de LoRA de l'utilisateur) : l'entraînement et
   //    l'étape sont lus (« quelle que soit l'origine »), mais ce n'est pas un LoRA rangé par Mia
   const elsewhereDir = path.join(base, 'mes-loras');
-  const elsewhere = path.join(elsewhereDir, 'Rosa_ltx25_01500.safetensors');
-  fakeLora(elsewhere, { fill: 16 }); card(elsewhere, rosaCard(1500));
+  const elsewhere = path.join(elsewhereDir, 'Jade_ltx25_01500.safetensors');
+  fakeLora(elsewhere, { fill: 16 }); card(elsewhere, jadeCard(1500));
   // f) le même contenu qu'un LoRA de l'utilisateur : un LoRA entraîné n'est jamais pris pour la copie de rangement
   const twinSrc = path.join(elsewhereDir, 'jumeau.safetensors');
   const twin = path.join(mia, 'Jumeau_ltx25_02000.safetensors');
@@ -474,8 +474,8 @@ async function testTrainedLoras() {
   fakeLora(old, { fill: 18 });
   // h) une Mia de test range les siens dans <userData>\loras-mia (electron/trainer.js lorasDir)
   const testDir = path.join(base, 'userdata', 'loras-mia');
-  const testFile = path.join(testDir, 'Lena_fake_00300.safetensors');
-  fakeLora(testFile, { fill: 19 }); card(testFile, { name: 'Lena', kind: 'character', trigger: 'lna woman', training: training({ id: 't_lena', base: 'fake', steps: 300, step: 300 }) });
+  const testFile = path.join(testDir, 'Emma_fake_00300.safetensors');
+  fakeLora(testFile, { fill: 19 }); card(testFile, { name: 'Emma', kind: 'character', trigger: 'lna woman', training: training({ id: 't_emma', base: 'fake', steps: 300, step: 300 }) });
 
   const bin = path.join(base, 'corbeille');
   fs.mkdirSync(bin, { recursive: true });
@@ -490,15 +490,15 @@ async function testTrainedLoras() {
   const find = (f) => inv.models.find((m) => m.path.toLowerCase() === f.replace(/\\/g, '/').toLowerCase());
   const mF = find(final), mS = find(step1k), mB = find(bare), mX = find(broken), mO = find(odd), mE = find(elsewhere), mT = find(twin), mOld = find(old), mL = find(testFile);
 
-  ok(mF && mF.trainedHere === true && mF.label.fr === 'Rosa' && mF.label.en === 'Rosa' && mF.genre === 'character' && mF.trigger === 'rsa woman'
+  ok(mF && mF.trainedHere === true && mF.label.fr === 'Jade' && mF.label.en === 'Jade' && mF.genre === 'character' && mF.trigger === 'jde woman'
     && mF.origin === 'engine' && mF.group === 'loras' && mF.trainingStep == null,
-    `point final : « ${mF && mF.label.fr} », entraîné ici, personnage, « rsa woman » lu dans la fiche, aucune étape`);
-  ok(mF && mF.training && mF.training.id === 't_rosa01' && mF.training.steps === 2500 && mF.training.step === 2500 && mF.training.base === 'ltx25'
+    `point final : « ${mF && mF.label.fr} », entraîné ici, personnage, « jde woman » lu dans la fiche, aucune étape`);
+  ok(mF && mF.training && mF.training.id === 't_jade01' && mF.training.steps === 2500 && mF.training.step === 2500 && mF.training.base === 'ltx25'
     && mF.training.images === 32 && mF.training.date === '2026-11-19', 'point final : l’entraînement de la fiche est recopié dans l’entrée (id, base, pas, images, date)');
   ok(mF && mF.loraFor === 'ltx' && mF.caps.includes('lora'), 'point final : pour LTX (lu dans le fichier), proposé comme LoRA');
   ok(mF && mF.license === 'ok' && mF.licenseNote.fr === 'Entraîné par toi.' && mB && mB.licenseNote.fr === 'Licence non vérifiée.',
     'licence : « Entraîné par toi. » pour un LoRA entraîné ici, « Licence non vérifiée. » sans fiche');
-  ok(mS && mS.trainedHere === true && mS.trainingStep === 1000 && /^Rosa · étape 1\s000$/.test(mS.label.fr) && mS.label.en === 'Rosa · step 1,000',
+  ok(mS && mS.trainedHere === true && mS.trainingStep === 1000 && /^Jade · étape 1\s000$/.test(mS.label.fr) && mS.label.en === 'Jade · step 1,000',
     `étape intermédiaire : « ${mS && mS.label.fr} » / « ${mS && mS.label.en} », trainingStep 1000`);
   ok(mB && !mB.trainedHere && mB.training == null && mB.trainingStep == null && !/étape/.test(mB.label.fr),
     `models\\loras\\mia sans fiche : « ${mB && mB.label.fr} », ni entraîné ici, ni étape`);
@@ -509,17 +509,17 @@ async function testTrainedLoras() {
   const mA = find(amb), mAB = find(ambBare);
   ok(mAB && mAB.loraFor === 'ltxv' && mA && mA.loraFor === 'ltx' && mA.loraForLabel && mA.loraForLabel.fr === 'LTX 2.5',
     `LoRA LTX ambiguë : sans fiche « ${mAB && mAB.loraFor} », avec une fiche d’entraînement LTX 2.5 « ${mA && mA.loraFor} »`);
-  ok(mE && !mE.trainedHere && mE.training && mE.training.id === 't_rosa01' && mE.trainingStep === 1500 && /^Rosa · étape 1\s500$/.test(mE.label.fr) && mE.origin === 'folder',
+  ok(mE && !mE.trainedHere && mE.training && mE.training.id === 't_jade01' && mE.trainingStep === 1500 && /^Jade · étape 1\s500$/.test(mE.label.fr) && mE.origin === 'folder',
     `fiche recopiée hors du dossier de Mia : « ${mE && mE.label.fr} », étape lue, pas « entraîné ici »`);
   ok(mT && mT.trainedHere && mT.label.fr === 'Jumeau', 'même contenu qu’un LoRA de l’utilisateur : le LoRA entraîné reste une entrée (pas une copie de rangement)');
   ok(mOld && mOld.origin === 'training' && mOld.trainingStep === 1500 && /· étape 1\s500$/.test(mOld.label.fr) && !mOld.trainedHere,
     `dossier d’entraînement d’avant (origine « training ») : numéro lu dans le nom, « ${mOld && mOld.label.fr} »`);
-  ok(mL && mL.trainedHere && mL.origin === 'folder' && mL.label.fr === 'Lena' && mL.trainingStep == null && mL.status === 'ready',
-    'Mia de test : <userData>\\loras-mia lu, « Lena » entraîné ici');
+  ok(mL && mL.trainedHere && mL.origin === 'folder' && mL.label.fr === 'Emma' && mL.trainingStep == null && mL.status === 'ready',
+    'Mia de test : <userData>\\loras-mia lu, « Emma » entraîné ici');
   ok(inv.roots.some((r) => r.path.toLowerCase() === testDir.replace(/\\/g, '/').toLowerCase() && r.kind === 'loras' && r.label.fr === 'Entraînés dans Mia'),
     'Mia de test : le dossier est une racine « Entraînés dans Mia » (surveillée comme les dossiers de LoRA)');
   const ins = await svc.inspect(final);
-  ok(ins.ok && ins.isLora && ins.suggestedName === 'Rosa' && ins.suggestedTrigger === 'rsa woman' && ins.kindGuess === 'character',
+  ok(ins.ok && ins.isLora && ins.suggestedName === 'Jade' && ins.suggestedTrigger === 'jde woman' && ins.kindGuess === 'character',
     `inspect : nom, mot déclencheur et genre de la fiche (« ${ins.suggestedName} »)`);
   const insO = await svc.inspect(odd);
   ok(insO.ok && insO.isLora && insO.loraFor === 'qwen21', 'inspect : la base de la fiche quand le fichier ne la dit pas');
@@ -529,17 +529,17 @@ async function testTrainedLoras() {
   ok(refused.ok === false && fs.existsSync(bare) && binned.length === 0, 'removeLora : un LoRA du moteur sans fiche reste refusé (rien à la corbeille)');
   const rm = await svc.removeLora(mF.id);
   ok(rm.ok && rm.trashed.length === 2 && !fs.existsSync(final) && !fs.existsSync(final.replace(/\.safetensors$/, '.mia.json'))
-    && fs.existsSync(path.join(bin, 'Rosa_ltx25_02500.safetensors')) && fs.existsSync(path.join(bin, 'Rosa_ltx25_02500.mia.json')),
+    && fs.existsSync(path.join(bin, 'Jade_ltx25_02500.safetensors')) && fs.existsSync(path.join(bin, 'Jade_ltx25_02500.mia.json')),
     'removeLora (entraîné ici) : le fichier et sa fiche vont à la corbeille');
   ok(fs.existsSync(step1k) && fs.existsSync(bare) && fs.existsSync(twin) && !rm.inventory.models.some((m) => m.id === mF.id)
     && rm.inventory.models.some((m) => m.id === mS.id), 'removeLora : l’étape intermédiaire et les autres LoRA restent, l’entrée disparaît');
   const rmL = await svc.removeLora(mL.id);
   ok(rmL.ok && !fs.existsSync(testFile) && binned.length === 4, 'removeLora : un LoRA d’une Mia de test (<userData>\\loras-mia) aussi, fichier et fiche');
   // un nom choisi à la main pour un LoRA entraîné : il passe avant la fiche, l'étape reste dite
-  const up = await svc.updateLora(mS.id, { name: 'Rosa essai' });
-  ok(up.ok && /^Rosa essai · étape 1\s000$/.test(up.model.label.fr) && up.model.trainedHere, `renommé : « ${up.model && up.model.label.fr} », toujours entraîné ici`);
+  const up = await svc.updateLora(mS.id, { name: 'Jade essai' });
+  ok(up.ok && /^Jade essai · étape 1\s000$/.test(up.model.label.fr) && up.model.trainedHere, `renommé : « ${up.model && up.model.label.fr} », toujours entraîné ici`);
   const rmS = await svc.removeLora(mS.id);
-  ok(rmS.ok && !svc.loras.some((e) => /rosa_ltx25_01000/i.test(e.source)) && !fs.existsSync(step1k),
+  ok(rmS.ok && !svc.loras.some((e) => /jade_ltx25_01000/i.test(e.source)) && !fs.existsSync(step1k),
     'removeLora : le nom choisi pour un LoRA mis à la corbeille est oublié du registre');
   svc.stop();
 }

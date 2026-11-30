@@ -578,7 +578,48 @@
               }
             }
           ],
-          "limit": "resolutions"
+          "limit": "resolutions",
+          "say": {
+            "fr": "Plus haut : plus net, plus long à calculer.",
+            "en": "Higher: sharper, slower to compute."
+          }
+        },
+        {
+          "id": "render",
+          "kind": "seg",
+          "label": {
+            "fr": "Rendu",
+            "en": "Render"
+          },
+          "default": "normal",
+          "hashOmitDefault": true,
+          "families": [
+            "ltx"
+          ],
+          "options": [
+            {
+              "value": "draft",
+              "label": {
+                "fr": "Esquisse",
+                "en": "Sketch"
+              },
+              "hint": {
+                "fr": "Ne calcule que le DÉBUT du plan (environ 2 secondes), en petite définition : pour chercher, en 1 à 2 minutes. La vidéo n’est pas coupée par erreur : repasse en Normal pour le plan entier.",
+                "en": "Computes only the START of the shot (about 2 seconds), at a small size: to explore, in 1 to 2 minutes. The video is not cut by mistake: switch back to Normal for the whole shot."
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "fr": "Normal",
+                "en": "Normal"
+              },
+              "hint": {
+                "fr": "Le rendu de tes réglages, avec la meilleure recette connue de LTX pour ce bloc.",
+                "en": "The render of your settings, with LTX’s best known recipe for this block."
+              }
+            }
+          ]
         },
         {
           "id": "passes",
@@ -586,8 +627,8 @@
           "default": "auto",
           "hashOmitDefault": true,
           "label": {
-            "fr": "Passes",
-            "en": "Passes"
+            "fr": "Affinage",
+            "en": "Refinement"
           },
           "options": [
             {
@@ -600,21 +641,22 @@
             {
               "value": "1",
               "label": {
-                "fr": "1 passe",
-                "en": "1 pass"
+                "fr": "Simple",
+                "en": "Single"
               }
             },
             {
               "value": "2",
               "label": {
-                "fr": "2 passes",
-                "en": "2 passes"
+                "fr": "Double",
+                "en": "Double"
               }
             }
           ],
-          "hint": {
-            "fr": "2 passes : le mouvement se décide à mi-définition, puis le latent est agrandi ×2 et affiné. Image de fin et images-clés y sont conseillées (0,7 / 0,6) au lieu d’imposées. Auto : 2 passes dès qu’une image de fin ou des images-clés sont branchées, sinon 1 passe.",
-            "en": "2 passes: the motion is decided at half resolution, then the latent is enlarged ×2 and refined. The end image and keyframes are advised (0.7 / 0.6) instead of imposed. Auto: 2 passes as soon as an end image or keyframes are connected, otherwise 1 pass."
+          "advanced": true,
+          "say": {
+            "fr": "Double : le mouvement se décide d’abord en petit, puis l’image est refaite en grand. Auto : Double dès qu’une image de fin ou des images-clés sont branchées, sinon Simple.",
+            "en": "Double: the motion is decided small first, then the picture is redone large. Auto: Double as soon as an end image or keyframes are connected, otherwise Single."
           }
         },
         {
@@ -649,36 +691,44 @@
               }
             }
           ],
-          "limit": "fps"
+          "limit": "fps",
+          "say": {
+            "fr": "24 = cinéma. Ne change que si ton montage le demande.",
+            "en": "24 = cinema. Change only if your edit needs it."
+          }
         },
         {
           "id": "follow",
           "kind": "seg",
           "default": "depth",
           "label": {
-            "fr": "Suivre",
-            "en": "Follow"
+            "fr": "Ce que Mia garde du guide",
+            "en": "What Mia keeps from the guide"
           },
           "options": [
             {
               "value": "depth",
               "label": {
-                "fr": "Profondeur",
-                "en": "Depth"
+                "fr": "Les volumes",
+                "en": "Volumes"
+              },
+              "hint": {
+                "fr": "Garde les volumes et la caméra de ta 3D, invente les détails. Le bon choix le plus souvent.",
+                "en": "Keeps the volumes and camera of your 3D, invents the details. The right pick most of the time."
               }
             },
             {
               "value": "edges",
               "label": {
-                "fr": "Contours",
-                "en": "Outlines"
+                "fr": "Les volumes et les traits",
+                "en": "Volumes and lines"
+              },
+              "hint": {
+                "fr": "Garde aussi les traits. À prendre si ta 3D est déjà détaillée.",
+                "en": "Also keeps the lines. Use it when your 3D is already detailed."
               }
             }
-          ],
-          "hint": {
-            "fr": "Profondeur : garde les volumes et la caméra. Contours : garde aussi les détails des formes.",
-            "en": "Depth: keeps volumes and camera. Outlines: also keeps the shapes’ details."
-          }
+          ]
         },
         {
           "id": "layoutFollow",
@@ -695,6 +745,10 @@
               "label": {
                 "fr": "Strict",
                 "en": "Strict"
+              },
+              "hint": {
+                "fr": "La composition de l’image de cadrage, presque à l’identique.",
+                "en": "The layout image’s composition, almost as is."
               }
             },
             {
@@ -702,6 +756,10 @@
               "label": {
                 "fr": "Équilibré",
                 "en": "Balanced"
+              },
+              "hint": {
+                "fr": "Garde la composition, libre sur les détails.",
+                "en": "Keeps the composition, free on the details."
               }
             },
             {
@@ -709,13 +767,13 @@
               "label": {
                 "fr": "Souple",
                 "en": "Loose"
+              },
+              "hint": {
+                "fr": "Le modèle s’en inspire et invente davantage.",
+                "en": "The model takes it as a hint and invents more."
               }
             }
-          ],
-          "hint": {
-            "fr": "Strict : la composition de l’image de cadrage, presque à l’identique. Souple : le modèle s’en inspire et invente davantage.",
-            "en": "Strict: the layout image’s composition, almost as is. Loose: the model takes it as a hint and invents more."
-          }
+          ]
         },
         {
           "id": "zoneStrength",
@@ -728,7 +786,7 @@
             "fr": "Ampleur du changement",
             "en": "How much changes"
           },
-          "hint": {
+          "say": {
             "fr": "Bas : la zone garde ses formes et ses couleurs, retouchées. Haut : elle est refaite d’après la consigne (0,6 à 0,75 en général).",
             "en": "Low: the zone keeps its shapes and colours, touched up. High: it is redone from the prompt (0.6 to 0.75 usually)."
           }
@@ -741,8 +799,13 @@
           "step": 0.05,
           "default": 1,
           "label": {
-            "fr": "Fidélité au guide",
-            "en": "Guide fidelity"
+            "fr": "Coller au guide",
+            "en": "Stick to the guide"
+          },
+          "advanced": true,
+          "say": {
+            "fr": "1 = normal. Moins : l’IA s’écarte du guide et invente plus. Plus : elle le suit de près.",
+            "en": "1 = normal. Lower: the AI drifts from the guide and invents more. Higher: it follows it closely."
           }
         },
         {
@@ -753,9 +816,9 @@
             "fr": "Garder les zones noires",
             "en": "Keep black areas"
           },
-          "hint": {
-            "fr": "L’IA a tendance à éclaircir les zones très sombres (ciel de nuit, ombres, fond noir) ou à y inventer des détails. Activé, Mia remet le noir de ta vidéo partout où elle était noire.",
-            "en": "The AI tends to brighten very dark areas (night sky, shadows, black background) or invent detail there. On, Mia puts your video’s black back wherever it was black."
+          "say": {
+            "fr": "Remet le noir de ta vidéo là où l’IA l’éclaircit (ciel de nuit, ombres, fond noir).",
+            "en": "Puts your video’s black back where the AI brightens it (night sky, shadows, black background)."
           }
         },
         {
@@ -764,8 +827,8 @@
           "default": "match",
           "advanced": true,
           "label": {
-            "fr": "Fidélité des références",
-            "en": "Reference fidelity"
+            "fr": "Fidélité",
+            "en": "Fidelity"
           },
           "options": [
             {
@@ -773,6 +836,10 @@
               "label": {
                 "fr": "Normale",
                 "en": "Normal"
+              },
+              "hint": {
+                "fr": "Le réglage habituel.",
+                "en": "The usual setting."
               }
             },
             {
@@ -780,17 +847,25 @@
               "label": {
                 "fr": "Maximale (plus lent)",
                 "en": "Maximum (slower)"
+              },
+              "hint": {
+                "fr": "Tes références sont mieux respectées, c’est plus long.",
+                "en": "Your references are followed more closely, it takes longer."
               }
             }
-          ]
+          ],
+          "say": {
+            "fr": "À quel point la vidéo respecte tes références.",
+            "en": "How closely the video follows your references."
+          }
         },
         {
           "id": "speed",
           "kind": "seg",
           "default": "fast",
           "label": {
-            "fr": "Vitesse",
-            "en": "Speed"
+            "fr": "Rendu",
+            "en": "Render"
           },
           "options": [
             {
@@ -798,13 +873,21 @@
               "label": {
                 "fr": "Rapide",
                 "en": "Fast"
+              },
+              "hint": {
+                "fr": "Environ 15 s. Pour chercher.",
+                "en": "About 15 s. To explore."
               }
             },
             {
               "value": "quality",
               "label": {
-                "fr": "Qualité",
-                "en": "Quality"
+                "fr": "Normal",
+                "en": "Normal"
+              },
+              "hint": {
+                "fr": "Environ 3 min. Plus fin, pour l’image finale.",
+                "en": "About 3 min. Finer, for the final image."
               }
             }
           ]
@@ -824,6 +907,10 @@
               "label": {
                 "fr": "Esquisse",
                 "en": "Sketch"
+              },
+              "hint": {
+                "fr": "Environ 3 fois plus vite. Pour chercher le mouvement et le cadrage. Le son peut être moins bon.",
+                "en": "About 3 times faster. To find the motion and the framing. The sound can be weaker."
               }
             },
             {
@@ -831,26 +918,44 @@
               "label": {
                 "fr": "Rapide",
                 "en": "Fast"
+              },
+              "hint": {
+                "fr": "Environ 2 fois plus vite, presque la même qualité.",
+                "en": "About twice as fast, almost the same quality."
               }
             },
             {
               "value": "standard",
               "label": {
-                "fr": "Standard",
-                "en": "Standard"
-              }
-            },
-            {
-              "value": "pika",
-              "label": {
-                "fr": "Pika",
-                "en": "Pika"
+                "fr": "Normal",
+                "en": "Normal"
+              },
+              "hint": {
+                "fr": "Le rendu habituel.",
+                "en": "The usual render."
               }
             }
           ],
-          "hint": {
-            "fr": "Esquisse : 2 étapes, environ 3 fois plus vite, pour chercher le mouvement et le cadrage. Rapide : 4 étapes, presque la qualité Standard en 2 fois moins de temps. Standard : 8 étapes, le rendu habituel. Pika : le style de Pika H3 Flex, en 6 étapes. Avec peu d’étapes, le son peut être moins bon.",
-            "en": "Sketch: 2 steps, about 3 times faster, to find the motion and the framing. Fast: 4 steps, close to Standard in half the time. Standard: 8 steps, the usual render. Pika: the Pika H3 Flex style, in 6 steps. With few steps, the sound can be weaker."
+          "showIf": {
+            "param": "pika",
+            "ne": true
+          }
+        },
+        {
+          "id": "pika",
+          "kind": "toggle",
+          "label": {
+            "fr": "Style Pika",
+            "en": "Pika style"
+          },
+          "default": false,
+          "hashOmitDefault": true,
+          "families": [
+            "minimax"
+          ],
+          "say": {
+            "fr": "Le style d’image de Pika H3 Flex, en 6 étapes. Remplace « Rendu » tant qu’il est allumé.",
+            "en": "The Pika H3 Flex picture style, in 6 steps. Replaces “Render” while it is on."
           }
         },
         {
@@ -887,8 +992,13 @@
             ]
           },
           "label": {
-            "fr": "Force",
-            "en": "Strength"
+            "fr": "Présence du LoRA",
+            "en": "LoRA presence"
+          },
+          "advanced": true,
+          "say": {
+            "fr": "1 = normal. Moins : il marque moins l’image. Plus : il la marque davantage, au risque de l’abîmer.",
+            "en": "1 = normal. Lower: it marks the picture less. Higher: it marks it more, and may damage it."
           }
         },
         {
@@ -900,10 +1010,10 @@
           "default": 1,
           "advanced": true,
           "label": {
-            "fr": "Fidélité au mouvement",
-            "en": "Motion fidelity"
+            "fr": "Fidélité au geste",
+            "en": "Gesture fidelity"
           },
-          "hint": {
+          "say": {
             "fr": "1 = normal. Moins : le personnage bouge plus librement. Plus : il colle au geste de la vidéo.",
             "en": "1 = normal. Lower: the character moves more freely. Higher: it sticks to the video’s gesture."
           }
@@ -917,10 +1027,10 @@
           "default": 1,
           "advanced": true,
           "label": {
-            "fr": "Ressemblance au personnage",
-            "en": "Character likeness"
+            "fr": "Ressemblance",
+            "en": "Likeness"
           },
-          "hint": {
+          "say": {
             "fr": "1 = normal. Moins : la consigne peut changer son allure. Plus : il reste fidèle à son image.",
             "en": "1 = normal. Lower: the prompt may change how it looks. Higher: it stays true to its picture."
           }
@@ -934,10 +1044,11 @@
             "fr": "Enrichir la consigne",
             "en": "Enrich the prompt"
           },
-          "hint": {
-            "fr": "Gemma réécrit ta consigne en anglais détaillé avant le calcul ; la version réécrite est dans les notes du résultat. À essayer.",
-            "en": "Gemma rewrites your prompt as detailed English before the run; the rewritten version is in the result’s notes. To try."
-          }
+          "say": {
+            "fr": "Masqué à l’écran depuis le 30/11/2026 : à l’essai du 25/10, le lecteur de texte compressé réécrivait la consigne en charabia. À réessayer avec le lecteur non compressé.",
+            "en": "Hidden on screen since 30/11/2026: in the trial of 25/10 the compressed text encoder rewrote the prompt as gibberish. To be tried again with the uncompressed encoder."
+          },
+          "hidden": true
         },
         {
           "id": "seed",
@@ -947,6 +1058,10 @@
           "label": {
             "fr": "Graine",
             "en": "Seed"
+          },
+          "say": {
+            "fr": "Même numéro = même résultat. Change-le pour une autre proposition.",
+            "en": "Same number = same result. Change it for another take."
           }
         },
         {
@@ -993,8 +1108,8 @@
         "en": "Animate an image"
       },
       "desc": {
-        "fr": "Transforme une image en courte vidéo. Une image de fin dit où la scène doit arriver.",
-        "en": "Turns an image into a short video. An end image tells where the shot must land."
+        "fr": "Transforme une image en courte vidéo. Une image de fin dit où la scène doit arriver. Pour des images-clés, un son à suivre ou une vidéo à prolonger, prends le bloc Modèle.",
+        "en": "Turns an image into a short video. An end image says where the scene should arrive. For keyframes, a sound to follow or a video to extend, use the Model block."
       },
       "inputs": [
         {
@@ -1183,7 +1298,117 @@
               }
             }
           ],
-          "limit": "resolutions"
+          "limit": "resolutions",
+          "say": {
+            "fr": "Plus haut : plus net, plus long à calculer.",
+            "en": "Higher: sharper, slower to compute."
+          }
+        },
+        {
+          "id": "render",
+          "kind": "seg",
+          "label": {
+            "fr": "Rendu",
+            "en": "Render"
+          },
+          "default": "normal",
+          "hashOmitDefault": true,
+          "families": [
+            "ltx"
+          ],
+          "options": [
+            {
+              "value": "draft",
+              "label": {
+                "fr": "Esquisse",
+                "en": "Sketch"
+              },
+              "hint": {
+                "fr": "Ne calcule que le DÉBUT du plan (environ 2 secondes), en petite définition : pour chercher, en 1 à 2 minutes. La vidéo n’est pas coupée par erreur : repasse en Normal pour le plan entier.",
+                "en": "Computes only the START of the shot (about 2 seconds), at a small size: to explore, in 1 to 2 minutes. The video is not cut by mistake: switch back to Normal for the whole shot."
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "fr": "Normal",
+                "en": "Normal"
+              },
+              "hint": {
+                "fr": "Le rendu de tes réglages, avec la meilleure recette connue de LTX pour ce bloc.",
+                "en": "The render of your settings, with LTX’s best known recipe for this block."
+              }
+            }
+          ]
+        },
+        {
+          "id": "h3mode",
+          "kind": "seg",
+          "default": "standard",
+          "hashOmitDefault": true,
+          "label": {
+            "fr": "Rendu",
+            "en": "Render"
+          },
+          "options": [
+            {
+              "value": "draft",
+              "label": {
+                "fr": "Esquisse",
+                "en": "Sketch"
+              },
+              "hint": {
+                "fr": "Environ 3 fois plus vite. Pour chercher le mouvement et le cadrage. Le son peut être moins bon.",
+                "en": "About 3 times faster. To find the motion and the framing. The sound can be weaker."
+              }
+            },
+            {
+              "value": "fast",
+              "label": {
+                "fr": "Rapide",
+                "en": "Fast"
+              },
+              "hint": {
+                "fr": "Environ 2 fois plus vite, presque la même qualité.",
+                "en": "About twice as fast, almost the same quality."
+              }
+            },
+            {
+              "value": "standard",
+              "label": {
+                "fr": "Normal",
+                "en": "Normal"
+              },
+              "hint": {
+                "fr": "Le rendu habituel.",
+                "en": "The usual render."
+              }
+            }
+          ],
+          "families": [
+            "minimax"
+          ],
+          "showIf": {
+            "param": "pika",
+            "ne": true
+          }
+        },
+        {
+          "id": "pika",
+          "kind": "toggle",
+          "label": {
+            "fr": "Style Pika",
+            "en": "Pika style"
+          },
+          "default": false,
+          "hashOmitDefault": true,
+          "families": [
+            "minimax"
+          ],
+          "say": {
+            "fr": "Le style d’image de Pika H3 Flex, en 6 étapes. Remplace « Rendu » tant qu’il est allumé.",
+            "en": "The Pika H3 Flex picture style, in 6 steps. Replaces “Render” while it is on."
+          }
         },
         {
           "id": "passes",
@@ -1191,8 +1416,8 @@
           "default": "auto",
           "hashOmitDefault": true,
           "label": {
-            "fr": "Passes",
-            "en": "Passes"
+            "fr": "Affinage",
+            "en": "Refinement"
           },
           "options": [
             {
@@ -1205,22 +1430,26 @@
             {
               "value": "1",
               "label": {
-                "fr": "1 passe",
-                "en": "1 pass"
+                "fr": "Simple",
+                "en": "Single"
               }
             },
             {
               "value": "2",
               "label": {
-                "fr": "2 passes",
-                "en": "2 passes"
+                "fr": "Double",
+                "en": "Double"
               }
             }
           ],
-          "hint": {
-            "fr": "2 passes : le mouvement se décide à mi-définition, puis le latent est agrandi ×2 et affiné. Image de fin et images-clés y sont conseillées (0,7 / 0,6) au lieu d’imposées. Auto : 2 passes dès qu’une image de fin ou des images-clés sont branchées, sinon 1 passe.",
-            "en": "2 passes: the motion is decided at half resolution, then the latent is enlarged ×2 and refined. The end image and keyframes are advised (0.7 / 0.6) instead of imposed. Auto: 2 passes as soon as an end image or keyframes are connected, otherwise 1 pass."
-          }
+          "advanced": true,
+          "say": {
+            "fr": "Double : le mouvement se décide d’abord en petit, puis l’image est refaite en grand. Auto : Double dès qu’une image de fin ou des images-clés sont branchées, sinon Simple.",
+            "en": "Double: the motion is decided small first, then the picture is redone large. Auto: Double as soon as an end image or keyframes are connected, otherwise Single."
+          },
+          "families": [
+            "ltx"
+          ]
         },
         {
           "id": "lora",
@@ -1256,8 +1485,13 @@
             ]
           },
           "label": {
-            "fr": "Force",
-            "en": "Strength"
+            "fr": "Présence du LoRA",
+            "en": "LoRA presence"
+          },
+          "advanced": true,
+          "say": {
+            "fr": "1 = normal. Moins : il marque moins l’image. Plus : il la marque davantage, au risque de l’abîmer.",
+            "en": "1 = normal. Lower: it marks the picture less. Higher: it marks it more, and may damage it."
           }
         },
         {
@@ -1310,7 +1544,30 @@
               }
             }
           ],
-          "limit": "fps"
+          "limit": "fps",
+          "say": {
+            "fr": "24 = cinéma. Ne change que si ton montage le demande.",
+            "en": "24 = cinema. Change only if your edit needs it."
+          }
+        },
+        {
+          "id": "enhance",
+          "kind": "toggle",
+          "default": false,
+          "advanced": true,
+          "label": {
+            "fr": "Enrichir la consigne",
+            "en": "Enrich the prompt"
+          },
+          "say": {
+            "fr": "Masqué à l’écran depuis le 30/11/2026 : à l’essai du 25/10, le lecteur de texte compressé réécrivait la consigne en charabia. À réessayer avec le lecteur non compressé.",
+            "en": "Hidden on screen since 30/11/2026: in the trial of 25/10 the compressed text encoder rewrote the prompt as gibberish. To be tried again with the uncompressed encoder."
+          },
+          "families": [
+            "ltx"
+          ],
+          "hashOmitDefault": true,
+          "hidden": true
         },
         {
           "id": "seed",
@@ -1320,6 +1577,10 @@
           "label": {
             "fr": "Graine",
             "en": "Seed"
+          },
+          "say": {
+            "fr": "Même numéro = même résultat. Change-le pour une autre proposition.",
+            "en": "Same number = same result. Change it for another take."
           }
         }
       ],
@@ -1337,8 +1598,8 @@
           "en": "≈ 1 min"
         },
         "final": {
-          "fr": "≈ 5 à 9 min",
-          "en": "≈ 5–9 min"
+          "fr": "≈ 7 min pour 5 s",
+          "en": "≈ 7 min per 5 s"
         }
       }
     },
@@ -1490,7 +1751,48 @@
               }
             }
           ],
-          "limit": "resolutions"
+          "limit": "resolutions",
+          "say": {
+            "fr": "Plus haut : plus net, plus long à calculer.",
+            "en": "Higher: sharper, slower to compute."
+          }
+        },
+        {
+          "id": "render",
+          "kind": "seg",
+          "label": {
+            "fr": "Rendu",
+            "en": "Render"
+          },
+          "default": "normal",
+          "hashOmitDefault": true,
+          "families": [
+            "ltx"
+          ],
+          "options": [
+            {
+              "value": "draft",
+              "label": {
+                "fr": "Esquisse",
+                "en": "Sketch"
+              },
+              "hint": {
+                "fr": "Ne calcule que le DÉBUT du plan (environ 2 secondes), en petite définition : pour chercher, en 1 à 2 minutes. La vidéo n’est pas coupée par erreur : repasse en Normal pour le plan entier.",
+                "en": "Computes only the START of the shot (about 2 seconds), at a small size: to explore, in 1 to 2 minutes. The video is not cut by mistake: switch back to Normal for the whole shot."
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "fr": "Normal",
+                "en": "Normal"
+              },
+              "hint": {
+                "fr": "Le rendu de tes réglages, avec la meilleure recette connue de LTX pour ce bloc.",
+                "en": "The render of your settings, with LTX’s best known recipe for this block."
+              }
+            }
+          ]
         },
         {
           "id": "passes",
@@ -1498,8 +1800,8 @@
           "default": "auto",
           "hashOmitDefault": true,
           "label": {
-            "fr": "Passes",
-            "en": "Passes"
+            "fr": "Affinage",
+            "en": "Refinement"
           },
           "options": [
             {
@@ -1512,22 +1814,26 @@
             {
               "value": "1",
               "label": {
-                "fr": "1 passe",
-                "en": "1 pass"
+                "fr": "Simple",
+                "en": "Single"
               }
             },
             {
               "value": "2",
               "label": {
-                "fr": "2 passes",
-                "en": "2 passes"
+                "fr": "Double",
+                "en": "Double"
               }
             }
           ],
-          "hint": {
-            "fr": "2 passes : le mouvement se décide à mi-définition, puis le latent est agrandi ×2 et affiné. Auto : 1 passe.",
-            "en": "2 passes: the motion is decided at half resolution, then the latent is enlarged ×2 and refined. Auto: 1 pass."
-          }
+          "advanced": true,
+          "say": {
+            "fr": "Double : le mouvement se décide d’abord en petit, puis l’image est refaite en grand. Auto : Double (plus détaillé et plus rapide en 1080p, essais du 27/11).",
+            "en": "Double: the motion is decided small first, then the picture is redone large. Auto: Double (more detailed and faster at 1080p, trials of 27/11)."
+          },
+          "families": [
+            "ltx"
+          ]
         },
         {
           "id": "lora",
@@ -1563,8 +1869,13 @@
             ]
           },
           "label": {
-            "fr": "Force",
-            "en": "Strength"
+            "fr": "Présence du LoRA",
+            "en": "LoRA presence"
+          },
+          "advanced": true,
+          "say": {
+            "fr": "1 = normal. Moins : il marque moins l’image. Plus : il la marque davantage, au risque de l’abîmer.",
+            "en": "1 = normal. Lower: it marks the picture less. Higher: it marks it more, and may damage it."
           }
         },
         {
@@ -1586,6 +1897,25 @@
           ]
         },
         {
+          "id": "enhance",
+          "kind": "toggle",
+          "default": false,
+          "advanced": true,
+          "label": {
+            "fr": "Enrichir la consigne",
+            "en": "Enrich the prompt"
+          },
+          "say": {
+            "fr": "Masqué à l’écran depuis le 30/11/2026 : à l’essai du 25/10, le lecteur de texte compressé réécrivait la consigne en charabia. À réessayer avec le lecteur non compressé.",
+            "en": "Hidden on screen since 30/11/2026: in the trial of 25/10 the compressed text encoder rewrote the prompt as gibberish. To be tried again with the uncompressed encoder."
+          },
+          "families": [
+            "ltx"
+          ],
+          "hashOmitDefault": true,
+          "hidden": true
+        },
+        {
           "id": "negative",
           "kind": "prompt",
           "default": "text, watermark, cuts",
@@ -1597,7 +1927,10 @@
           "hint": {
             "fr": "Sans effet avec LTX distillé : ce modèle ne lit pas la consigne négative.",
             "en": "No effect with distilled LTX: this model does not read the negative prompt."
-          }
+          },
+          "notFamilies": [
+            "ltx"
+          ]
         },
         {
           "id": "seed",
@@ -1607,6 +1940,10 @@
           "label": {
             "fr": "Graine",
             "en": "Seed"
+          },
+          "say": {
+            "fr": "Même numéro = même résultat. Change-le pour une autre proposition.",
+            "en": "Same number = same result. Change it for another take."
           }
         }
       ],
@@ -1624,8 +1961,8 @@
           "en": "≈ 1 min"
         },
         "final": {
-          "fr": "≈ 5 à 9 min",
-          "en": "≈ 5–9 min"
+          "fr": "≈ 7 min pour 5 s",
+          "en": "≈ 7 min per 5 s"
         }
       }
     },
@@ -1826,7 +2163,11 @@
               }
             }
           ],
-          "limit": "resolutions"
+          "limit": "resolutions",
+          "say": {
+            "fr": "Plus haut : plus net, plus long à calculer.",
+            "en": "Higher: sharper, slower to compute."
+          }
         },
         {
           "id": "fidelity",
@@ -1834,8 +2175,8 @@
           "default": "match",
           "advanced": true,
           "label": {
-            "fr": "Fidélité des références",
-            "en": "Reference fidelity"
+            "fr": "Fidélité",
+            "en": "Fidelity"
           },
           "options": [
             {
@@ -1843,6 +2184,10 @@
               "label": {
                 "fr": "Normale",
                 "en": "Normal"
+              },
+              "hint": {
+                "fr": "Le réglage habituel.",
+                "en": "The usual setting."
               }
             },
             {
@@ -1850,9 +2195,17 @@
               "label": {
                 "fr": "Maximale (plus lent)",
                 "en": "Maximum (slower)"
+              },
+              "hint": {
+                "fr": "Tes références sont mieux respectées, c’est plus long.",
+                "en": "Your references are followed more closely, it takes longer."
               }
             }
-          ]
+          ],
+          "say": {
+            "fr": "À quel point la vidéo respecte tes références.",
+            "en": "How closely the video follows your references."
+          }
         },
         {
           "id": "model",
@@ -1880,6 +2233,10 @@
           "label": {
             "fr": "Graine",
             "en": "Seed"
+          },
+          "say": {
+            "fr": "Même numéro = même résultat. Change-le pour une autre proposition.",
+            "en": "Same number = same result. Change it for another take."
           }
         }
       ],
@@ -1985,10 +2342,47 @@
             "fr": "Garder les zones noires",
             "en": "Keep black areas"
           },
-          "hint": {
-            "fr": "L’IA a tendance à éclaircir les zones très sombres (ciel de nuit, ombres, fond noir) ou à y inventer des détails. Activé, Mia remet le noir de ta vidéo partout où elle était noire.",
-            "en": "The AI tends to brighten very dark areas (night sky, shadows, black background) or invent detail there. On, Mia puts your video’s black back wherever it was black."
+          "say": {
+            "fr": "Remet le noir de ta vidéo là où l’IA l’éclaircit (ciel de nuit, ombres, fond noir).",
+            "en": "Puts your video’s black back where the AI brightens it (night sky, shadows, black background)."
           }
+        },
+        {
+          "id": "render",
+          "kind": "seg",
+          "label": {
+            "fr": "Rendu",
+            "en": "Render"
+          },
+          "default": "normal",
+          "hashOmitDefault": true,
+          "families": [
+            "ltx"
+          ],
+          "options": [
+            {
+              "value": "draft",
+              "label": {
+                "fr": "Esquisse",
+                "en": "Sketch"
+              },
+              "hint": {
+                "fr": "Ne calcule que le DÉBUT du plan (environ 2 secondes), en petite définition : pour chercher, en 1 à 2 minutes. La vidéo n’est pas coupée par erreur : repasse en Normal pour le plan entier.",
+                "en": "Computes only the START of the shot (about 2 seconds), at a small size: to explore, in 1 to 2 minutes. The video is not cut by mistake: switch back to Normal for the whole shot."
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "fr": "Normal",
+                "en": "Normal"
+              },
+              "hint": {
+                "fr": "Le rendu de tes réglages, avec la meilleure recette connue de LTX pour ce bloc.",
+                "en": "The render of your settings, with LTX’s best known recipe for this block."
+              }
+            }
+          ]
         },
         {
           "id": "passes",
@@ -1996,8 +2390,8 @@
           "default": "auto",
           "hashOmitDefault": true,
           "label": {
-            "fr": "Passes",
-            "en": "Passes"
+            "fr": "Affinage",
+            "en": "Refinement"
           },
           "options": [
             {
@@ -2010,22 +2404,26 @@
             {
               "value": "1",
               "label": {
-                "fr": "1 passe",
-                "en": "1 pass"
+                "fr": "Simple",
+                "en": "Single"
               }
             },
             {
               "value": "2",
               "label": {
-                "fr": "2 passes",
-                "en": "2 passes"
+                "fr": "Double",
+                "en": "Double"
               }
             }
           ],
-          "hint": {
-            "fr": "2 passes : le mouvement se décide à mi-définition, puis le latent est agrandi ×2 et affiné, guidé par le rendu 3D en pleine définition. Auto : 1 passe, la recette validée sur les rendus 3D.",
-            "en": "2 passes: the motion is decided at half resolution, then the latent is enlarged ×2 and refined, guided by the 3D render at full resolution. Auto: 1 pass, the recipe validated on 3D renders."
-          }
+          "advanced": true,
+          "say": {
+            "fr": "Double : le mouvement se décide d’abord en petit, puis l’image est refaite en grand, guidée par ton rendu 3D. Auto : Simple, la recette validée sur les rendus 3D.",
+            "en": "Double: the motion is decided small first, then the picture is redone large, guided by your 3D render. Auto: Single, the recipe validated on 3D renders."
+          },
+          "families": [
+            "ltx"
+          ]
         },
         {
           "id": "lora",
@@ -2061,8 +2459,13 @@
             ]
           },
           "label": {
-            "fr": "Force",
-            "en": "Strength"
+            "fr": "Présence du LoRA",
+            "en": "LoRA presence"
+          },
+          "advanced": true,
+          "say": {
+            "fr": "1 = normal. Moins : il marque moins l’image. Plus : il la marque davantage, au risque de l’abîmer.",
+            "en": "1 = normal. Lower: it marks the picture less. Higher: it marks it more, and may damage it."
           }
         },
         {
@@ -2086,6 +2489,10 @@
           "label": {
             "fr": "Graine",
             "en": "Seed"
+          },
+          "say": {
+            "fr": "Même numéro = même résultat. Change-le pour une autre proposition.",
+            "en": "Same number = same result. Change it for another take."
           }
         }
       ],
@@ -2103,8 +2510,8 @@
           "en": "≈ 2 min"
         },
         "final": {
-          "fr": "≈ 9 min par tranche de 4 s",
-          "en": "≈ 9 min per 4 s chunk"
+          "fr": "≈ 11 min pour 5 s",
+          "en": "≈ 11 min per 5 s"
         }
       }
     },
@@ -2202,29 +2609,33 @@
           "kind": "seg",
           "default": "depth",
           "label": {
-            "fr": "Suivre",
-            "en": "Follow"
+            "fr": "Ce que Mia garde du guide",
+            "en": "What Mia keeps from the guide"
           },
           "options": [
             {
               "value": "depth",
               "label": {
-                "fr": "Profondeur",
-                "en": "Depth"
+                "fr": "Les volumes",
+                "en": "Volumes"
+              },
+              "hint": {
+                "fr": "Garde les volumes et la caméra de ta 3D, invente les détails. Le bon choix le plus souvent.",
+                "en": "Keeps the volumes and camera of your 3D, invents the details. The right pick most of the time."
               }
             },
             {
               "value": "edges",
               "label": {
-                "fr": "Contours",
-                "en": "Outlines"
+                "fr": "Les volumes et les traits",
+                "en": "Volumes and lines"
+              },
+              "hint": {
+                "fr": "Garde aussi les traits. À prendre si ta 3D est déjà détaillée.",
+                "en": "Also keeps the lines. Use it when your 3D is already detailed."
               }
             }
-          ],
-          "hint": {
-            "fr": "Profondeur : garde les volumes et la caméra. Contours : garde aussi les détails des formes.",
-            "en": "Depth: keeps volumes and camera. Outlines: also keeps the shapes’ details."
-          }
+          ]
         },
         {
           "id": "strength",
@@ -2234,8 +2645,13 @@
           "step": 0.05,
           "default": 1,
           "label": {
-            "fr": "Fidélité au guide",
-            "en": "Guide fidelity"
+            "fr": "Coller au guide",
+            "en": "Stick to the guide"
+          },
+          "advanced": true,
+          "say": {
+            "fr": "1 = normal. Moins : l’IA s’écarte du guide et invente plus. Plus : elle le suit de près.",
+            "en": "1 = normal. Lower: the AI drifts from the guide and invents more. Higher: it follows it closely."
           }
         },
         {
@@ -2276,7 +2692,89 @@
               }
             }
           ],
-          "limit": "resolutions"
+          "limit": "resolutions",
+          "say": {
+            "fr": "Plus haut : plus net, plus long à calculer.",
+            "en": "Higher: sharper, slower to compute."
+          }
+        },
+        {
+          "id": "render",
+          "kind": "seg",
+          "label": {
+            "fr": "Rendu",
+            "en": "Render"
+          },
+          "default": "normal",
+          "hashOmitDefault": true,
+          "families": [
+            "ltx"
+          ],
+          "options": [
+            {
+              "value": "draft",
+              "label": {
+                "fr": "Esquisse",
+                "en": "Sketch"
+              },
+              "hint": {
+                "fr": "Ne calcule que le DÉBUT du plan (environ 2 secondes), en petite définition : pour chercher, en 1 à 2 minutes. La vidéo n’est pas coupée par erreur : repasse en Normal pour le plan entier.",
+                "en": "Computes only the START of the shot (about 2 seconds), at a small size: to explore, in 1 to 2 minutes. The video is not cut by mistake: switch back to Normal for the whole shot."
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "fr": "Normal",
+                "en": "Normal"
+              },
+              "hint": {
+                "fr": "Le rendu de tes réglages, avec la meilleure recette connue de LTX pour ce bloc.",
+                "en": "The render of your settings, with LTX’s best known recipe for this block."
+              }
+            }
+          ]
+        },
+        {
+          "id": "passes",
+          "kind": "seg",
+          "label": {
+            "fr": "Affinage",
+            "en": "Refinement"
+          },
+          "default": "auto",
+          "hashOmitDefault": true,
+          "advanced": true,
+          "options": [
+            {
+              "value": "auto",
+              "label": {
+                "fr": "Auto",
+                "en": "Auto"
+              }
+            },
+            {
+              "value": "1",
+              "label": {
+                "fr": "Simple",
+                "en": "Single"
+              }
+            },
+            {
+              "value": "2",
+              "label": {
+                "fr": "Double",
+                "en": "Double"
+              }
+            }
+          ],
+          "say": {
+            "fr": "Double : le mouvement et les formes se décident d’abord en petit, puis l’image est refaite en grand. Auto : Double, la recette officielle (Simple recopiait les volumes de la 3D en 1080p).",
+            "en": "Double: the motion and shapes are decided small first, then the picture is redone large. Auto: Double, the official recipe (Single copied the 3D volumes at 1080p)."
+          },
+          "families": [
+            "ltx"
+          ]
         },
         {
           "id": "lora",
@@ -2312,8 +2810,13 @@
             ]
           },
           "label": {
-            "fr": "Force",
-            "en": "Strength"
+            "fr": "Présence du LoRA",
+            "en": "LoRA presence"
+          },
+          "advanced": true,
+          "say": {
+            "fr": "1 = normal. Moins : il marque moins l’image. Plus : il la marque davantage, au risque de l’abîmer.",
+            "en": "1 = normal. Lower: it marks the picture less. Higher: it marks it more, and may damage it."
           }
         },
         {
@@ -2340,6 +2843,10 @@
           "label": {
             "fr": "Graine",
             "en": "Seed"
+          },
+          "say": {
+            "fr": "Même numéro = même résultat. Change-le pour une autre proposition.",
+            "en": "Same number = same result. Change it for another take."
           }
         }
       ],
@@ -2357,8 +2864,8 @@
           "en": "≈ 2 min"
         },
         "final": {
-          "fr": "≈ 8 min pour 4 s",
-          "en": "≈ 8 min per 4 s"
+          "fr": "≈ 9 min pour 5 s",
+          "en": "≈ 9 min per 5 s"
         }
       }
     },
@@ -2403,8 +2910,8 @@
           "type": "text",
           "required": false,
           "label": {
-            "fr": "Description",
-            "en": "Description"
+            "fr": "Consigne",
+            "en": "Prompt"
           }
         }
       ],
@@ -2425,8 +2932,8 @@
           "port": "prompt",
           "default": "",
           "label": {
-            "fr": "Description",
-            "en": "Description"
+            "fr": "Consigne",
+            "en": "Prompt"
           },
           "placeholder": {
             "fr": "Qui il est, le décor… (en anglais)",
@@ -2467,8 +2974,13 @@
             ]
           },
           "label": {
-            "fr": "Force",
-            "en": "Strength"
+            "fr": "Présence du LoRA",
+            "en": "LoRA presence"
+          },
+          "advanced": true,
+          "say": {
+            "fr": "1 = normal. Moins : il marque moins l’image. Plus : il la marque davantage, au risque de l’abîmer.",
+            "en": "1 = normal. Lower: it marks the picture less. Higher: it marks it more, and may damage it."
           }
         },
         {
@@ -2493,10 +3005,10 @@
           "default": 1,
           "advanced": true,
           "label": {
-            "fr": "Fidélité au mouvement",
-            "en": "Motion fidelity"
+            "fr": "Fidélité au geste",
+            "en": "Gesture fidelity"
           },
-          "hint": {
+          "say": {
             "fr": "1 = normal. Moins : le personnage bouge plus librement. Plus : il colle au geste de la vidéo.",
             "en": "1 = normal. Lower: the character moves more freely. Higher: it sticks to the video’s gesture."
           }
@@ -2510,10 +3022,10 @@
           "default": 1,
           "advanced": true,
           "label": {
-            "fr": "Ressemblance au personnage",
-            "en": "Character likeness"
+            "fr": "Ressemblance",
+            "en": "Likeness"
           },
-          "hint": {
+          "say": {
             "fr": "1 = normal. Moins : la consigne peut changer son allure. Plus : il reste fidèle à son image.",
             "en": "1 = normal. Lower: the prompt may change how it looks. Higher: it stays true to its picture."
           }
@@ -2526,6 +3038,10 @@
           "label": {
             "fr": "Graine",
             "en": "Seed"
+          },
+          "say": {
+            "fr": "Même numéro = même résultat. Change-le pour une autre proposition.",
+            "en": "Same number = same result. Change it for another take."
           }
         }
       ],
@@ -2627,8 +3143,8 @@
           "kind": "seg",
           "default": "fast",
           "label": {
-            "fr": "Vitesse",
-            "en": "Speed"
+            "fr": "Rendu",
+            "en": "Render"
           },
           "options": [
             {
@@ -2636,13 +3152,21 @@
               "label": {
                 "fr": "Rapide",
                 "en": "Fast"
+              },
+              "hint": {
+                "fr": "Environ 15 s. Pour chercher.",
+                "en": "About 15 s. To explore."
               }
             },
             {
               "value": "quality",
               "label": {
-                "fr": "Qualité",
-                "en": "Quality"
+                "fr": "Normal",
+                "en": "Normal"
+              },
+              "hint": {
+                "fr": "Environ 3 min. Plus fin, pour l’image finale.",
+                "en": "About 3 min. Finer, for the final image."
               }
             }
           ]
@@ -2681,8 +3205,13 @@
             ]
           },
           "label": {
-            "fr": "Force",
-            "en": "Strength"
+            "fr": "Présence du LoRA",
+            "en": "LoRA presence"
+          },
+          "advanced": true,
+          "say": {
+            "fr": "1 = normal. Moins : il marque moins l’image. Plus : il la marque davantage, au risque de l’abîmer.",
+            "en": "1 = normal. Lower: it marks the picture less. Higher: it marks it more, and may damage it."
           }
         },
         {
@@ -2706,6 +3235,10 @@
           "label": {
             "fr": "Graine",
             "en": "Seed"
+          },
+          "say": {
+            "fr": "Même numéro = même résultat. Change-le pour une autre proposition.",
+            "en": "Same number = same result. Change it for another take."
           }
         }
       ],
@@ -2714,8 +3247,8 @@
         "gpu": "heavy"
       },
       "estimate": {
-        "fr": "≈ 15 s (rapide) · ≈ 3 min (qualité)",
-        "en": "≈ 15 s (fast) · ≈ 3 min (quality)"
+        "fr": "≈ 15 s",
+        "en": "≈ 15 s"
       }
     },
     {
@@ -2728,8 +3261,8 @@
         "en": "Image from text"
       },
       "desc": {
-        "fr": "Crée une image depuis ta consigne (FLUX.2 Klein 9B ou Qwen-Image 2.1, sur ce PC).",
-        "en": "Creates an image from your prompt (FLUX.2 Klein 9B or Qwen-Image 2.1, on this PC)."
+        "fr": "Crée une image depuis ta consigne, sur ce PC. Pour imposer un cadrage ou ne refaire qu’une zone, prends le bloc Modèle.",
+        "en": "Makes an image from your prompt, on this PC. To impose a layout or redo only one area, use the Model block."
       },
       "inputs": [
         {
@@ -2826,8 +3359,8 @@
           "kind": "seg",
           "default": "1024",
           "label": {
-            "fr": "Taille",
-            "en": "Size"
+            "fr": "Résolution",
+            "en": "Resolution"
           },
           "options": [
             {
@@ -2856,7 +3389,11 @@
             "fr": "1K ≈ 1 million de pixels (1024 × 1024 en carré). FLUX.2 Klein va jusqu’à 1,5K.",
             "en": "1K ≈ 1 million pixels (1024 × 1024 square). FLUX.2 Klein goes up to 1.5K."
           },
-          "limit": "resolutions"
+          "limit": "resolutions",
+          "say": {
+            "fr": "1K : rapide, à agrandir ensuite. 2K : plus de détails, plus long.",
+            "en": "1K: fast, enlarge it later. 2K: more detail, slower."
+          }
         },
         {
           "id": "lora",
@@ -2892,8 +3429,13 @@
             ]
           },
           "label": {
-            "fr": "Force",
-            "en": "Strength"
+            "fr": "Présence du LoRA",
+            "en": "LoRA presence"
+          },
+          "advanced": true,
+          "say": {
+            "fr": "1 = normal. Moins : il marque moins l’image. Plus : il la marque davantage, au risque de l’abîmer.",
+            "en": "1 = normal. Lower: it marks the picture less. Higher: it marks it more, and may damage it."
           }
         },
         {
@@ -2920,6 +3462,10 @@
           "label": {
             "fr": "Graine",
             "en": "Seed"
+          },
+          "say": {
+            "fr": "Même numéro = même résultat. Change-le pour une autre proposition.",
+            "en": "Same number = same result. Change it for another take."
           }
         }
       ],

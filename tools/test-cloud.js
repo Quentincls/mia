@@ -486,7 +486,7 @@ async function main() {
   'montage : durée = celle de la source (12,4 s → 12), images de début et de fin envoyées', JSON.stringify({ body: S.lastBody, notes: res.notes }));
   t = xFor(svc, 'hf:kling-4-0', { video: { abs: vid, kind: 'video' } }, { 'hf.duration': 5 }, { durations: { [vid]: 12.4 } });
   await cloudExec.run(t.x);
-  ok(S.lastBody.duration === 5, 'une durée choisie par Quentin passe avant celle de la source', JSON.stringify(S.lastBody));
+  ok(S.lastBody.duration === 5, 'une durée choisie par l’utilisateur passe avant celle de la source', JSON.stringify(S.lastBody));
   t = xFor(svc, 'hf:kling-4-0', { video: { abs: vid, kind: 'video' }, refs: [{ abs: img, kind: 'image' }], refVideos: [{ abs: vid, kind: 'video' }] },
     { prompt: 'Put the hat from Image 1 on him, moving like Vidéo 1' });
   res = await cloudExec.run(t.x);

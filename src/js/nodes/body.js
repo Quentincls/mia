@@ -576,7 +576,7 @@ function mountRunChrome(ctx) {
 // ── pied : durée prévue (et prix en ligne) + « Générer » / Annuler ──
 
 /**
- * Le verbe du bouton d'un bloc : « Générer » pour ce qui fabrique une image, une vidéo, une passe (demande de Quentin
+ * Le verbe du bouton d'un bloc : « Générer » pour ce qui fabrique une image, une vidéo, une passe (demande de l’utilisateur
  * du 28/10 : un seul bouton), « Exporter » sur Exporter, « Appliquer » sur les outils (couper, redimensionner, son…).
  */
 export function runVerbKey(type) {
@@ -653,7 +653,7 @@ function mountFooter(ctx, host) {
   // le compte Higgsfield relié ou non (Réglages → Comptes en ligne) : le pied et le bouton changent tout de suite
   const offLinked = onLinked(() => { if (lastPaint && online) { shape = null; priceSig = null; api.paint(...lastPaint); } });
 
-  // ── un seul « Générer » (demande de Quentin, 28/10) : ce que règle le bloc décide de la durée et du prix ;
+  // ── un seul « Générer » (demande de l’utilisateur, 28/10) : ce que règle le bloc décide de la durée et du prix ;
   // un bloc à deux modes calcule en « final » (l'aperçu reste aux assistants qui le demandent) ──
 
   // la durée prévue avec CES réglages, d'après les calculs de ce PC (engine.estimate : estimation × rapport appris)
@@ -867,7 +867,7 @@ const usd = (v) => moneyFine(v);
 
 // ── références numérotées (Vidéo à partir de références, SPEC §17) ────
 // « Image 1 », « Image 2 »… dans l'ordre des fils (celui du moteur) : c'est ce
-// que Quentin écrit dans sa consigne.
+// que l’utilisateur écrit dans sa consigne.
 
 function mountRefs(ctx, host) {
   // ce qui se cite dans la consigne : les références (images, vidéos, sons) et les images d'appui de Qwen — jamais
@@ -1072,7 +1072,7 @@ function computeBody(ctx) {
       // en ligne, en file chez Higgsfield ou sa file pleine (le compte à rebours en sous-titre) : pas « Calcul en cours »
       const far = runs.remoteText(st);
       if (far) return { title: far.text, sub: far.sub, ratio };
-      // à côté d'un entraînement : « À côté de l’entraînement « Plumo » » (l'heure de fin reste dans le pied)
+      // à côté d'un entraînement : « À côté de l’entraînement « Pipo » » (l'heure de fin reste dans le pied)
       return { title: t('node.running'), sub: runs.besideText(st) || runs.endText(st.endAt), ratio };
     }
     if (problem) {

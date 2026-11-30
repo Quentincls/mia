@@ -2,7 +2,7 @@
 // Mia — offline validator of a ComfyUI API graph against the /object_info schema.
 //
 // Why: ComfyUI refuses a whole prompt for one bad value, and validates every node upstream of an output
-// even on a branch a switch disables (engine.md §2). Catching it here gives Quentin a French sentence
+// even on a branch a switch disables (engine.md §2). Catching it here gives the user a French sentence
 // instead of a 400, and stops the two traps that cost real money or rights: nodes that download a model
 // when asked for a missing file (SeedVR2 "(Down)Load", Video Depth Anything), and cloud "partner" nodes.
 //
@@ -471,7 +471,7 @@ const loadObjectInfoFile = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 /**
  * TEST MODE ONLY (tools/validate-workflows.js): copies of the schema and of the model lists in which `extra`
- * ({ folder: [file…] }) is installed — to build and check graphs for models Quentin has not downloaded yet.
+ * ({ folder: [file…] }) is installed — to build and check graphs for models the user has not downloaded yet.
  */
 function assumeInstalled(objectInfo, lists, extra = {}) {
   const oi = JSON.parse(JSON.stringify(objectInfo));

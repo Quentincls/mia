@@ -266,7 +266,7 @@ body {
 /* Une grille, dans la carte comme dans l'inspecteur : la colonne des libellés a la même
    largeur sur toutes les rangées, tous les contrôles partent du même bord (un libellé long
    passe sur deux lignes au lieu de pousser son contrôle) et les curseurs ont tous la même longueur. */
-.np { --lbl-w: clamp(72px, 30%, 116px); }
+.np { --lbl-w: clamp(72px, 36%, 128px); }
 .np-row {
   position: relative;
   display: grid; grid-template-columns: var(--lbl-w) minmax(0, 1fr); align-items: center;
@@ -293,6 +293,16 @@ body {
   transition: text-decoration-color var(--nb-dur) var(--nb-ease);
 }
 .np-row:hover > .np-label.has-hint { text-decoration-color: var(--line-strong); }
+/* une grille propre (27/11/2026) : un libellé tient sur UNE ligne (coupé par « … », entier au survol) tant que sa
+   rangée n'est pas en pile ; un interrupteur laisse toute la largeur à son libellé */
+.np-row:not(.np-stack):not(.np-tgl-wide):not(.np-toggle) > .np-label { display: block; white-space: nowrap; text-overflow: ellipsis; }
+.np-row.np-toggle { grid-template-columns: minmax(0, 1fr) auto; }
+.np-row.np-toggle > .np-label { -webkit-line-clamp: 1; }
+/* tous les contrôles partent du même bord et vont jusqu'au bord droit : choix segmentés et graine compris */
+.np-seg .np-ctl > .seg { width: 100%; }
+.np-seg .np-ctl > .seg .seg-opt { flex: 1 1 0; min-width: 0; justify-content: center; }
+.np-seed { width: 100%; }
+.np-seed > :first-child { flex: 1 1 auto; min-width: 0; width: auto; }
 .np-ctl { min-width: 0; display: flex; justify-content: flex-start; align-items: center; }
 .np-model .np-ctl > *, .np-select .np-ctl > * { width: 100%; min-width: 0; }
 .np-slider .np-ctl > * { width: 100%; min-width: 0; }
@@ -311,6 +321,10 @@ body {
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .np-from-text.empty { font-style: italic; }
+/* consigne branchée mais vide : une seule ligne (« Vient de … · le texte est vide ») */
+.np-from.empty { flex-direction: row; align-items: baseline; gap: 6px; padding: 5px 9px; }
+.np-from.empty .np-from-head { flex: none; }
+.np-from.empty .np-from-text { -webkit-line-clamp: 1; font-size: 11px; }
 .np-seed { display: flex; align-items: center; gap: 4px; }
 .np-icon-btn {
   width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 6px;
@@ -326,7 +340,8 @@ body {
 .np-adv-chev { display: grid; transition: transform var(--dur-enter) var(--nb-ease-out); }
 .np-adv-chev svg { width: 12px; height: 12px; }
 .np-adv.open .np-adv-chev { transform: rotate(90deg); }
-.np-adv-box { display: flex; flex-direction: column; gap: 2px; }
+/* « Avancé » ouvert : un groupe à part, séparé d'un filet */
+.np-adv-box { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--line); }
 .np-adv-box[hidden] { display: none; }
 .np-section {
   margin: 12px 0 2px; font: 500 10px/1 var(--nb-kicker); letter-spacing: .08em;
@@ -440,7 +455,7 @@ body {
 .np-row.np-lead { display: flex; flex-direction: column; align-items: stretch; gap: 5px; padding: 2px 0 6px; }
 .np-row.np-lead > .np-note { padding: 0 2px; }
 /* pastille du fabricant : monogramme mono, teinté de la couleur sourde de son fabricant (--mk, makerColor) : la couleur
-   dit d'où vient un modèle, à petite dose (demande de Quentin du 28/10) ; sans --mk, grise comme avant */
+   dit d'où vient un modèle, à petite dose (depuis le 28/10) ; sans --mk, grise comme avant */
 .mp-mark {
   flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;
   background: var(--surface-2); border: 1px solid var(--line-2); color: var(--txt-2);
@@ -1014,6 +1029,20 @@ body {
 .fp-check svg { width: 13px; height: 13px; }
 /* variantes du PC (LTX Standard / Rapide) : sous leur famille, alignées sur son nom */
 .fp-row.fp-variant { min-height: 30px; padding-left: 46px; gap: 8px; }
+/* « Autres versions » : replie les versions d'une famille (choisir la famille suffit) */
+.fp-more {
+  display: flex; align-items: center; gap: 4px; width: 100%; min-height: 24px; padding: 0 12px 0 46px;
+  border: 0; background: none; color: var(--txt-3); font-family: inherit; font-size: 11px; line-height: 1.3; text-align: left; cursor: pointer;
+}
+.fp-more:hover { color: var(--txt); }
+.fp-more-chev { display: grid; }
+.fp-more.open .fp-more-chev { transform: rotate(90deg); }
+.fp-best { flex: none; align-self: center; }
+/* « Choisir pour moi » en tête du menu d'un bloc de tâche : sa phrase en clair, pas en étiquette */
+.fp-autosub { text-transform: none; letter-spacing: 0; font: 11px/1.3 inherit; }
+/* la phrase d'une version se lit en entier (deux lignes au besoin) : c'est elle qui dit laquelle prendre */
+.fp-row.fp-variant:not(.greyed) { padding-top: 4px; padding-bottom: 4px; }
+.fp-row.fp-variant:not(.greyed) .fp-meta { white-space: normal; overflow: visible; }
 .fp-row.fp-variant .fp-name { font-size: 12px; font-weight: 550; color: var(--txt-2); }
 .fp-row.fp-variant .fp-meta { flex: 1 1 auto; text-transform: none; letter-spacing: 0; font: 11px/1.3 inherit; }
 /* le nom d'une version ne se tasse pas devant sa phrase (« Compacte · RTX 50 » en entier) */

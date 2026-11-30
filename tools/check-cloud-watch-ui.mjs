@@ -1,6 +1,6 @@
 // La veille des modèles en ligne VUE dans une Mia de test cachée (SPEC §23.8) : un faux Higgsfield local (console,
 // dash et l'appel gratuit qui vérifie une clé), une Mia lancée par cet outil avec ses propres données, jamais celle
-// de Quentin. Il relie un faux compte, demande un coup d'œil, regarde la ligne de l'accueil, ouvre la liste,
+// de l’utilisateur. Il relie un faux compte, demande un coup d'œil, regarde la ligne de l'accueil, ouvre la liste,
 // installe un modèle, vérifie que le catalogue de l'écran le connaît aussitôt avec « Nouveau », que les Réglages ont
 // l'interrupteur, en français puis en anglais, sans erreur dans la page. Captures dans _dev/captures-veille.
 //

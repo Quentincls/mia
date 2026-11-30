@@ -22,7 +22,9 @@ const INPUTS = {
   real: { video: VIDEO },
   guided: { guide: VIDEO },
 };
-const EXTRA = { guided: { follow: 'edges' } };       // contours : pas de passe de profondeur à calculer
+// contours : pas de passe de profondeur à calculer ; passes '1' : la passe unique d'avant (la référence de ce banc), le
+// défaut étant passé à deux étapes le 27/11/2026
+const EXTRA = { guided: { follow: 'edges', passes: '1' }, t2v: { passes: '1' } };
 
 function defaults(kind) {
   const type = CAT.types.find((t) => t.id === kind);

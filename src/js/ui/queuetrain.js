@@ -1,6 +1,6 @@
 /**
  * Mia — the LoRA training in the jobs queue (#queue, ui\queue.js): the row at the head of the list
- * (« Entraînement LoRA · Rosa », « LTX 2.5 », « 49 % · FIN VERS 3 H 40 »), what the folded pill says when
+ * (« Entraînement LoRA · Jade », « LTX 2.5 », « 49 % · FIN VERS 3 H 40 »), what the folded pill says when
  * only a training runs, when the waiting jobs can start behind it, and the « Arrêter… » question of its cross.
  * Pure functions (no DOM, no clock of their own): ui\queue.js draws what they return, and
  * tools\test-train-queue.mjs checks them in Node, in French and in English.
@@ -107,13 +107,13 @@ export function trainRow(L, s, bases) {
     else if (s.pending === 'pause') out.text = `${out.text} · ${qx(L, 'q.pausing')}`;
     else if (s.silent) { out.text = `${out.text} · ${qx(L, 'q.silent')}`; out.tone = 'err'; }
   }
-  // the same tooltip as the chip of the title bar: « Rosa · LTX 2.5 · pas 1 240 / 2 500 · fin vers 3 h 40 »
+  // the same tooltip as the chip of the title bar: « Jade · LTX 2.5 · pas 1 240 / 2 500 · fin vers 3 h 40 »
   out.tip = X.tx(L, 'chip.tip', { name, base: out.sub, a: X.int(L, s.step), b: X.int(L, s.steps) })
     + (s.endAt && X.isActive(s) ? X.tx(L, 'chip.tipEnd', { h: X.clock(L, s.endAt) }) : '');
   return out;
 }
 
-/** The folded pill when the training is all the queue holds: « LoRA · Rosa » · « 49 % · fin vers 3 h 40 ». */
+/** The folded pill when the training is all the queue holds: « LoRA · Jade » · « 49 % · fin vers 3 h 40 ». */
 export function trainPill(L, s, bases) {
   return { name: qx(L, 'q.pill', { name: nameOf(L, s) }), state: trainRow(L, s, bases).text };
 }
@@ -153,7 +153,7 @@ export function stopQuestion(L, s, bases) {
 
 /**
  * Who holds the GPU, as the window of the GPU chip says it, when it is a LoRA training of this Mia: « L’entraînement
- * « Plumo » tient le GPU (fin vers 15 h 10) », then « · à côté : « Portrait » » when a job runs beside it.
+ * « Pipo » tient le GPU (fin vers 15 h 10) », then « · à côté : « Portrait » » when a job runs beside it.
  * The engine's status says it (status.training, the brief of electron\trainer.js), whatever the lock file says: a tool
  * without a lock (the fake one) or a lock read at the wrong moment no longer gives « GPU libre » under a 46 GB training.
  * s: status.training (or a row of train:list); beside: the name of the job running beside it, or ''.

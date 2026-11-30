@@ -1,6 +1,6 @@
 /**
  * The title-bar tab strip (Slate's, slate-ui §4): a home button, one tab per
- * open board (as many as Quentin wants: there is no limit), a "+" for a new
+ * open board (as many as the user wants: there is no limit), a "+" for a new
  * one. Quiet by design — no border, no fill until you hover; the active tab
  * barely lifts.
  *

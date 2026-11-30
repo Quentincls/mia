@@ -1,6 +1,6 @@
 'use strict';
 // PAN 2 (MBZUAI IFM, 29B « world model », Apache-2.0), Model block only (SPEC §22-23), checked on the GPU 25/11 on
-// the Spark (ComfyUI 0.46.3, native support): image to video (Wan22ImageToVideoLatent drives the first frame) and
+// the test PC (ComfyUI 0.46.3, native support): image to video (Wan22ImageToVideoLatent drives the first frame) and
 // text to video. No sound.
 //   PAN 2 was trained on structured JSON captions (seven keys: style, lighting, viewpoint, subjects, first frame,
 //   timed events with camera tags and actions, quality); a plain sentence gives noise. So the run has two steps:
@@ -257,7 +257,7 @@ async function run(x) {
 }
 
 /**
- * Minutes (GPU 25/11, Spark: 31 s a step at 704 × 1248 × 121 with the CFG, ≈ 1 min to load, ≈ 45 s to write the
+ * Minutes (GPU 25/11, test PC: 31 s a step at 704 × 1248 × 121 with the CFG, ≈ 1 min to load, ≈ 45 s to write the
  * caption): grows with the video tokens.
  */
 function estimate(x) {

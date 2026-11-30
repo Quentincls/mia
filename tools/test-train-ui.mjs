@@ -177,15 +177,15 @@ for (const L of ['fr', 'en']) {
   // la puce : un « FINI » pas encore vu passe devant une pause manuelle (qui n'est pas active) ; « Laisser passer » reste devant
   {
     const now = Date.now();
-    const A = { id: 'a', name: 'Rosa', base: 'fake', state: 'pause', pause: { reason: 'user' }, step: 1031, steps: 2500, endedAt: now - 60000, seen: true };
+    const A = { id: 'a', name: 'Jade', base: 'fake', state: 'pause', pause: { reason: 'user' }, step: 1031, steps: 2500, endedAt: now - 60000, seen: true };
     const B = { id: 'b', name: 'Nina', base: 'fake', state: 'fini', step: 300, steps: 300, endedAt: now - 1000, seen: false };
     const m1 = X.chipModel(L, [A, B], []);
     check(`${L} puce : pause manuelle + fini non vu → « LORA · NINA · ${L === 'fr' ? 'FINI' : 'DONE'} », le clic ouvre le fini`, m1.text === `LORA · NINA · ${L === 'fr' ? 'FINI' : 'DONE'}` && m1.id === 'b' && m1.state === 'done', m1);
     const m2 = X.chipModel(L, [A, { ...B, seen: true }], []);
-    check(`${L} puce : fini déjà vu → la pause manuelle reprend la puce (« ${L === 'fr' ? 'EN PAUSE' : 'PAUSED'} », le clic l’ouvre)`, m2.text === `LORA · ROSA · ${L === 'fr' ? 'EN PAUSE' : 'PAUSED'}` && m2.id === 'a' && m2.state === 'paused', m2);
+    check(`${L} puce : fini déjà vu → la pause manuelle reprend la puce (« ${L === 'fr' ? 'EN PAUSE' : 'PAUSED'} », le clic l’ouvre)`, m2.text === `LORA · JADE · ${L === 'fr' ? 'EN PAUSE' : 'PAUSED'}` && m2.id === 'a' && m2.state === 'paused', m2);
     const m3 = X.chipModel(L, [{ ...A, pause: { reason: 'pass' } }, B], []);
     check(`${L} puce : « Laisser passer » (actif) reste devant le fini`, m3.id === 'a' && m3.state === 'paused', m3);
-    const m4 = X.chipModel(L, [{ ...A, pause: { reason: 'disk' } }, { ...B, seen: true }, { id: 'c', name: 'Lena', base: 'fake', state: 'pret', proposal: { by: 'Claude', at: now } }], []);
+    const m4 = X.chipModel(L, [{ ...A, pause: { reason: 'disk' } }, { ...B, seen: true }, { id: 'c', name: 'Emma', base: 'fake', state: 'pret', proposal: { by: 'Claude', at: now } }], []);
     check(`${L} puce : pause disque + une proposition → la pause et le compte des propositions`, m4.id === 'a' && m4.text.endsWith(L === 'fr' ? '· 1 PROPOSITION' : '· 1 PROPOSAL'), m4);
   }
 
@@ -199,15 +199,15 @@ for (const L of ['fr', 'en']) {
 
   // un dossier déposé qui n'existe plus : dit par son chemin, pas « 1 fichier ignoré (format ou lecture) »
   {
-    const n = X.draftNotices(L, { dataset: { count: 0, captions: 0, skipped: [{ original: 'Rosa', why: 'missing', path: 'D:\\photos\\Rosa' }, { original: 'a.png', why: 'missing', path: 'D:\\x\\a.png' }] } }, { minImages: 10, adviseImages: 20 });
+    const n = X.draftNotices(L, { dataset: { count: 0, captions: 0, skipped: [{ original: 'Jade', why: 'missing', path: 'D:\\photos\\Jade' }, { original: 'a.png', why: 'missing', path: 'D:\\x\\a.png' }] } }, { minImages: 10, adviseImages: 20 });
     const t = n.map((x) => x.text);
-    check(`${L} brouillon : dossier introuvable → « ${L === 'fr' ? 'Dossier introuvable : D:\\photos\\Rosa' : 'Folder not found: D:\\photos\\Rosa'} », fichier → « ${L === 'fr' ? 'Fichier introuvable' : 'File not found'} », rien d’« ignoré »`,
-      t.includes(L === 'fr' ? 'Dossier introuvable : D:\\photos\\Rosa' : 'Folder not found: D:\\photos\\Rosa') && t.includes(L === 'fr' ? 'Fichier introuvable : D:\\x\\a.png' : 'File not found: D:\\x\\a.png') && !n.some((x) => x.id === 'skipped'), t);
+    check(`${L} brouillon : dossier introuvable → « ${L === 'fr' ? 'Dossier introuvable : D:\\photos\\Jade' : 'Folder not found: D:\\photos\\Jade'} », fichier → « ${L === 'fr' ? 'Fichier introuvable' : 'File not found'} », rien d’« ignoré »`,
+      t.includes(L === 'fr' ? 'Dossier introuvable : D:\\photos\\Jade' : 'Folder not found: D:\\photos\\Jade') && t.includes(L === 'fr' ? 'Fichier introuvable : D:\\x\\a.png' : 'File not found: D:\\x\\a.png') && !n.some((x) => x.id === 'skipped'), t);
   }
 
   // le rangement final a échoué : la phrase dit pourquoi, le bouton « Mettre dans Mes LoRA » réessaie
-  check(`${L} fin sans LoRA rangé : « ${X.tx(L, 'done.notFiled', { name: 'Rosa', reason: 'X.' })} » et « ${X.tx(L, 'done.retry')} »`,
-    X.tx(L, 'done.notFiled', { name: 'Rosa', reason: 'X.' }) === (L === 'fr' ? 'Rosa n’a pas pu être rangé dans Mes LoRA. X.' : 'Rosa could not be filed in My LoRAs. X.') && X.tx(L, 'done.retry') === (L === 'fr' ? 'Mettre dans Mes LoRA' : 'Add to My LoRAs'));
+  check(`${L} fin sans LoRA rangé : « ${X.tx(L, 'done.notFiled', { name: 'Jade', reason: 'X.' })} » et « ${X.tx(L, 'done.retry')} »`,
+    X.tx(L, 'done.notFiled', { name: 'Jade', reason: 'X.' }) === (L === 'fr' ? 'Jade n’a pas pu être rangé dans Mes LoRA. X.' : 'Jade could not be filed in My LoRAs. X.') && X.tx(L, 'done.retry') === (L === 'fr' ? 'Mettre dans Mes LoRA' : 'Add to My LoRAs'));
 
   // les boutons de la rangée E, et leurs raisons quand ils sont éteints
   const ids = (s, ctx) => X.actions(L, s, ctx).map((a) => a.id).join(',');
@@ -232,10 +232,10 @@ for (const L of ['fr', 'en']) {
   check(`${L} zone A, lancé par un assistant : « ${a2} »`, a2 === (L === 'fr' ? 'LANCÉ PAR CODEX' : 'STARTED BY CODEX'), a2);
   const a3 = X.presenceLine(L, { state: 'pret', by: { who: 'Claude', at: now } }, { now }).join(' · ');
   check(`${L} brouillon : « ${a3} »`, a3 === (L === 'fr' ? 'PRÉPARÉ PAR CLAUDE' : 'PREPARED BY CLAUDE'), a3);
-  check(`${L} brouillon de Quentin : pas de bandeau`, X.presenceLine(L, { state: 'pret', by: { who: 'user', at: now } }, { now }).length === 0);
+  check(`${L} brouillon de l’utilisateur : pas de bandeau`, X.presenceLine(L, { state: 'pret', by: { who: 'user', at: now } }, { now }).length === 0);
   check(`${L} « regarde » d’il y a plus d’un jour : effacé`, X.presenceLine(L, { ...S.pause, lastWatch: { by: 'Claude', at: now - 25 * 3600000 } }, { now }).length === 0);
 
-  // filtre des ÉVÈNEMENTS : un choix par assistant, jamais Quentin
+  // filtre des ÉVÈNEMENTS : un choix par assistant, jamais l’utilisateur
   check(`${L} filtre des évènements : les assistants seulement`, JSON.stringify(X.eventAuthors([{ by: null }, { by: 'user' }, { by: 'Claude' }, { by: 'Codex' }, { by: 'Claude' }])) === '["Claude","Codex"]');
   check(`${L} puce « LORA · 1 PROPOSITION »`, X.txn(L, 'chip.proposal', 1, { n: 1 }) === (L === 'fr' ? '1 PROPOSITION' : '1 PROPOSAL') && X.txn(L, 'chip.proposal', 2, { n: 2 }) === (L === 'fr' ? '2 PROPOSITIONS' : '2 PROPOSALS'));
   check(`${L} légende écrite par un assistant`, X.tx(L, 'cap.by', { name: 'CLAUDE' }) === (L === 'fr' ? 'ÉCRITE PAR CLAUDE' : 'WRITTEN BY CLAUDE'), X.tx(L, 'cap.by', { name: 'CLAUDE' }));

@@ -63,7 +63,7 @@ function png(w, h, px) {
 function makeSet(dir, n) {
   fs.mkdirSync(dir, { recursive: true });
   for (let k = 1; k <= n; k++) {
-    const name = `rosa_${String(k).padStart(2, '0')}`;
+    const name = `jade_${String(k).padStart(2, '0')}`;
     const hue = (k * 47) % 360;
     fs.writeFileSync(path.join(dir, `${name}.png`), png(128, 192, (x, y) => {
       const l = Math.max(0, 1 - Math.hypot(x - 0.5, (y - 0.4) * 1.25) * 2.2);
@@ -171,10 +171,10 @@ const SNAP = `(() => {
 const snap = () => ev(SNAP);
 
 const WORDS = {
-  fr: { board: 'Planche 3', label: 'Entraînement LoRA · Rosa', model: 'Faux modèle (test)', run: /^\d+ % · fin vers \d{1,2} h \d{2}$/, pill: 'LoRA · Rosa',
-    cross: 'Arrêter l’entraînement…', ask: /^Arrêter l’entraînement de Rosa au pas [\d  ]+ \?$/, keep: 'Continuer', stopped: /^ARRÊTÉ · [\d  ]+$/ },
-  en: { board: 'Board 3', label: 'LoRA training · Rosa', model: 'Fake model (test)', run: /^\d+% · ends around \d{2}:\d{2}$/, pill: 'LoRA · Rosa',
-    cross: 'Stop the training…', ask: /^Stop training Rosa at step [\d,]+\?$/, keep: 'Keep training', stopped: /^STOPPED · [\d,]+$/ }
+  fr: { board: 'Planche 3', label: 'Entraînement LoRA · Jade', model: 'Faux modèle (test)', run: /^\d+ % · fin vers \d{1,2} h \d{2}$/, pill: 'LoRA · Jade',
+    cross: 'Arrêter l’entraînement…', ask: /^Arrêter l’entraînement de Jade au pas [\d  ]+ \?$/, keep: 'Continuer', stopped: /^ARRÊTÉ · [\d  ]+$/ },
+  en: { board: 'Board 3', label: 'LoRA training · Jade', model: 'Fake model (test)', run: /^\d+% · ends around \d{2}:\d{2}$/, pill: 'LoRA · Jade',
+    cross: 'Stop the training…', ask: /^Stop training Jade at step [\d,]+\?$/, keep: 'Keep training', stopped: /^STOPPED · [\d,]+$/ }
 };
 
 async function onBoard(lang, projectId) {
@@ -220,9 +220,9 @@ async function lookQueue(lang, id) {
   const st = await T(`get(${J(id)})`);
   check(`${lang} · « ${W.keep} » : l’entraînement continue`, st && (st.state === 'entrainement' || st.state === 'essai') && !st.pending, st && { state: st.state, pending: st.pending });
 
-  // clic sur la rangée : l'écran de l'entraînement, sur Rosa
+  // clic sur la rangée : l'écran de l'entraînement, sur Jade
   await clickAt('#queue .q-train .q-label');
-  check(`${lang} · clic sur la rangée : l’écran de l’entraînement, sur Rosa`, !!(await until(`window.__mia.state.view === 'train' && (document.querySelector('#view-train .tr-run .tr-title') || {}).textContent === 'Rosa'`, 8000)));
+  check(`${lang} · clic sur la rangée : l’écran de l’entraînement, sur Jade`, !!(await until(`window.__mia.state.view === 'train' && (document.querySelector('#view-train .tr-run .tr-title') || {}).textContent === 'Jade'`, 8000)));
 }
 
 let code = 0;
@@ -245,7 +245,7 @@ try {
   await setLang('fr');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   const set = makeSet(path.join(path.dirname(info.dataDir), 'jeu-file'), 12);
-  const r = await T(`create(${J({ name: 'Rosa', base: 'fake', kind: 'character', trigger: 'rsa woman', fake: { msPerStep: 150, encodeMs: 300, loadMs: 600, sampleMs: 300 } })})`);
+  const r = await T(`create(${J({ name: 'Jade', base: 'fake', kind: 'character', trigger: 'jde woman', fake: { msPerStep: 150, encodeMs: 300, loadMs: 600, sampleMs: 300 } })})`);
   if (!r || r.ok === false) throw new Error(`création refusée : ${r && r.error}`);
   const id = r.id;
   await T(`update(${J(id)}, ${J({ steps: 2500, settings: { saveEvery: 500, sampleEvery: 0 } })})`);

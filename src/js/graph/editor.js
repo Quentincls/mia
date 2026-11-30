@@ -662,7 +662,7 @@ function doLoad(project, graph) {
   syncSelectionClasses();
   // la caméra enregistrée ne montre plus aucun bloc (blocs rangés ailleurs par un assistant,
   // fenêtre plus petite, planche vidée puis remplie) : on cadre le tout plutôt qu'une planche vide.
-  // Jamais au retour sur un onglet (session gardée en mémoire) : Quentin s'était peut-être placé
+  // Jamais au retour sur un onglet (session gardée en mémoire) : l’utilisateur s'était peut-être placé
   // exprès sur une zone vide pour y poser des blocs.
   if (!restored && !ed._fitOnLoad && ed.doc.nodes.length && !anyNodeInView()) ed._fitOnLoad = true;
   if (ed._fitOnLoad) { ed._fitOnLoad = false; fit(null, false); }
@@ -763,7 +763,7 @@ function restoreContent(snap) {
  */
 function mutate(reason, fn, { history = true, key = null, changed = null, animateNew = false, system = false, touched = null } = {}) {
   // une mise à jour « système » (proxy arrivé en tâche de fond) passe toujours,
-  // sans toast : Quentin n'a rien fait
+  // sans toast : the user n'a rien fait
   if (ed.readonly && !system) { toast(t('graph.toast.readonly'), { kind: 'info' }); return undefined; }
   if (history) ed.history.begin(reason, key);
   let r;
@@ -1291,7 +1291,7 @@ function settle() {
   if (ed.smooth.active || ed.cam.animating) { settleT = setTimeout(settle, 60); return; }
   ed.world.classList.remove('moving');
   applyZ();
-  // Texte net à la nouvelle échelle (Quentin, 25/10 : « quand je zoome, les blocs sont flous ») : une couche marquée
+  // Texte net à la nouvelle échelle (l’utilisateur, 25/10 : « quand je zoome, les blocs sont flous ») : une couche marquée
   // will-change garde l'échelle à laquelle elle a été peinte, Chromium ne la repeint pas après un zoom. On la rend
   // le temps d'une image (repeinte nette dans la page), puis on la reprend : repeinte à l'échelle actuelle. Deux
   // repeintures seulement quand le zoom a changé, jamais pendant le geste ni pour un simple déplacement.
@@ -1329,7 +1329,7 @@ function applyZ() {
  * Niveau de détail (da.md §4.7) avec hystérésis : on ne change de classe
  * qu'une fois le seuil franchi de 0,015 dans un sens ou l'autre.
  */
-// Seuils bas : Quentin veut voir le contenu des blocs en dézoomant ; on ne simplifie
+// Seuils bas : l’utilisateur veut voir le contenu des blocs en dézoomant ; on ne simplifie
 // que quand le texte devient illisible (≈ 3 px), sans jamais changer la taille d'un bloc.
 const LOD_T = [0.45, 0.22, 0.1];
 function setLod(z) {
@@ -2327,7 +2327,7 @@ function internals() {
 }
 
 // Clés de `data` qu'écrit le système (proxy vidéo, affiche arrivés en tâche de
-// fond), jamais Quentin : elles n'entrent pas dans l'historique.
+// fond), jamais l’utilisateur : elles n'entrent pas dans l'historique.
 const SYSTEM_DATA = new Set(['proxy', 'poster', 'meta', 'preview']);
 
 /**

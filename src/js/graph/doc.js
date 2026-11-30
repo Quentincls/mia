@@ -48,7 +48,7 @@ export function normalizeNode(n, round = true) {
     w: clampW(src.w ?? type?.width ?? 288),
     title: typeof src.title === 'string' && src.title.trim() ? src.title.trim() : null,
     // les réglages inconnus du catalogue sont gardés : un type qui évolue ne
-    // doit pas effacer ce que Quentin avait réglé
+    // doit pas effacer ce que l’utilisateur avait réglé
     params: { ...defaults(src.type), ...(isObj(src.params) ? src.params : {}) },
     data: isObj(src.data) ? { ...src.data } : {},
     pinnedRun: src.pinnedRun || null,

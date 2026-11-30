@@ -8,7 +8,7 @@
  *   node tools/test-bridge.js            run, then close the test Mia
  *   node tools/test-bridge.js --keep     leave the test Mia open (CDP on port 9429) to look at it
  *
- * Against a test Mia already running (never Quentin's own: the test creates boards and projects):
+ * Against a test Mia already running (never the user’s own: the test creates boards and projects):
  *   MIA_BRIDGE_FILE=<its bridge.json> MIA_NO_LAUNCH=1 MIA_CDP_PORT=<its CDP port> node tools/test-bridge.js
  *   (MIA_TEST_DIR=<folder> for the test image and the snapshots; that Mia stays open.)
  *
@@ -165,9 +165,9 @@ function startMcp() {
 async function testBesideFields() {
   console.log('· a job beside a LoRA training: mia_jobs / mia_wait fields (fake engine, no Mia)');
   const { Bridge } = require(path.join(ROOT, 'electron', 'bridge.js'));
-  const WAIT = 'Attend de la place à côté de l’entraînement « Plumo » (fin vers 15 h 10) : il faut ≈ 29 Go, 40 sont libres moins 16 de marge';
+  const WAIT = 'Attend de la place à côté de l’entraînement « Pipo » (fin vers 15 h 10) : il faut ≈ 29 Go, 40 sont libres moins 16 de marge';
   const list = [
-    { jobId: 'j1', projectId: 'p_x', projectName: 'Plan', nodeId: 'n_1', label: 'Portrait', type: 'gen', mode: 'final', state: 'running', progress: 0.4, eta: 20, message: 'étape 3/8', beside: 'Plumo' },
+    { jobId: 'j1', projectId: 'p_x', projectName: 'Plan', nodeId: 'n_1', label: 'Portrait', type: 'gen', mode: 'final', state: 'running', progress: 0.4, eta: 20, message: 'étape 3/8', beside: 'Pipo' },
     { jobId: 'j2', projectId: 'p_x', projectName: 'Plan', nodeId: 'n_2', label: 'Plan large', type: 'gen', mode: 'final', state: 'queued', progress: null, eta: null, message: WAIT, trainWait: true, waitShort: 'Pas assez de mémoire : il faut ≈ 29 Go, 40 libres moins 16 de marge' },
     { jobId: 'j3', projectId: 'p_x', projectName: 'Plan', nodeId: 'n_3', label: 'Redimensionner', type: 'resize', mode: 'final', state: 'queued', progress: null, eta: null, message: 'En file' }
   ];
@@ -177,14 +177,14 @@ async function testBesideFields() {
   const j1 = jobs.find((j) => j.jobId === 'j1');
   const j2 = jobs.find((j) => j.jobId === 'j2');
   const j3 = jobs.find((j) => j.jobId === 'j3');
-  check(j1 && j1.besideTraining === 'Plumo' && !j1.waitsForTraining, 'mia_jobs: a job beside the training → besideTraining', j1);
+  check(j1 && j1.besideTraining === 'Pipo' && !j1.waitsForTraining, 'mia_jobs: a job beside the training → besideTraining', j1);
   check(j2 && j2.waitsForTraining === true && j2.message === WAIT && !j2.besideTraining, 'mia_jobs: a job held behind the training → waitsForTraining + the reason with the figures', j2);
   check(j2 && !('waitShort' in j2), 'mia_jobs: the whole sentence only (the queue’s short reason, waitShort, stays in Mia)', j2);
   check(j3 && !('besideTraining' in j3) && !('waitsForTraining' in j3), 'mia_jobs: any other job unchanged', j3);
   const w2 = await b.wait({ jobId: 'j2', timeoutS: 1 });
   check(w2 && w2.timedOut === true && w2.waitsForTraining === true && w2.message === WAIT, 'mia_wait: still held → waitsForTraining and the reason', w2);
   const w1 = await b.wait({ jobId: 'j1', timeoutS: 1 });
-  check(w1 && w1.timedOut === true && w1.besideTraining === 'Plumo', 'mia_wait: running beside → besideTraining', w1);
+  check(w1 && w1.timedOut === true && w1.besideTraining === 'Pipo', 'mia_wait: running beside → besideTraining', w1);
   const src = fs.readFileSync(path.join(ROOT, 'mcp', 'mia-mcp.js'), 'utf8');
   check(/besideTraining/.test(src) && /waitsForTraining/.test(src) && /Générer pendant un entraînement/.test(src),
     'mia-mcp.js: the descriptions name besideTraining, waitsForTraining and the setting');
@@ -374,7 +374,7 @@ async function main() {
 
     const arr = await mcp.tool('mia_arrange');
     check(!arr.isError && arr.json?.arranged === 3, 'mia_arrange', arr.text);
-    // a tidy board (asked by Quentin on 24/11/2026: « ils superposent les choses ») — overlaps listed, a move onto
+    // a tidy board (asked by the user on 24/11/2026: « ils superposent les choses ») — overlaps listed, a move onto
     // another block refused, a free move, a grid of some blocks: nothing covers anything afterwards
     const gb0 = await mcp.tool('mia_get_board');
     check(Array.isArray(gb0.json?.overlaps) && gb0.json.overlaps.length === 0 && (gb0.json?.sections || []).every((s) => Array.isArray(s.nodeIds)),
@@ -545,7 +545,7 @@ async function testGreenlight(mcp) {
   check(!free.isError && free.json?.state === 'accepted', 'setting off: mia_request answers accepted at once', free.text.slice(0, 120));
 }
 
-// « Je valide · Auto » (SPEC §13.7, asked by Quentin on 19/11/2026: « si je suis pas devant mon PC je pourrais
+// « Je valide · Auto » (SPEC §13.7, asked by the user on 19/11/2026: « si je suis pas devant mon PC je pourrais
 // pas le faire »): the switch at the bottom left of the board, the same preference as Réglages → « Demander mon feu
 // vert ». In « Auto » EVERYTHING starts at once, heavy jobs of the PC and paid online ones included (his decision).
 // Cases: (a) a card waits and he switches → accepted; (b) lines in « À générer » at the switch → they stay, with a line,
@@ -924,7 +924,7 @@ async function testTraining(mcp) {
   check(/Il prépare un entraînement de LoRA\. Tu le lanceras toi-même ensuite\./.test(refused.card || '') && !/à cocher/.test(refused.card || '') && !/modifier ta planche/.test(refused.card || ''),
     'mia_request {training:true}: the card says a training is being prepared and that the user will start it', refused.card);
   check(refused.answer.json?.state === 'declined', '… declined', refused.answer.text.slice(0, 120));
-  const noGo = await mcp.tool('mia_train_prepare', { name: 'Rosa test', base: 'fake', trigger: 'rsa woman', folder: setA });
+  const noGo = await mcp.tool('mia_train_prepare', { name: 'Jade test', base: 'fake', trigger: 'jde woman', folder: setA });
   check(noGo.isError && /mia_request/.test(noGo.text), 'no green light: mia_train_prepare is refused', noGo.text.slice(0, 140));
   const noGo2 = await mcp.tool('mia_train_start', { trainingId: 't_inconnu' });
   const noGo3 = await mcp.tool('mia_train_control', { trainingId: 't_inconnu', action: 'pause' });
@@ -943,7 +943,7 @@ async function testTraining(mcp) {
   const notReady = await mcp.tool('mia_train_prepare', { name: 'X', base: 'ltx25', trigger: 'x', folder: setA });
   check(notReady.isError && /LTX 2\.5/.test(notReady.text), 'a model that cannot be trained here → an error with the reason, no draft', notReady.text.slice(0, 200));
 
-  const prepA = await mcp.tool('mia_train_prepare', { name: 'Rosa test', base: 'fake', trigger: 'rsa woman', folder: setA,
+  const prepA = await mcp.tool('mia_train_prepare', { name: 'Jade test', base: 'fake', trigger: 'jde woman', folder: setA,
     captions: [{ file: 'img_10.png', text: 'seated by a window, soft light' }, { file: 'absente.png', text: 'x' }], steps: 600, advanced: { saveEvery: 50, sampleEvery: 150 } });
   const A = prepA.json?.trainingId;
   const dsA = prepA.json?.dataset || {};
@@ -985,7 +985,7 @@ async function testTraining(mcp) {
     'on the training’s own screen: no suggestion card over it, the banner alone carries « Lancer », nothing hidden', onA);
   await leaveTrainScreen();
   let cards = await trainCards();
-  check(cards?.length === 1 && cards[0].id === A && cards[0].title === 'Claude propose un entraînement' && /Rosa test · Faux modèle \(test\) · 600 pas/.test(cards[0].sub)
+  check(cards?.length === 1 && cards[0].id === A && cards[0].title === 'Claude propose un entraînement' && /Jade test · Faux modèle \(test\) · 600 pas/.test(cards[0].sub)
     && cards[0].btns.slice(-3).join('|') === 'Refuser|Plus tard|Lancer', 'away from its screen, the card « Claude propose un entraînement »: name, model, steps; Refuser, Plus tard, Lancer', cards);
   check(cards?.length === 1 && cards[0].id === A, '… back home: the card is there again', cards);
   let pend = await mcp.tool('mia_pending');
@@ -1000,7 +1000,7 @@ async function testTraining(mcp) {
   check(cards?.length === 0 && pend.json?.training?.state === 'changed' && !docA()?.proposal, 'the draft changed after the suggestion: the card leaves, mia_pending says « changed »', { cards, t: pend.json?.training });
 
   // a second draft, suggested too; and the big set (case 30)
-  const prepB = await mcp.tool('mia_train_prepare', { name: 'Lena test', base: 'fake', trigger: 'lna style', kind: 'style', folder: setB, steps: 40, advanced: { saveEvery: 20, sampleEvery: 0 } });
+  const prepB = await mcp.tool('mia_train_prepare', { name: 'Emma test', base: 'fake', trigger: 'lna style', kind: 'style', folder: setB, steps: 40, advanced: { saveEvery: 20, sampleEvery: 0 } });
   const B = prepB.json?.trainingId;
   check(!prepB.isError && B && B !== A && prepB.json.ready === true && prepB.json.dataset?.captioned === 12, 'a second draft (captions read from the .txt files)', prepB.text.slice(0, 200));
   await cdpEval(`window.mia.train.update(${JSON.stringify(B)}, { settings: { fake: { msPerStep: 40, encodeMs: 100, loadMs: 100 } } }).then((r) => r.ok)`);
@@ -1035,7 +1035,7 @@ async function testTraining(mcp) {
     if (cards && cards.length === 2) break;
     await sleep(250);
   }
-  check(cards?.length === 2 && cards.some((c) => c.id === A && /600 pas/.test(c.sub)) && cards.some((c) => c.id === B && /Lena test/.test(c.sub)),
+  check(cards?.length === 2 && cards.some((c) => c.id === A && /600 pas/.test(c.sub)) && cards.some((c) => c.id === B && /Emma test/.test(c.sub)),
     'after a reload of the window the two cards are back, as they were', cards);
 
   // the user's click starts it (door 2)
@@ -1057,7 +1057,7 @@ async function testTraining(mcp) {
   const again = await answerRequest(mcp, { title: 'Suivre l’entraînement', training: true }, true);
   check(again.answer.json?.state === 'accepted', 'green light again', again.answer.text.slice(0, 100));
   const busy = await mcp.tool('mia_train_start', { trainingId: B });
-  check(busy.isError && /Un entraînement est déjà en cours : « Rosa test » \(pas [\d\s  ]+ \/ 600\)/.test(busy.text), 'mia_train_start while a training runs → « Un entraînement est déjà en cours : « Rosa test » (pas n / 600) »', busy.text);
+  check(busy.isError && /Un entraînement est déjà en cours : « Jade test » \(pas [\d\s  ]+ \/ 600\)/.test(busy.text), 'mia_train_start while a training runs → « Un entraînement est déjà en cours : « Jade test » (pas n / 600) »', busy.text);
   pend = await mcp.tool('mia_pending');
   check(pend.json?.training?.trainingId === A && pend.json.training.state === 'started', 'mia_pending → training started', pend.json?.training);
   const mst = await mcp.tool('mia_status');
@@ -1096,8 +1096,8 @@ async function testTraining(mcp) {
   await sleep(500);
   cards = await trainCards();
   const cardA = (cards || []).find((c) => c.id === A);
-  check(!resume.isError && resume.json?.awaitingUser === true && docA()?.state === 'pause' && cardA && /^Claude propose de reprendre Rosa test au pas \d/.test(cardA.title) && cardA.btns[cardA.btns.length - 1] === 'Reprendre',
-    'mia_train_start {resume:true} → the card « Claude propose de reprendre Rosa test au pas n », nothing resumed', cardA || resume.text);
+  check(!resume.isError && resume.json?.awaitingUser === true && docA()?.state === 'pause' && cardA && /^Claude propose de reprendre Jade test au pas \d/.test(cardA.title) && cardA.btns[cardA.btns.length - 1] === 'Reprendre',
+    'mia_train_start {resume:true} → the card « Claude propose de reprendre Jade test au pas n », nothing resumed', cardA || resume.text);
   // on the paused instrument: no card over ÉVÈNEMENTS — « Reprendre » twice (the banner, the foot), not three times
   const onPause = await trainScreenWith(A, 'Reprendre');
   check(onPause && onPause.card === 0 && onPause.banner === true && onPause.word === 2 && onPause.covered.length === 0,
@@ -1105,7 +1105,7 @@ async function testTraining(mcp) {
   await leaveTrainScreen();
   await clickCard(A, 'start');
   const end = await mcp.tool('mia_train_wait', { trainingId: A, until: 'end', timeoutS: 90 }, 125000);
-  check(!end.isError && end.json?.reached === true && end.json.state === 'fini' && end.json.step === 600 && end.json.lora?.file && fs.existsSync(end.json.lora.file) && end.json.lora.trigger === 'rsa woman',
+  check(!end.isError && end.json?.reached === true && end.json.state === 'fini' && end.json.step === 600 && end.json.lora?.file && fs.existsSync(end.json.lora.file) && end.json.lora.trigger === 'jde woman',
     '« Reprendre » → it goes on to the end; mia_train_status gives lora {file, comfyName, trigger}', end.json && [end.json.state, end.json.step, end.json.lora]);
   const late = await mcp.tool('mia_train_wait', { trainingId: A, until: 'sample', timeoutS: 30 });
   check(!late.isError && late.json?.ended === true && late.json.reached === false && !late.json.timedOut, 'mia_train_wait for a sample of a training that ended → ended:true at once', late.json && [late.json.ended, late.json.reached]);
@@ -1274,8 +1274,8 @@ async function testCloudModes(mcp, image) {
     'Kling 3.0 Turbo: sound kept with a tier note, not shown', t3.text.slice(0, 400));
 
   const ltx = await mcp.tool('mia_add_block', { type: 'gen', params: { model: 'fam:ltx' } });
-  const ps = await mcp.tool('mia_set_params', { nodeId: ltx.json?.nodeId, params: { passes: '2 passes' } });
-  check(!ps.isError && ps.json?.params?.passes === '2', 'LTX passes by its label « 2 passes » → "2"', ps.text.slice(0, 300));
+  const ps = await mcp.tool('mia_set_params', { nodeId: ltx.json?.nodeId, params: { passes: 'Double' } });
+  check(!ps.isError && ps.json?.params?.passes === '2', 'LTX passes by its label « Double » (« Affinage ») → "2"', ps.text.slice(0, 300));
 
   // a body in the Windows console code page (cp1252): « — » is byte 0x97, « é » 0xE9
   try {

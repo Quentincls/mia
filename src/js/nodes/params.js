@@ -33,7 +33,7 @@ import { tip } from '../ui/tooltip.js';
 import { segmented, dropdown, slider, toggle, textField, numberField } from '../ui/controls.js';
 import { modelPicker, isLoraParam, resolveModel, baseKeyOf, loraKeyOf, loraChoices, familyLabel } from './modelpicker.js';
 import { boundsFor, limitBounds, usesInput, familyName } from './profiles.js';
-import { familyPicker } from './familypicker.js';
+import { familyPicker, TASK_CAPS } from './familypicker.js';
 import { blockWorkflow, portLabels, tierExclusion } from './ports.js';
 import { localModelFor, needsOf, portsOfFamily, chooseWorkflow, tierOf, tierAllows, findModel } from './route.js';
 import { wayWord } from './familypicker.js';
@@ -293,9 +293,13 @@ export function mountParams(host, opts) {
   // ── fabriques de rangées ────────────────────────────────────────────
   function label(p) {
     const l = el('span', { class: 'np-label' }, tl(p.label));
-    if (p.hint) {
+    // l'explication d'un réglage se lit au survol de son nom, jamais en phrase permanente dans le bloc (27/11/2026) :
+    // ce que change chaque choix (`hint` des choix), puis la phrase du réglage (`say`, `hint`)
+    const optHints = (p.options || []).filter((o) => o.hint);
+    if (p.hint || p.say || optHints.length) {
       l.classList.add('has-hint');
-      tip(l, () => tl(p.hint));
+      tip(l, () => ({ title: tl(p.label),
+        body: [...optHints.map((o) => `${tl(o.label)} : ${tl(o.hint)}`), tl(p.say || {}), tl(p.hint || {})].filter(Boolean).join(' ') }));
     }
     return l;
   }
@@ -322,6 +326,28 @@ export function mountParams(host, opts) {
     rows.set(p.id, row);
     if (p._noteOf) modeNoted.set(p.id, p);
     return row;
+  }
+
+  // ── la conséquence d'un réglage, en clair sous sa rangée (catalogue : `say` du réglage, `hint` du choix en cours
+  // d'un segmenté) : elle se lit sans survol et suit le choix (« Les volumes » → « Garde les volumes et la caméra… ») ──
+  const said = new Map();              // paramId → définition qui porte une phrase
+  function applySays() {
+    for (const [id, p] of said) {
+      const row = rows.get(id);
+      if (!row) continue;
+      const v = node.params?.[id] ?? p.default;
+      const opt = (p.options || []).find((o) => String(o.value) === String(v));
+      const text = tl((opt && opt.hint) || p.say || {}) || '';
+      let note = row.querySelector(':scope > .np-say');
+      if (!note) {
+        if (!text) continue;
+        note = el('div', { class: 'np-note np-say' });
+        row.classList.add('np-wrap');
+        row.append(note);
+      }
+      if (note.hidden === !!text) note.hidden = !text;
+      if (text && note.textContent !== text) note.textContent = text;
+    }
   }
 
   // ── réglage en ligne gardé hors de son mode, durée qui suit la source : une note sous la rangée ──
@@ -401,7 +427,7 @@ export function mountParams(host, opts) {
 
   function segRow(p) {
     const c = segmented({
-      options: (p.options || []).map((o) => ({ value: o.value, label: tl(o.label) })),
+      options: (p.options || []).map((o) => ({ value: o.value, label: tl(o.label), tip: o.hint ? tl(o.hint) : undefined })),
       value: fitValue(p, val(p)), size: 'sm', onChange: (v) => commit(p, v),
     });
     ctrls.set(p.id, { set: (v) => c.setValue(fitValue(p, v)), owns: (x) => c.contains(x) });
@@ -581,7 +607,8 @@ export function mountParams(host, opts) {
           { ports: words(foreign), family: wfInfo.fam.def.name, others: fams.map((f) => f.name).join(', ') }));
       }
       // rien de branché : ce que fait le modèle, et quoi brancher pour le reste
-      if (!connected.length && wfInfo.fam.def.emptyHint) msgs.push(tl(wfInfo.fam.def.emptyHint));
+      // (au survol de « Ce que fait le bloc », plus en paragraphe : les boutons « Partir de » disent déjà quoi brancher)
+      box.dataset.tip = !connected.length && wfInfo.fam.def.emptyHint ? tl(wfInfo.fam.def.emptyHint) : '';
       if (!blocked && workflow.fresh) msgs.push(t('node.wf.freshWhole'));
       else if (!blocked && workflow.trial) msgs.push(t('node.wf.trialWhole'));
       else if (!blocked && trialPorts.length) msgs.push(t('node.wf.trialPorts', { ports: words(trialPorts) }));
@@ -648,7 +675,7 @@ export function mountParams(host, opts) {
         tip(body, () => (text && body.scrollHeight > body.clientHeight + 1 ? text : ''));
         // « Réécrire en anglais » : le texte montré est celui que le modèle recevra
         const from = src?.rewrite ? (src.rewritten ? 'node.fromRewritten' : 'node.fromToRewrite') : 'node.from';
-        fromEl = el('div', { class: 'np-from' },
+        fromEl = el('div', { class: `np-from${text ? '' : ' empty'}` },
           el('div', { class: 'np-from-head' }, t(from, { name })),
           body);
         wrap.replaceChildren(fromEl);
@@ -758,8 +785,12 @@ export function mountParams(host, opts) {
   function modelRow(p) {
     const lora = isLoraParam(p);
     const lead = p.id === leadParam?.id;
+    // un seul menu de modèle partout (27/11/2026) : la carte de tête d'un bloc de tâche ouvre le même grand menu que le
+    // bloc Modèle, filtré sur ce que le bloc fait ; les autres blocs (Profondeur, Agrandir, LoRA) gardent la liste simple
+    const famTask = !p.gen && lead && !lora && (p.caps || []).some((k) => TASK_CAPS.includes(k));
     const c = p.gen
       ? familyPicker({ param: p, value: val(p), onChange: (v) => commit(p, v), model: chosenModel })
+      : famTask ? familyPicker({ param: p, value: val(p), onChange: (v) => commit(p, v), model: chosenModel, task: true })
       : modelPicker({ param: p, value: val(p), onChange: (v) => commit(p, v), base: lora ? baseKey : undefined, lead });
     ctrls.set(p.id, { set: (v) => c.setValue(v), owns: (x) => c.contains(x), refresh: () => c.refresh?.() });
     cleanups.push(() => c.destroy?.());
@@ -933,7 +964,17 @@ export function mountParams(host, opts) {
   }
   let noAudioNote = null;
   function shown(p) {
+    // `hidden` (catalogue) : un réglage gardé pour les planches et les assistants, mais pas montré (« Enrichir la
+    // consigne » de LTX tant qu'aucun essai ne montre qu'il aide)
+    if (p.hidden) return false;
     if (p.showIf && !showIfOk(p.showIf, node, type)) return false;
+    // un réglage qui ne sert qu'avec certains modèles (catalogue : `families` / `notFamilies`, clés de famille « ltx »,
+    // « minimax »…) ne s'affiche pas avec les autres : « Rendu » hors MiniMax, « Affinage » hors LTX, « À éviter » avec LTX
+    if (p.families || p.notFamilies) {
+      const k = baseKeyOf(chosenModel());
+      if (k && p.families && !p.families.includes(k)) return false;
+      if (k && p.notFamilies && p.notFamilies.includes(k)) return false;
+    }
     // un choix que le modèle réduit à une seule valeur (MiniMax : 24 i/s) n'est plus un choix
     if (p.limit && (p.kind === 'select' || p.kind === 'seg')) {
       const e = effective(p);
@@ -1012,6 +1053,7 @@ export function mountParams(host, opts) {
   function applyVisibility() {
     applyLimits();
     applyModeNotes();
+    applySays();
     if (noAudioNote) {
       const silent = sourceSilent();
       if (noAudioNote.hidden === silent) noAudioNote.hidden = !silent;
@@ -1198,7 +1240,7 @@ function mountModelParams(host, opts) {
     if (p.id === 'hf.output_format') return null;
     if ((p.kind === 'seg' || p.kind === 'select') && (p.options || []).length <= 1) return null;
     if (p.id === 'hf.tier') return p;
-    // durée prise sur la vidéo branchée (montage Kling 4.0) tant que Quentin ne l'a pas réglée
+    // durée prise sur la vidéo branchée (montage Kling 4.0) tant que l’utilisateur ne l'a pas réglée
     const sec = p.id === 'hf.duration' ? sourceSeconds(r) : null;
     const set = node.params?.[p.id];
     if (sec != null && (set === undefined || set === null || set === '')) {

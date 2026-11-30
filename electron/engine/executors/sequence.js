@@ -4,7 +4,7 @@
 //
 // Tout est ramené au format du PREMIER clip : taille (ajustée, bandes noires, jamais déformée) et cadence.
 // « Passage au noir » = un court fondu au noir en fin de clip puis depuis le noir au début du suivant ; jamais de
-// fondu enchaîné (règle de Quentin : double exposition entre deux générations). Le son suit s'il existe (silence
+// fondu enchaîné (règle de l’utilisateur : double exposition entre deux générations). Le son suit s'il existe (silence
 // pour les clips muets, pour que l'image et le son restent calés).
 
 const path = require('node:path');

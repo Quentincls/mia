@@ -1,6 +1,6 @@
 /**
  * The corner of the board (SPEC §23.3): what the Higgsfield account spent this month and, from the last top-up
- * Quentin entered in Settings → Online accounts, an estimate of what is left. Higgsfield gives no balance to an API
+ * the user entered in Settings → Online accounts, an estimate of what is left. Higgsfield gives no balance to an API
  * key: only the spending comes from them (GET /models/usage, a few minutes late), the « left » is his top-up minus
  * that. Nothing is asked while no account is linked; the chip then stays hidden.
  *

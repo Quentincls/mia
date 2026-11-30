@@ -1,5 +1,5 @@
 // ── « + Ajouter » : les entrées qu'un bloc Modèle garde rangées ──────
-// Demande de Quentin (24/10) : un bloc Modèle s'ouvre presque vide (la
+// Demande de l’utilisateur (24/10) : un bloc Modèle s'ouvre presque vide (la
 // Consigne et l'entrée principale) ; le reste de ce que sait prendre le modèle
 // se range derrière « + Ajouter ». Le menu dit, pour chaque entrée, ce qu'elle
 // est et ce qu'elle permet, en mots simples ; une entrée encore à l'essai porte

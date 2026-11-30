@@ -352,7 +352,7 @@ export function attachInteract(ed) {
       for (const k of g.ids) ed.views.get(k)?.lift(true);
       g.box = unionBox(g.ids.map((k) => ({ ...ed.nodeBox(k), ...g.orig.get(k) })));
     }
-    // Placement libre : le bloc suit le pointeur, sans repère ni aimant (Quentin
+    // Placement libre : le bloc suit le pointeur, sans repère ni aimant (l’utilisateur
     // trouvait l'aimantation d'alignement désagréable). La grille n'aimante que si
     // on l'a demandée dans les réglages, ou en maintenant Alt.
     let ox = (p.x - g.start.x) / cam.z;

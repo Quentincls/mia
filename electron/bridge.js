@@ -397,7 +397,7 @@ class Bridge {
   }
 
   /**
-   * Quentin should see the assistant work: a new or opened project brings Mia to the front, and a
+   * the user should see the assistant work: a new or opened project brings Mia to the front, and a
    * minimised window comes back for any visible action (main.js never shows a test window).
    */
   wake(method) {
@@ -781,7 +781,8 @@ class Bridge {
         if (p.advanced) o.advanced = true;
         if (p.port) o.overriddenByInput = p.port;
         if (p.showIf) o.showIf = p.showIf;
-        if (p.hint) o.hint = L(p.hint);
+        if (p.hidden) o.notOnScreen = true; // kept and accepted, not shown in the block
+        if (p.hint || p.say) o.hint = L(p.hint || p.say);
         if (Array.isArray(p.options)) {
           o.options = p.options
             .filter((x) => !(t.id === 'finish' && p.id === 'look' && missingLooks.has(x.value)))

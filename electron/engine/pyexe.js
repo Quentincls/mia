@@ -6,7 +6,7 @@
  * (the `home` of pyvenv.cfg) as a second process. Node's `windowsHide` only hides the launcher; when the launcher
  * has no console (detached, or a windowless parent such as Mia), Windows gives the real interpreter a brand-new
  * console, and on Windows 11 with Windows Terminal as the default terminal that console is a visible window
- * (seen on the RTX Spark, 18/11/2026: one black window per ComfyUI start and per Python task).
+ * (seen on the test PC, 18/11/2026: one black window per ComfyUI start and per Python task).
  *
  * So Mia starts the real interpreter itself and tells it which venv it serves, exactly as the launcher does:
  * the environment variable __PYVENV_LAUNCHER__ (CPython reads it on Windows to find pyvenv.cfg, so sys.prefix

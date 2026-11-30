@@ -243,7 +243,7 @@ const INV = {
   klein: inv('flux-2-klein-9b.safetensors', 'diffusion_models', 'FLUX.2', 'FLUX.2 Klein 9B', { baseKey: 'flux2klein9b', variant: 'Klein 9B' }),
   qwen21: inv('qwen_image_2.1_turbo_int8_convrot.safetensors', 'diffusion_models', 'Qwen-Image 2.1', 'Qwen-Image 2.1', { baseKey: 'qwen21' }),
   kleinLora: inv('klein_style_test.safetensors', 'loras', 'FLUX.2', 'Style Klein',
-    { role: 'lora', variant: 'Klein 9B', loraFor: 'flux2klein9b', trigger: 'qntncls style' }),
+    { role: 'lora', variant: 'Klein 9B', loraFor: 'flux2klein9b', trigger: 'mnstl style' }),
   qwen21Lora: inv('qwen21_style_test.safetensors', 'loras', 'Qwen-Image 2.1', 'Style Qwen 2.1', { role: 'lora', loraFor: 'qwen21' }),
   mmLora: inv('minimax_style_test.safetensors', 'loras', 'MiniMax H3', 'Style MiniMax', { role: 'lora', loraFor: 'minimax' }),
   wan: inv('wan_animate_2_int8_convrot.safetensors', 'diffusion_models', 'Wan 2.x', 'Wan Animate 2'),
@@ -305,7 +305,7 @@ const famWay = (key, id) => {
   return { provider: 'local', key, family: fam.name, workflow: w.id, what: w.label.fr, executor: w.executor, as: w.as,
     cap: w.cap, kind: 'video', ports: Object.keys(w.ports || {}), params: w.params };
 };
-// PAN 2 : la réponse du rédacteur (Qwen 3.5) telle qu'il l'a donnée sur la Spark le 25/11 (chaînes encodées deux fois)
+// PAN 2 : la réponse du rédacteur (Qwen 3.5) telle qu'il l'a donnée sur le PC d’essai le 25/11 (chaînes encodées deux fois)
 const PAN2_ANSWER = JSON.stringify({ refined_prompt: JSON.stringify({ video_style: 'Cinematic documentary, single continuous shot.',
   lighting: 'Golden hour sunlight.', perspective_view: 'Eye level, behind the crowd.',
   subjects_lifecycle: [JSON.stringify({ subject_id: '<|Subject1|>', display_name: 'Woman', subject_attribute: 'Cream coat.' })],
@@ -408,7 +408,7 @@ const VARIANTS = {
       models: { model: INV.klein }, expectGraph: (gs) => kleinSize(gs, '1360x768') },
     { name: 'Klein · 9:16 1,5K + LoRA Klein (mot déclencheur)', params: { prompt: 'a portrait', format: '9:16', resolution: '1440' },
       models: { model: INV.klein, lora: INV.kleinLora }, assume: TEST_LORAS,
-      expectGraph: (gs) => kleinSize(gs, '1088x1920') || hasLora(gs, 'klein_style_test') || promptStarts(gs, '4', 'text', 'qntncls style') },
+      expectGraph: (gs) => kleinSize(gs, '1088x1920') || hasLora(gs, 'klein_style_test') || promptStarts(gs, '4', 'text', 'mnstl style') },
     { name: 'Klein · image de départ (référence)', inputs: { image: IMG_V }, params: { prompt: 'make it night', resolution: '1024' },
       models: { model: INV.klein }, expectGraph: (gs) => (Object.values(gs[0]).filter((n) => n.class_type === 'ReferenceLatent').length === 2
         && gs[0]['21'].inputs.megapixels === 1 ? null : 'chaîne de l’image de départ incomplète') },
@@ -607,7 +607,10 @@ const VARIANTS = {
     { name: 'aperçu · 16:9', mode: 'preview', params: { prompt: 'a slow ocean wave' }, models: { model: INV.ltxInt8 } },
     { name: 'passes « 2 » · 1080p 16:9', mode: 'final', params: { prompt: 'a lighthouse in a storm', resolution: '1080', format: '16:9', passes: '2' },
       models: { model: INV.ltxInt8 }, expectGraph: wantLtx('960x544×2'), expectNotes: /2 passes : plan calculé en 960 × 544/ },
-    { name: 'passes auto → 1 passe', mode: 'final', params: { prompt: 'a lighthouse in a storm', resolution: '1080', format: '16:9' },
+    // 27/11/2026 : en texte vers vidéo, « auto » fait deux passes (essais côte à côte en 1080p) ; « 1 » garde la passe unique
+    { name: 'passes auto → 2 passes (27/11)', mode: 'final', params: { prompt: 'a lighthouse in a storm', resolution: '1080', format: '16:9' },
+      models: { model: INV.ltxInt8 }, expectGraph: wantLtx('960x544×2'), expectNotes: /2 passes : plan calculé en 960 × 544/ },
+    { name: 'passes « 1 » → 1 passe', mode: 'final', params: { prompt: 'a lighthouse in a storm', resolution: '1080', format: '16:9', passes: '1' },
       models: { model: INV.ltxInt8 }, expectGraph: wantLtx('1920x1088') },
     { name: 'final · 9:16 · LoRA lieu', mode: 'final', params: { prompt: 'the roof at dusk', format: '9:16' },
       models: { model: INV.ltxFp4, lora: INV.rooftop } },

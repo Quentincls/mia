@@ -1,5 +1,5 @@
 // ── Bande des versions d'un bloc ─────────────────────────────────────
-// Chaque calcul réussi crée une version (v1, v2…). Quentin veut « peu de
+// Chaque calcul réussi crée une version (v1, v2…). l’utilisateur veut « peu de
 // versions visibles, clairement nommées » et une étoile pour la version
 // retenue (usage.md §2) : la bande n'apparaît qu'à partir de deux versions,
 // défile avec ‹ › quand elle déborde (toutes les versions restent atteignables),

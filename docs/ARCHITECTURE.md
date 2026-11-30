@@ -302,7 +302,7 @@ word. Before a run, a LoRA that ComfyUI cannot see yet is placed in `models\lora
 volume, copy otherwise) — the only place Mia writes in the engine's model folders, besides downloads. A LoRA
 trained in Mia is filed there too, beside a `<name>.mia.json` card (name, kind, trigger word, training: base,
 steps, images, date); the scanner reads it, marks the file *trained here*, labels an intermediate step
-“Rosa · step 1,000” and lets the user send the file and its card to the Recycle Bin.
+“Jade · step 1,000” and lets the user send the file and its card to the Recycle Bin.
 
 **Installer** (`installer.js` + `src/catalog/models-manifest.json`): the files each capability needs, with source
 repository, size and licence. One download at a time, resumable, size (and hash when known) checked, free space

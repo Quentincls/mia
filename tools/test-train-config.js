@@ -3,7 +3,7 @@
 //
 // - option --dry des deux adaptateurs, lancés par la commande des descripteurs electron\train\ltx.js et aitk.js :
 //   la configuration écrite est validée par le schéma de chaque outil dans son venv (LtxTrainerConfig ; get_job
-//   d'ai-toolkit) et comparée aux essais de référence rosa_ltx25_essai20.yaml et qwen21_essai20.yaml ;
+//   d'ai-toolkit) et comparée aux essais de référence <nom>_ltx25_essai20.yaml et qwen21_essai20.yaml ;
 // - garde de version et de signatures, retrait du mot déclencheur, clé du cache d'encodage ;
 // - base Job d'ai-toolkit (création, remise à neuf après une pause), lecture d'un loss_log.db, dossier de reprise ;
 // - lecture de l'avancement et fil de veille, sur de FAUX outils écrits par ce banc (un faux paquet ltx_trainer et un
@@ -23,7 +23,13 @@ const TC = require(path.join(MIA, 'electron', 'train', 'common.js'));
 
 const TOOLS = process.env.MIA_TRAIN_TOOLS_DIR || 'C:\\IA\\entrainement';
 const ENGINE = process.env.MIA_TEST_ENGINE || 'C:\\IA\\moteur';
-const REF_LTX = path.join(TOOLS, 'essais', 'rosa_ltx25_essai20.yaml');
+// l'essai de référence LTX du dossier des outils, quel que soit le nom du personnage : <nom>_ltx25_essai20.yaml
+const REF_LTX = (() => {
+  const dir = path.join(TOOLS, 'essais');
+  let name = null;
+  try { name = require('node:fs').readdirSync(dir).find((x) => /_ltx25_essai20\.yaml$/.test(x)) || null; } catch { name = null; }
+  return path.join(dir, name || 'reference_ltx25_essai20.yaml');
+})();
 const REF_AITK = path.join(TOOLS, 'essais', 'qwen21_essai20.yaml');
 const ADAPTERS = path.join(MIA, 'python', 'train');
 const CATALOG = JSON.parse(fs.readFileSync(path.join(MIA, 'src', 'catalog', 'train-bases.json'), 'utf8'));
@@ -438,9 +444,9 @@ if len(sys.argv) > 3 and sys.argv[3] == "force":
     sys.exit(0)
 
 # -- mot déclencheur
-T = "rsa woman"
+T = "jde woman"
 out["strip"] = [C.strip_trigger(c, T) for c in [
-    "rsa woman, seated by a window", "RSA Woman seated", "rsa woman", "  rsa  woman.  ", "a portrait of rsa woman", "rsa womanly figure", "", "rsa woman: smiling"]]
+    "jde woman, seated by a window", "JDE Woman seated", "jde woman", "  jde  woman.  ", "a portrait of jde woman", "jde womanly figure", "", "jde woman: smiling"]]
 
 # -- safetensors
 st(work / "ok.safetensors", 5); st(work / "cut.safetensors", 5, cut=True); (work / "junk.safetensors").write_text("x")
@@ -452,16 +458,16 @@ out["phases"] = [list(A.phase_of(i, seen)) for i, seen in [("Starting", False), 
 
 # -- ligne Job : création, pause simulée, remise à neuf
 db = work / "control" / "aitk.db"
-A.reset_job(db, "t_1", "rosa", 2000, 0, "{}")
+A.reset_job(db, "t_1", "jade", 2000, 0, "{}")
 out["job_new"] = A.read_job(db, "t_1")
 con = sqlite3.connect(str(db)); out["wal"] = con.execute("PRAGMA journal_mode").fetchone()[0]
 out["columns"] = [r[1] for r in con.execute("PRAGMA table_info(Job)")]
 con.execute("UPDATE Job SET stop = 1, save_now = '1', status = 'stopped', info = 'Job stopped', step = '750', return_to_queue = 1, sample_now = 1 WHERE id = 't_1'"); con.commit(); con.close()
 out["job_paused"] = A.read_job(db, "t_1")
-A.reset_job(db, "t_1", "rosa", 2000, 750, "{}")
+A.reset_job(db, "t_1", "jade", 2000, 750, "{}")
 out["job_reset"] = A.read_job(db, "t_1")
 out["set_job"] = [A.set_job(db, "t_1", "save_now", 1), A.read_job(db, "t_1")["save_now"], A.set_job(db, "t_1", "stop", 1), A.read_job(db, "t_1")["stop"]]
-A.reset_job(db, "t_2", "rosa", 2000, 0, "{}")          # un autre entraînement du même nom : la ligne précédente part
+A.reset_job(db, "t_2", "jade", 2000, 0, "{}")          # un autre entraînement du même nom : la ligne précédente part
 con = sqlite3.connect(str(db)); out["rows"] = [r[0] for r in con.execute("SELECT id FROM Job")]; con.close()
 out["job_absent"] = A.read_job(work / "nulle-part.db", "t_1")
 
@@ -481,19 +487,19 @@ con.close()
 out["losses_absent"] = A.read_losses(work / "absent.db", -1)
 
 # -- dossier de reprise
-root = work / "out" / "rosa"; root.mkdir(parents=True)
+root = work / "out" / "jade"; root.mkdir(parents=True)
 for step in (250, 500, 750, 1000):
-    st(root / ("rosa_%09d.safetensors" % step), step, cut=(step == 750)); time.sleep(0.03)
-(root / "rosa_autre.txt").write_text("x")
-out["ckpts"] = [(c["step"], c["final"]) for c in A.checkpoint_files(root, "rosa", 2000)]
-out["prep_dry"] = A.prepare_resume(root, "rosa", 2000, 750, run=3, dry=True)
+    st(root / ("jade_%09d.safetensors" % step), step, cut=(step == 750)); time.sleep(0.03)
+(root / "jade_autre.txt").write_text("x")
+out["ckpts"] = [(c["step"], c["final"]) for c in A.checkpoint_files(root, "jade", 2000)]
+out["prep_dry"] = A.prepare_resume(root, "jade", 2000, 750, run=3, dry=True)
 out["prep_dry_left"] = sorted(p.name for p in root.iterdir())
-out["prep_750"] = A.prepare_resume(root, "rosa", 2000, 750, run=3)           # 750 est tronqué, 1000 est postérieur
-out["prep_500"] = A.prepare_resume(root, "rosa", 2000, 500, run=3)
+out["prep_750"] = A.prepare_resume(root, "jade", 2000, 750, run=3)           # 750 est tronqué, 1000 est postérieur
+out["prep_500"] = A.prepare_resume(root, "jade", 2000, 500, run=3)
 out["left"] = sorted(p.name for p in root.iterdir())
 out["aside"] = sorted(p.name for p in (root.parent / "ecartes").iterdir())
-st(root / "rosa.safetensors", 2000)
-out["prep_first"] = A.prepare_resume(root, "rosa", 2000, 0, run=4)
+st(root / "jade.safetensors", 2000)
+out["prep_first"] = A.prepare_resume(root, "jade", 2000, 0, run=4)
 out["left_first"] = sorted(p.name for p in root.iterdir())
 
 # -- essais
@@ -503,7 +509,7 @@ for n in ("1731900000000__000000250_0.jpg", "1731900000001__000000250_1.jpg", "1
 out["samples"] = [(x["step"], x["i"], x["path"].name) for x in A.sample_files(root)]
 
 # -- sortie de l'outil : dernier état d'une barre
-out["bar"] = A.Pump.last_state(b"rosa: 1%\rrosa: 2%\rrosa: 3% | 30/2000\r").decode()
+out["bar"] = A.Pump.last_state(b"jade: 1%\rjade: 2%\rjade: 3% | 30/2000\r").decode()
 
 # -- fil de veille
 def session(name, **timing):
@@ -589,7 +595,7 @@ print("MIA_SELFTEST " + json.dumps(out))
     check('le script d’essai des fonctions tourne', !!o, `${r.stdout}\n${r.stderr}`.slice(-1500));
     if (o) {
       check('mot déclencheur retiré en tête de légende, quelle que soit la casse ; légende réduite au mot → vide',
-        JSON.stringify(o.strip) === JSON.stringify(['seated by a window', 'seated', '', '', 'a portrait of rsa woman', 'rsa womanly figure', '', 'smiling']), o.strip);
+        JSON.stringify(o.strip) === JSON.stringify(['seated by a window', 'seated', '', '', 'a portrait of jde woman', 'jde womanly figure', '', 'smiling']), o.strip);
       check('safetensors : complet oui ; tronqué, illisible, absent non (même règle que electron\\train\\common.js)', JSON.stringify(o.complete) === '[true,false,false,false]', o.complete);
       check('règle identique côté Node sur les mêmes fichiers', TC.safetensorsComplete(path.join(WORK, 'selftest', 'ok.safetensors')) && !TC.safetensorsComplete(path.join(WORK, 'selftest', 'cut.safetensors')));
       check('phases ai-toolkit : load avant « Training », puis train / sample n/of / save ; info inconnu = train',
@@ -607,15 +613,15 @@ print("MIA_SELFTEST " + json.dumps(out))
         o.losses_all.length === 5 && o.losses_all[0].step === 0 && Math.abs(o.losses_all[0].loss - 0.5) < 1e-9 && o.losses_all[0].lr === 1e-4 && o.losses_all[0].t === 1000000 && Math.abs(o.losses_all[4].loss - 0.1) < 1e-9, o.losses_all);
       check('loss_log.db : seulement la suite (step > dernier lu) ; fichier absent → rien', o.losses_after.map((x) => x.step).join() === '3,4' && o.losses_absent.length === 0, o.losses_after);
       check('points ai-toolkit lus par leur nom (9 chiffres)', JSON.stringify(o.ckpts) === '[[250,false],[500,false],[750,false],[1000,false]]', o.ckpts);
-      check('reprise à blanc : dit ce qui serait écarté sans rien déplacer', o.prep_dry.aside.join() === 'rosa_000000750.safetensors,rosa_000001000.safetensors' && o.prep_dry_left.length === 5, o.prep_dry);
+      check('reprise à blanc : dit ce qui serait écarté sans rien déplacer', o.prep_dry.aside.join() === 'jade_000000750.safetensors,jade_000001000.safetensors' && o.prep_dry_left.length === 5, o.prep_dry);
       check('reprise au pas 750 : le point tronqué et le point postérieur vont dans ecartes ; le plus récent restant est 500 (≠ 750 → reprise refusée)',
         o.prep_750.aside.length === 2 && o.prep_750.latest === 500, o.prep_750);
       check('reprise au pas 500 : rien à écarter, l’outil prendra bien 500', o.prep_500.aside.length === 0 && o.prep_500.latest === 500, o.prep_500);
       check('rien n’est supprimé : les fichiers écartés sont dans out\\ecartes, préfixés du lancement',
-        o.left.join() === 'rosa_000000250.safetensors,rosa_000000500.safetensors,rosa_autre.txt' && o.aside.join() === 'run3_rosa_000000750.safetensors,run3_rosa_000001000.safetensors', { left: o.left, aside: o.aside });
-      check('premier lancement : aucun ancien fichier ne reste où l’outil reprendrait en silence', o.prep_first.aside.length === 3 && o.prep_first.latest === 0 && o.left_first.join() === 'rosa_autre.txt', { p: o.prep_first, left: o.left_first });
+        o.left.join() === 'jade_000000250.safetensors,jade_000000500.safetensors,jade_autre.txt' && o.aside.join() === 'run3_jade_000000750.safetensors,run3_jade_000001000.safetensors', { left: o.left, aside: o.aside });
+      check('premier lancement : aucun ancien fichier ne reste où l’outil reprendrait en silence', o.prep_first.aside.length === 3 && o.prep_first.latest === 0 && o.left_first.join() === 'jade_autre.txt', { p: o.prep_first, left: o.left_first });
       check('essais ai-toolkit : pas et rang lus dans le nom', JSON.stringify(o.samples) === JSON.stringify([[250, 1, '1731900000000__000000250_0.jpg'], [250, 2, '1731900000001__000000250_1.jpg'], [500, 1, '1731900009999__000000500_0.mp4']]), o.samples);
-      check('barre tqdm : seul le dernier état est gardé', o.bar === 'rosa: 3% | 30/2000', o.bar);
+      check('barre tqdm : seul le dernier état est gardé', o.bar === 'jade: 3% | 30/2000', o.bar);
       check('veille : un « alive » trop vieux n’a d’effet qu’après deux lectures espacées du même fichier', JSON.stringify(o.alive_two_readings) === '[false,false,true]', o.alive_two_readings);
       check('veille : fichier réécrit entre les deux lectures → pas de pause', o.alive_changed === false);
       check('veille : saut d’horloge (sortie de veille) → les compteurs repartent de zéro', JSON.stringify(o.alive_jump) === '[false,false,true]', o.alive_jump);
@@ -629,17 +635,17 @@ print("MIA_SELFTEST " + json.dumps(out))
   }
 
   // ---------------------------------------------------------------- LTX --dry sur le vrai outil (schéma, garde, comparaison)
-  section('LTX --dry : configuration validée par LtxTrainerConfig, comparée à rosa_ltx25_essai20.yaml');
+  section('LTX --dry : configuration validée par LtxTrainerConfig, comparée à l’essai de référence LTX');
   const ltxImages = [
-    { original: 'rosa_fenetre.png', caption: 'rsa woman, seated by a window, soft light' },
-    { original: 'rosa_face.png', caption: 'RSA Woman' },
-    { original: 'rosa_rue.png', caption: 'a young woman walking in a street at night' }
+    { original: 'jade_fenetre.png', caption: 'jde woman, seated by a window, soft light' },
+    { original: 'jade_face.png', caption: 'JDE Woman' },
+    { original: 'jade_rue.png', caption: 'a young woman walking in a street at night' }
   ];
   if (!hasLtx) skip('venv-ltx absent de cette machine');
   else {
     const ref = fs.existsSync(REF_LTX) ? yamlToJson(python, REF_LTX) : null;
-    const prompt = ref ? ref.training_strategy.validation.samples[0].prompt : 'rsa woman, close-up of her face';
-    const dir = makeTraining('rosa', { base: 'ltx25', trigger: 'rsa woman', steps: 20, images: ltxImages, settings: { saveEvery: 10, sampleEvery: 20, samplePrompts: [prompt] } });
+    const prompt = ref ? ref.training_strategy.validation.samples[0].prompt : 'jde woman, close-up of her face';
+    const dir = makeTraining('jade', { base: 'ltx25', trigger: 'jde woman', steps: 20, images: ltxImages, settings: { saveEvery: 10, sampleEvery: 20, samplePrompts: [prompt] } });
     const r = dry(LTX, dir);
     const R = r.report;
     check('--dry réussit (code 0, rapport lu)', r.code === 0 && R && R.ok === true, r.out.slice(-2000));
@@ -661,8 +667,8 @@ print("MIA_SELFTEST " + json.dumps(out))
         cfg.checkpoints.load_checkpoint === null && cfg.checkpoints.no_resume === true && cfg.checkpoints.save_training_state === 'minimal' && cfg.checkpoints.keep_last_n === -1, cfg.checkpoints);
       if (ref) {
         const d = diffPaths(ref, cfg).sort();
-        const allowed = ['checkpoints.save_training_state', 'output_dir', 'training_strategy.data.dataset_file', 'training_strategy.data.preprocessed_data_root', 'wandb.tags.0', 'wandb.tags.1'];
-        check('équivalente à rosa_ltx25_essai20.yaml : seuls diffèrent les dossiers, les étiquettes wandb et l’état de reprise explicite',
+        const allowed = ['checkpoints.save_training_state', 'output_dir', 'training_strategy.data.dataset_file', 'training_strategy.data.lora_trigger', 'training_strategy.data.preprocessed_data_root', 'wandb.tags.0', 'wandb.tags.1'];   // lora_trigger : le mot du banc est neutre
+        check('équivalente à l’essai de référence LTX : seuls diffèrent les dossiers, les étiquettes wandb et l’état de reprise explicite',
           d.every((p) => allowed.includes(p)) && ['output_dir', 'training_strategy.data.dataset_file'].every((p) => d.includes(p)), d);
         console.log(`        différences : ${d.join(', ')}`);
       } else skip(`comparaison : ${REF_LTX} absent`);
@@ -677,7 +683,7 @@ print("MIA_SELFTEST " + json.dumps(out))
       fs.writeFileSync(path.join(dir, 'cache', 'cle.json'), JSON.stringify(R.cacheKey));
       check('clé du cache : images (nom, taille, date, SHA-1 de la légende), déclencheur, tailles, Gemma et VAE',
         R.cacheKey.images.length === 3 && R.cacheKey.images[0].name === '0001.png' && R.cacheKey.images[0].bytes > 0 && R.cacheKey.images[0].mtime > 0 && /^[0-9a-f]{40}$/.test(R.cacheKey.images[0].caption)
-        && R.cacheKey.trigger === 'rsa woman' && R.cacheKey.buckets.length === 3 && R.cacheKey.weights.length === 2 && /gemma/i.test(R.cacheKey.weights[0].name) && /vae/i.test(R.cacheKey.weights[1].name), R.cacheKey);
+        && R.cacheKey.trigger === 'jde woman' && R.cacheKey.buckets.length === 3 && R.cacheKey.weights.length === 2 && /gemma/i.test(R.cacheKey.weights[0].name) && /vae/i.test(R.cacheKey.weights[1].name), R.cacheKey);
       const same = dry(LTX, dir, { run: 2 }).report;
       check('rien de changé → encodage sauté (cache reconnu)', same && same.cache.state === 'match', same && same.cache);
       fs.writeFileSync(path.join(dir, 'dataset', '0003.txt'), 'a young woman walking in a street at dawn', 'utf8');
@@ -685,10 +691,10 @@ print("MIA_SELFTEST " + json.dumps(out))
       check('légende modifiée → cache périmé, l’image est nommée', changed && changed.cache.state === 'stale' && changed.cache.diff.join() === '0003.png', changed && changed.cache);
       check('--dry ne vide jamais le cache', fs.existsSync(path.join(dir, 'cache', 'cle.json')) && fs.existsSync(path.join(dir, 'cache', 'latents', 'dataset', '0001.pt')));
       fs.writeFileSync(path.join(dir, 'dataset', '0003.txt'), ltxImages[2].caption, 'utf8');
-      setDoc(dir, { trigger: 'rsa girl' });
+      setDoc(dir, { trigger: 'jde girl' });
       const trig = dry(LTX, dir, { run: 4 }).report;
       check('mot déclencheur changé → cache périmé', trig && trig.cache.state === 'stale' && trig.cache.diff.includes('trigger'), trig && trig.cache);
-      setDoc(dir, { trigger: 'rsa woman' });
+      setDoc(dir, { trigger: 'jde woman' });
       fs.rmSync(path.join(dir, 'cache', 'latents', 'dataset', '0002.pt'));
       const partial = dry(LTX, dir, { run: 5 }).report;
       check('encodage incomplet (un fichier manque) → cache périmé', partial && partial.cache.state === 'stale' && partial.cache.diff.join() === 'incomplet', partial && partial.cache);
@@ -729,7 +735,7 @@ print("MIA_SELFTEST " + json.dumps(out))
       fs.mkdirSync(path.join(WORK, 'modeles', w.dir), { recursive: true });
       fs.writeFileSync(path.join(WORK, 'modeles', w.dir, w.file), 'poids');
     }
-    const mk = (name, settings = {}, steps = 12) => makeTraining(name, { base: 'ltx25', trigger: 'rsa woman', steps, images: ltxImages, settings: { saveEvery: 5, sampleEvery: 6, samplePrompts: ['rsa woman, close-up', 'rsa woman, wide shot'], ...settings } });
+    const mk = (name, settings = {}, steps = 12) => makeTraining(name, { base: 'ltx25', trigger: 'jde woman', steps, images: ltxImages, settings: { saveEvery: 5, sampleEvery: 6, samplePrompts: ['jde woman, close-up', 'jde woman, wide shot'], ...settings } });
 
     // nominal
     {
@@ -822,7 +828,7 @@ print("MIA_SELFTEST " + json.dumps(out))
 
     // arrêt (même chemin que pause), pause pendant un essai
     {
-      const dir = mk('ltx-essai', { sampleEvery: 4, samplePrompts: ['rsa woman'] }, 40);
+      const dir = mk('ltx-essai', { sampleEvery: 4, samplePrompts: ['jde woman'] }, 40);
       const run = launch(LTX, dir, { run: 1 }, { ...FENV, FAKE_LTX_STEP: '0.05', FAKE_LTX_SAMPLE: '0.4' });
       await waitFor(() => events(dir).some((e) => e.e === 'sample_step'), 60000);
       fs.writeFileSync(path.join(dir, 'control', 'stop'), '');
@@ -874,12 +880,12 @@ print("MIA_SELFTEST " + json.dumps(out))
 
   // ---------------------------------------------------------------- ai-toolkit --dry sur le vrai outil
   section('ai-toolkit --dry : configuration lue par ai-toolkit (get_job), comparée à qwen21_essai20.yaml');
-  const aitkImages = [{ caption: 'ldaida girl, portrait' }, { caption: 'a young girl in a garden' }, { caption: 'ldaida girl' }];
+  const aitkImages = [{ caption: 'ldzoe girl, portrait' }, { caption: 'a young girl in a garden' }, { caption: 'ldzoe girl' }];
   if (!hasAitk) skip('venv-aitk absent de cette machine');
   else {
     const ref = fs.existsSync(REF_AITK) ? yamlToJson(python, REF_AITK) : null;
     const rp = ref ? ref.config.process[0] : null;
-    const dir = makeTraining('aida', { base: 'qwen21', trigger: 'ldaida girl', steps: 20, images: aitkImages, settings: { saveEvery: 10, sampleEvery: 20, samplePrompts: rp ? rp.sample.prompts : ['ldaida girl, close-up'] } });
+    const dir = makeTraining('zoe', { base: 'qwen21', trigger: 'ldzoe girl', steps: 20, images: aitkImages, settings: { saveEvery: 10, sampleEvery: 20, samplePrompts: rp ? rp.sample.prompts : ['ldzoe girl, close-up'] } });
     const r = dry(AITK, dir);
     const R = r.report;
     check('--dry réussit (code 0, rapport lu)', r.code === 0 && R && R.ok === true, r.out.slice(-2500));
@@ -887,7 +893,7 @@ print("MIA_SELFTEST " + json.dumps(out))
       const B = R.readback;
       check('ai-toolkit construit le job sans le lancer : ExtensionJob / DiffusionTrainer, journal UILogger', B.job === 'ExtensionJob' && B.process === 'DiffusionTrainer' && B.logger === 'UILogger', B);
       check('valeurs relues par l’outil : nom = slug, sorties dans out\\, jeu dans dataset\\, déclencheur',
-        B.name === 'aida' && path.resolve(B.save_root) === path.join(dir, 'out', 'aida') && path.resolve(B.folder_path) === path.join(dir, 'dataset') && B.trigger_word === 'ldaida girl', B);
+        B.name === 'zoe' && path.resolve(B.save_root) === path.join(dir, 'out', 'zoe') && path.resolve(B.folder_path) === path.join(dir, 'dataset') && B.trigger_word === 'ldzoe girl', B);
       check('valeurs relues : qwen_image_2, 20 pas, lot 2, adamw8bit, lr 1e-4, point tous les 10 (40 gardés), essai tous les 20, journal à chaque pas',
         B.arch === 'qwen_image_2' && B.name_or_path === 'Qwen/Qwen-Image-2.1' && B.steps === 20 && B.batch_size === 2 && B.optimizer === 'adamw8bit' && Number(B.lr) === 1e-4 && B.save_every === 10 && B.max_step_saves_to_keep === 40
         && B.sample_every === 20 && B.log_every === 1 && B.use_ui_logger === true && B.linear === 32 && B.linear_alpha === 32 && JSON.stringify(B.resolution) === '[768,1024]', B);
@@ -901,7 +907,9 @@ print("MIA_SELFTEST " + json.dumps(out))
       if (ref) {
         const d = diffPaths(ref, cfg).sort();
         const allowed = ['config.name', 'config.process.0.datasets.0.folder_path', 'config.process.0.save.max_step_saves_to_keep', 'config.process.0.sqlite_db_path', 'config.process.0.training_folder'];
-        check('équivalente à qwen21_essai20.yaml : seuls diffèrent le nom, les dossiers, la base Job et le nombre de points gardés (40)', JSON.stringify(d) === JSON.stringify(allowed), d);
+        // le mot déclencheur du banc est un mot neutre : il peut différer de celui du fichier de référence
+        const dd = d.filter((p) => p !== 'config.process.0.trigger_word');
+        check('équivalente à qwen21_essai20.yaml : seuls diffèrent le nom, les dossiers, la base Job, le nombre de points gardés (40) et le mot déclencheur', JSON.stringify(dd) === JSON.stringify(allowed), d);
         console.log(`        différences : ${d.join(', ')}`);
       } else skip(`comparaison : ${REF_AITK} absent`);
 
@@ -911,10 +919,10 @@ print("MIA_SELFTEST " + json.dumps(out))
       const st = (name, step) => {
         const head = Buffer.from(JSON.stringify({ __metadata__: { step: String(step) }, 'lora.w': { dtype: 'F32', shape: [4], data_offsets: [0, 16] } }));
         const len = Buffer.alloc(8); len.writeBigUInt64LE(BigInt(head.length), 0);
-        fs.mkdirSync(path.join(dir, 'out', 'aida'), { recursive: true });
-        fs.writeFileSync(path.join(dir, 'out', 'aida', name), Buffer.concat([len, head, Buffer.alloc(16)]));
+        fs.mkdirSync(path.join(dir, 'out', 'zoe'), { recursive: true });
+        fs.writeFileSync(path.join(dir, 'out', 'zoe', name), Buffer.concat([len, head, Buffer.alloc(16)]));
       };
-      st('aida_000000010.safetensors', 10);
+      st('zoe_000000010.safetensors', 10);
       const again = dry(AITK, dir, { run: 2, resume: 10 }).report;
       check('cas 32 — après une pause (stop 1, « Job stopped »), le lancement suivant remet la ligne à neuf : stop 0, running, pas = reprise',
         again && again.ok && again.job.stop === 0 && again.job.save_now === 0 && again.job.status === 'running' && again.job.info === '' && again.job.step === 10 && again.takeover === true, again && again.job);
@@ -937,7 +945,7 @@ print("MIA_SELFTEST " + json.dumps(out))
     }
     const tool = hasAitk ? AITK : { command: (o) => ({ ...LTX.command(o), args: ['-B', '-u', path.join(ADAPTERS, 'mia_train_aitk.py'), ...TC.adapterArgs(o)] }) };
     const FENV = { MIA_TRAIN_TOOLS: fake.tools, MODELS_PATH: path.join(WORK, 'modeles-qwen'), MIA_TRAIN_TIMING: JSON.stringify({ pollMs: 100, exitWaitMs: 8000 }) };
-    const mk = (name, settings = {}, steps = 30) => makeTraining(name, { base: 'qwen21', trigger: 'ldaida girl', steps, images: aitkImages, settings: { saveEvery: 10, sampleEvery: 15, samplePrompts: ['ldaida girl, close-up', 'ldaida girl, garden'], ...settings } });
+    const mk = (name, settings = {}, steps = 30) => makeTraining(name, { base: 'qwen21', trigger: 'ldzoe girl', steps, images: aitkImages, settings: { saveEvery: 10, sampleEvery: 15, samplePrompts: ['ldzoe girl, close-up', 'ldzoe girl, garden'], ...settings } });
 
     {
       const dir = mk('aitk-nominal');

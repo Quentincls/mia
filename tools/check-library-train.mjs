@@ -223,13 +223,13 @@ async function openLib() {
 const closeLib = () => ev(`${LIB}.then((m) => { m.closeLibrary(); return 1; })`).then(() => settle(400));
 
 const WORDS = {
-  fr: { own: 'Entraîné par toi.', forLtx: 'pour LTX 2.5', group: 'Mes LoRA', train: 'Entraîner un LoRA', badge: 'Entraîné ici · 300 pas', steps1: '1 étape intermédiaire', step100: /^Rosa · étape 100$/, old1: '1 étape sans son LoRA final',
-    atelier: /^Atelier · étape 200$/, show: 'Voir l’entraînement', remove: 'Retirer de Mes LoRA', removeTitle: 'Retirer « Rosa · étape 100 » de Mes LoRA ?',
+  fr: { own: 'Entraîné par toi.', forLtx: 'pour LTX 2.5', group: 'Mes LoRA', train: 'Entraîner un LoRA', badge: 'Entraîné ici · 300 pas', steps1: '1 étape intermédiaire', step100: /^Jade · étape 100$/, old1: '1 étape sans son LoRA final',
+    atelier: /^Atelier · étape 200$/, show: 'Voir l’entraînement', remove: 'Retirer de Mes LoRA', removeTitle: 'Retirer « Jade · étape 100 » de Mes LoRA ?',
     removeBody: 'Le fichier et sa fiche vont à la corbeille de Windows. Le point de contrôle reste dans l’entraînement : tu pourras le remettre dans Mes LoRA.',
     removeAlone: 'Le fichier et sa fiche vont à la corbeille de Windows. Son entraînement n’est plus dans Mia : ce fichier en est la seule copie.',
     cancel: 'Annuler', ok: 'Mettre à la corbeille', gone: 'L’entraînement de ce LoRA n’est plus dans Mia.', origin: 'Entraîné dans Mia', training: 'Entraînement' },
-  en: { own: 'Trained by you.', forLtx: 'for LTX 2.5', group: 'My LoRAs', train: 'Train a LoRA', badge: 'Trained here · 300 steps', steps1: '1 intermediate step', step100: /^Rosa · step 100$/, old1: '1 step without its final LoRA',
-    atelier: /^Atelier · step 200$/, show: 'Show training', remove: 'Remove from My LoRAs', removeTitle: 'Remove “Rosa · step 100” from My LoRAs?',
+  en: { own: 'Trained by you.', forLtx: 'for LTX 2.5', group: 'My LoRAs', train: 'Train a LoRA', badge: 'Trained here · 300 steps', steps1: '1 intermediate step', step100: /^Jade · step 100$/, old1: '1 step without its final LoRA',
+    atelier: /^Atelier · step 200$/, show: 'Show training', remove: 'Remove from My LoRAs', removeTitle: 'Remove “Jade · step 100” from My LoRAs?',
     removeBody: 'The file and its card go to the Windows Recycle Bin. The checkpoint stays in the training: you can put it back in My LoRAs.',
     removeAlone: 'The file and its card go to the Windows Recycle Bin. Its training is no longer in Mia: this file is its only copy.',
     cancel: 'Cancel', ok: 'Move to Recycle Bin', gone: 'This LoRA’s training is no longer in Mia.', origin: 'Trained in Mia', training: 'Training' }
@@ -238,11 +238,11 @@ const WORDS = {
 const ids = {};
 const files = {};
 
-/** Deux faux entraînements finis ; Rosa range son point final (de lui-même) et le pas 100, Atelier seulement le pas 200. */
+/** Deux faux entraînements finis ; Jade range son point final (de lui-même) et le pas 100, Atelier seulement le pas 200. */
 async function setup(dataDir) {
   const set = makeSet(path.join(path.dirname(dataDir), 'jeu-bibliotheque'), 12);
   const fake = { msPerStep: 6, encodeMs: 150, loadMs: 200, sampleMs: 150 };
-  for (const [k, o] of [['rosa', { name: 'Rosa', kind: 'character', trigger: 'rsa woman' }], ['atelier', { name: 'Atelier', kind: 'place', trigger: 'atl studio' }]]) {
+  for (const [k, o] of [['jade', { name: 'Jade', kind: 'character', trigger: 'jde woman' }], ['atelier', { name: 'Atelier', kind: 'place', trigger: 'atl studio' }]]) {
     const r = await ev(`window.mia.train.create(${J({ ...o, base: 'fake', fake })})`);
     if (!r || r.ok === false) throw new Error(`création refusée : ${r && r.error}`);
     ids[k] = r.id;
@@ -253,8 +253,8 @@ async function setup(dataDir) {
     check(`décor : ${o.name} démarre (faux outil)`, st && st.ok !== false, st);
     check(`décor : ${o.name} va au bout`, !!(await until(`window.mia.train.get(${J(r.id)}).then((s) => s.state === 'fini')`, 90000, 300)));
   }
-  const fin = await ev(`window.mia.train.addToLoras(${J(ids.rosa)})`);
-  const mid = await ev(`window.mia.train.addToLoras(${J(ids.rosa)}, 100)`);
+  const fin = await ev(`window.mia.train.addToLoras(${J(ids.jade)})`);
+  const mid = await ev(`window.mia.train.addToLoras(${J(ids.jade)}, 100)`);
   const atl = await ev(`window.mia.train.addToLoras(${J(ids.atelier)}, 200)`);
   check('décor : les points sont rangés dans Mes LoRA (<userData>\\loras-mia)', fin?.file && mid?.file && atl?.file && [fin, mid, atl].every((x) => /loras-mia/i.test(x.file)), { fin, mid, atl });
   files.final = fin.file; files.mid = mid.file; files.atelier = atl.file;
@@ -284,20 +284,20 @@ async function pass(lang, { menuShot }) {
   await openLib();
   let s = await ev('window.__lib.snap()');
   check(`${lang} · en-tête de « ${L.group} » : bouton « ${L.train} »`, s && s.head === L.group && s.train === L.train, s);
-  const rosa = s.rows.find((r) => r.name === 'Rosa');
-  check(`${lang} · Rosa : mention « ${L.badge} » (affichée en capitales)`, rosa && rosa.badge === L.badge && rosa.badgeShown === 'uppercase', rosa);
-  check(`${lang} · Rosa : « ${L.forLtx} » (la base de sa fiche)`, rosa && (rosa.sub || '').includes(L.forLtx), rosa);
+  const jade = s.rows.find((r) => r.name === 'Jade');
+  check(`${lang} · Jade : mention « ${L.badge} » (affichée en capitales)`, jade && jade.badge === L.badge && jade.badgeShown === 'uppercase', jade);
+  check(`${lang} · Jade : « ${L.forLtx} » (la base de sa fiche)`, jade && (jade.sub || '').includes(L.forLtx), jade);
   check(`${lang} · Mara (entraînement disparu) : mention aussi`, s.rows.some((r) => r.name === 'Mara' && r.badge === L.badge), s.rows);
-  check(`${lang} · étape de Rosa repliée sous Rosa : « ${L.steps1} »`, s.stepsToggle.length === 1 && s.stepsToggle[0] === L.steps1 && !s.rows.some((r) => L.step100.test(r.name)), s);
+  check(`${lang} · étape de Jade repliée sous Jade : « ${L.steps1} »`, s.stepsToggle.length === 1 && s.stepsToggle[0] === L.steps1 && !s.rows.some((r) => L.step100.test(r.name)), s);
   check(`${lang} · étape sans son LoRA final (Atelier) : dans le pli commun d’avant, « ${L.old1} »`, s.oldToggle.length === 1 && s.oldToggle[0] === L.old1, s.oldToggle);
-  // dépliage des étapes de Rosa
+  // dépliage des étapes de Jade
   await ev(`(document.querySelector('#library .lib-steps-toggle').click(), 1)`);
   await settle(300);
   s = await ev('window.__lib.snap()');
   const step = s.rows.find((r) => L.step100.test(r.name || ''));
-  check(`${lang} · dépliée : « Rosa · ${lang === 'fr' ? 'étape' : 'step'} 100 », en retrait sous Rosa, avec sa mention`, step && step.nested && /100/.test(step.badge || ''), s.rows);
-  // détail de Rosa : origine et entraînement
-  await ev(`(window.__lib.rowOf('Rosa').click(), 1)`);
+  check(`${lang} · dépliée : « Jade · ${lang === 'fr' ? 'étape' : 'step'} 100 », en retrait sous Jade, avec sa mention`, step && step.nested && /100/.test(step.badge || ''), s.rows);
+  // détail de Jade : origine et entraînement
+  await ev(`(window.__lib.rowOf('Jade').click(), 1)`);
   await settle(300);
   const det = await ev(`(() => { const d = document.querySelector('#library .lib-detail'); if (!d) return null; const kv = {}; d.querySelectorAll('.lib-kv').forEach((k) => { kv[window.__lib.text(k.querySelector('.lib-k'))] = window.__lib.text(k.querySelector('.lib-v')); }); return { kv, acts: [...d.querySelectorAll('.lib-actions .btn')].map(window.__lib.text) }; })()`);
   check(`${lang} · détail : origine « ${L.origin} », ligne « ${L.training} », boutons « ${L.show} » et « ${L.remove} »`,
@@ -309,7 +309,7 @@ async function pass(lang, { menuShot }) {
   await settle(300);
   await shot(`bibliotheque-${lang}.png`);
 
-  // menu du clic droit sur l'étape de Rosa
+  // menu du clic droit sur l'étape de Jade
   const at = await ev(`(() => { const r = [...document.querySelectorAll('#library .lib-steps .lib-row')][0].getBoundingClientRect(); return [Math.round(r.left + 60), Math.round(r.top + r.height / 2)]; })()`);
   await mouse(at[0], at[1], 'right');
   await settle(300);
@@ -325,10 +325,10 @@ async function pass(lang, { menuShot }) {
   await ev(`(() => { [...document.querySelectorAll('.modal-scrim .btn')].find((b) => window.__lib.text(b) === ${J(L.cancel)}).click(); return 1; })()`);
   await until(`!window.__lib.modal()`, 5000);
   await sleep(500);
-  const still = await ev(`window.mia.train.get(${J(ids.rosa)}).then((s) => (s.checkpoints.find((c) => c.step === 100) || {}).added)`);
+  const still = await ev(`window.mia.train.get(${J(ids.jade)}).then((s) => (s.checkpoints.find((c) => c.step === 100) || {}).added)`);
   check(`${lang} · retirer puis « ${L.cancel} » : le fichier, sa fiche et « Dans Mes LoRA » restent`, fs.existsSync(files.mid) && fs.existsSync(files.mid.replace(/\.safetensors$/, '.mia.json')) && !!still, still);
   // c'est l'entraînement qui a rangé CE fichier : « Mettre à la corbeille » passerait par lui (train.removeFromLoras)
-  check(`${lang} · retirer l’étape de Rosa passerait par l’entraînement (il a rangé ce fichier)`, !!still && path.resolve(still.file).toLowerCase() === path.resolve(files.mid).toLowerCase(), still);
+  check(`${lang} · retirer l’étape de Jade passerait par l’entraînement (il a rangé ce fichier)`, !!still && path.resolve(still.file).toLowerCase() === path.resolve(files.mid).toLowerCase(), still);
   // l'orphelin : la question dit que ce fichier est la seule copie ; « Voir l'entraînement » le dit aussi
   const ao = await ev(`(() => { const r = window.__lib.rowOf('Mara').getBoundingClientRect(); return [Math.round(r.left + 60), Math.round(r.top + r.height / 2)]; })()`);
   await mouse(ao[0], ao[1], 'right');
@@ -343,10 +343,10 @@ async function pass(lang, { menuShot }) {
   await settle(250);
   await ev(`(() => { const it = [...document.querySelectorAll('#contextmenu .ctx-label')].find((n) => window.__lib.text(n) === ${J(L.show)}); it.closest('[role="menuitem"], .ctx-item, button, div').click(); return 1; })()`);
   check(`${lang} · « ${L.show} » d’un entraînement disparu : « ${L.gone} »`, !!(await until(`window.__lib.toasts().includes(${J(L.gone)})`, 6000)), await ev('window.__lib.toasts()'));
-  // « Voir l'entraînement » de Rosa : l'écran des entraînements, sur Rosa
+  // « Voir l'entraînement » de Jade : l'écran des entraînements, sur Jade
   await ev(`(() => { const d = document.querySelector('#library .lib-detail'); [...d.querySelectorAll('.lib-actions .btn')].find((b) => window.__lib.text(b) === ${J(L.show)}).click(); return 1; })()`);
-  check(`${lang} · « ${L.show} » : l’écran des entraînements s’ouvre sur Rosa, la bibliothèque se ferme`,
-    !!(await until(`window.__mia.state.view === 'train' && (document.querySelector('#view-train .tr-title') || {}).textContent === 'Rosa' && document.getElementById('library').hidden`, 10000)));
+  check(`${lang} · « ${L.show} » : l’écran des entraînements s’ouvre sur Jade, la bibliothèque se ferme`,
+    !!(await until(`window.__mia.state.view === 'train' && (document.querySelector('#view-train .tr-title') || {}).textContent === 'Jade' && document.getElementById('library').hidden`, 10000)));
   await ev(`(window.__mia.app.goHome(), 1)`);
   await until(`window.__mia.state.view === 'home'`, 8000);
   // « Entraîner un LoRA » : un brouillon neuf, à l'écran

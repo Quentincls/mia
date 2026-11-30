@@ -118,12 +118,12 @@
    "params": 0,
    "rank": null,
    "label": {
-    "fr": "LTX 2.5 · RTX 50",
-    "en": "LTX 2.5 · RTX 50"
+    "fr": "LTX 2.5 · Plus rapide",
+    "en": "LTX 2.5 · Faster"
    },
    "desc": {
-    "fr": "Le même modèle LTX en format ultra-compact pour les cartes RTX 50 : un peu plus rapide.",
-    "en": "The same LTX model in an ultra-compact format for RTX 50 cards: a little faster."
+    "fr": "Le même LTX 2.5, un peu plus rapide sur les cartes RTX 50, image un peu moins propre.",
+    "en": "The same LTX 2.5, a little faster on RTX 50 cards, a slightly less clean picture."
    },
    "caps": [
     "image-to-video",

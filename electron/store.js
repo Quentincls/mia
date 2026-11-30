@@ -31,7 +31,7 @@ const migrations = require('./migrations');
 const places = require('./places');
 
 // ---------------------------------------------------------------- strings
-// The main process speaks to Quentin too (errors, default names): French first, English second.
+// The main process speaks to the user too (errors, default names): French first, English second.
 // Vocabulary (SPEC §18): a « planche » (board) is what the code calls a project (p_…, project.json);
 // a « projet » is a folder of boards (f_…, folder.json).
 const STR = {
@@ -173,7 +173,7 @@ function tr(obj, vars) {
 }
 function lang() { return S.prefs && S.prefs.lang === 'en' ? 'en' : 'fr'; }
 
-/** An error whose message is meant for Quentin (main.js returns it as { ok:false, error }). */
+/** An error whose message is meant for the user (main.js returns it as { ok:false, error }). */
 function userError(msg, cause) {
   const e = new Error(msg);
   e.userMessage = msg;
@@ -181,7 +181,7 @@ function userError(msg, cause) {
   return e;
 }
 
-/** Turn a filesystem failure into a sentence Quentin can act on. */
+/** Turn a filesystem failure into a sentence the user can act on. */
 function fsMessage(err) {
   const code = err && err.code;
   if (code === 'ENOSPC') return tr(STR.diskFull);
@@ -426,7 +426,7 @@ async function loadPrefs() {
     try {
       parsed = parseJSON(raw);
     } catch {
-      // keep the damaged file aside rather than silently losing Quentin's settings history
+      // keep the damaged file aside rather than silently losing the user’s settings history
       const aside = S.prefsFile.replace(/\.json$/, `.corrupt-${Date.now()}.json`);
       await fsp.copyFile(S.prefsFile, aside).catch(() => {});
       S.log('prefs.json unreadable, kept as', aside);
@@ -504,7 +504,7 @@ function setPrefs(patch) {
     if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return effectivePrefs();
     const p = Object.assign({}, patch);
     // While the projects folder is unreachable the home lists nothing it can open: leaving the
-    // board then would save "no tabs" over Quentin's real ones. Keep them for when it comes back.
+    // board then would save "no tabs" over the user’s real ones. Keep them for when it comes back.
     if (S.rootMissing) { delete p.openTabs; delete p.activeTab; }
     const before = S.prefs;
     const next = sanitizePrefs(Object.assign({}, before, p));
@@ -1237,7 +1237,7 @@ function ready() { return S.readyPromise || Promise.resolve(); }
 
 // ---------------------------------------------------------------- projects
 /**
- * The projects, most recently modified first (the home page applies Quentin's own order on top).
+ * The projects, most recently modified first (the home page applies the user’s own order on top).
  * While the projects folder is unreachable: the projects Mia knew, each flagged `missing:true`
  * (status() says why) — never an empty list that would read « no project yet ».
  */
@@ -1378,7 +1378,7 @@ async function rename(id, name) {
     const now = Date.now();
     pj.name = display;
     pj.updated = now;
-    delete pj.nameBeforeMove;   // named by Quentin: a later move has no older name to give back
+    delete pj.nameBeforeMove;   // named by the user: a later move has no older name to give back
     // a playing video or a running job holds the folder: the name still changes, the folder follows later
     const newDir = await followName(id, dir, display);
     if (newDir !== dir) freed = path.dirname(dir);
@@ -1609,7 +1609,7 @@ async function moveLocked(id, fid) {
 /**
  * A name was freed in `parent` (a board moved out or removed, a project renamed or removed): the
  * folders that had to take a number because of it drop it when they can — « Court métrage (2) » becomes
- * « Court métrage » again. Only a folder named exactly « <its name> (n) » is touched: a folder Quentin
+ * « Court métrage » again. Only a folder named exactly « <its name> (n) » is touched: a folder the user
  * renamed himself in Explorer stays as he named it. A busy board or a held file: the follow* helpers
  * postpone it (pendingFolder / pendingMove). The 'tree' lock is held. Never throws. → anything moved?
  */

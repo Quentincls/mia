@@ -1,5 +1,5 @@
 // ── Ce qu'est une entrée, à quoi elle sert (infobulle des pastilles) ──
-// Demande de Quentin (24/10) : au survol d'une entrée ou d'une sortie, une
+// Demande de l’utilisateur (24/10) : au survol d'une entrée ou d'une sortie, une
 // infobulle qui vulgarise. Elle dit le genre (image, vidéo…), une phrase
 // simple, et pour un bloc Modèle ce que le modèle en fait (« Sert à : Animer
 // une image ») et combien il en prend. FR et EN, comme tout le reste.

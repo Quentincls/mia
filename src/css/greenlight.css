@@ -13,7 +13,7 @@
 .gl-stack:empty { display: none; }
 body.thumbing .gl-stack, body.thumbing .gl-side { display: none; }
 
-/* « À générer »: a tall panel on the right, where the board is usually empty (asked by Quentin, 17/11/2026) */
+/* « À générer »: a tall panel on the right, where the board is usually empty (asked by the user, 17/11/2026) */
 .gl-side {
   position: fixed; right: 18px; top: 60px; bottom: 124px;   /* under the title bar, above the queue chip and the zoom bar */
   z-index: 34;

@@ -193,6 +193,10 @@ export function trainEscape() {
   return false;
 }
 
+function goHome() {
+  try { (hooks.home || hooks.back)?.(); } catch (err) { console.error('[train] home', err); }
+}
+
 function goBack() {
   try { hooks.back?.(); } catch (err) { console.error('[train] back', err); }
 }
@@ -282,7 +286,8 @@ function leaveDraft(id) {
 
 function crumbs(withList) {
   const label = hooks.backLabel?.() || null;
-  const back = el('button', { class: 'tr-link', type: 'button', onclick: goBack }, label ? T('train.back', { name: label }) : T('train.home'));
+  // the board one came from, when there is one; the way home is « Projets », on the list
+  const back = label ? el('button', { class: 'tr-link', type: 'button', onclick: goBack }, T('train.back', { name: label })) : null;
   const list = withList ? el('button', { class: 'tr-link', type: 'button', onclick: () => openTrain(null) }, T('train.crumb')) : null;
   return [back, list];
 }
@@ -343,10 +348,16 @@ async function addPaths(paths) {
 // the list
 // ══════════════════════════════════════════════════════════════════════
 function buildList() {
-  const make = button({ label: T('train.new'), kind: 'primary', size: 'sm', onClick: newDraft });
-  const head = el('div', { class: 'tr-head' }, crumbs(false), el('h1', { class: 'tr-title' }, T('train.title')), el('span', { class: 'tr-grow' }), make);
+  const make = button({ label: T('train.new'), icon: 'plus', kind: 'shiny', onClick: newDraft });   // as « Nouvelle planche » on the home page
+  // « Projets  LoRA »: the same pair as on the home page, the other one lit
+  const projects = el('button', { class: 'tr-link tr-tab', type: 'button', onclick: goHome }, T('train.projects'));
+  const head = el('div', { class: 'tr-head' }, crumbs(false), projects, el('h1', { class: 'tr-title tr-tab on' }, T('train.title')), el('span', { class: 'tr-grow' }), make);
   const rows = el('div', { class: 'tr-rows' });
-  const empty = el('div', { class: 'tr-empty-list' }, el('p', {}, T('list.empty')));
+  const empty = el('div', { class: 'tr-empty-list' },
+    el('span', { class: 'tr-empty-ico', html: icon('lora', 30) }),
+    el('p', { class: 'tr-empty-title' }, T('list.emptyTitle')),
+    el('p', { class: 'tr-hint' }, T('list.empty')),
+    button({ label: T('train.new'), icon: 'plus', size: 'sm', onClick: newDraft }));
   const drop = el('div', { class: 'tr-drop', 'aria-hidden': 'true' }, el('span', {}, T('list.drop')));
   const root = el('div', { class: 'tr tr-list' }, head, rows, empty, drop);
   return { mode: 'list', root, rows, empty, nodes: new Map(), order: '' };
@@ -395,7 +406,9 @@ function buildRow(s) {
 
 function paintList() {
   if (!V || V.mode !== 'list') return;
-  const rows = S.rows;
+  // the one at work, waiting or paused first: it is what the chip of the title bar talks about
+  const first = (s) => X.isActive(s) || s.state === 'pause';
+  const rows = [...S.rows].sort((a, b) => (first(b) ? 1 : 0) - (first(a) ? 1 : 0));
   V.empty.hidden = rows.length > 0;
   V.rows.hidden = !rows.length;
   const order = rows.map((r) => r.id).join('|');
@@ -552,14 +565,19 @@ function buildDraft() {
     row(T('f.model'), v.model),
     row(T('f.kind'), v.kind),
     row(T('f.trigger'), v.trigger, v.triggerHint),
-    row(T('f.length'), v.length, el('div', { class: 'tr-steps' }, kicker(T('f.steps')), v.steps), v.estimate),
+    row(T('f.length'), el('div', { class: 'tr-len' }, v.length, el('div', { class: 'tr-steps' }, kicker(T('f.steps')), v.steps)), v.estimate),
     row(T('f.prompt'), v.prompt, v.sampleEvery),
     v.advToggle, v.advBody);
 
   // ── right: the images and their captions
   v.count = el('span', { class: 'tr-set-count' });
   v.thumbs = el('div', { class: 'tr-thumbs' });
-  v.empty = el('div', { class: 'tr-set-empty' }, el('p', {}, T('img.empty')));
+  v.empty = el('div', { class: 'tr-set-empty' },
+    el('span', { class: 'tr-empty-ico', html: icon('image', 30) }),
+    el('p', { class: 'tr-empty-title' }, T('img.emptyTitle')),
+    el('p', { class: 'tr-hint' }, T('img.emptySub')),
+    button({ label: T('img.browse'), icon: 'folder', size: 'sm', onClick: browseFolder }));
+  v.add = button({ label: T('img.add'), icon: 'plus', kind: 'ghost', size: 'xs', onClick: browseFolder });
   v.capName = el('span', { class: 'tr-cap-name' });
   v.capBy = kicker('', 'tr-cap-by');
   v.cap = textField({ multiline: true, rows: 2, maxRows: 4, onChange: (x) => saveCaption(x) });
@@ -567,7 +585,7 @@ function buildDraft() {
   v.capNone = el('p', { class: 'tr-hint tr-cap-none' }, T('cap.pick'));
   v.notices = el('div', { class: 'tr-notices' });
   const set = el('div', { class: 'tr-set' },
-    el('div', { class: 'tr-set-head' }, kicker(T('img.title')), el('span', { class: 'tr-grow' }), v.count),
+    el('div', { class: 'tr-set-head' }, kicker(T('img.title')), v.count, el('span', { class: 'tr-grow' }), v.add),
     v.thumbs, v.empty, v.capBox, v.capNone, v.notices,
     el('div', { class: 'tr-drop', 'aria-hidden': 'true' }, el('span', {}, T('img.empty'))));
 
@@ -580,12 +598,20 @@ function buildDraft() {
   v.title = el('h1', { class: 'tr-title' });
   v.by = kicker('', 'tr-by');
   v.prop = el('div', { class: 'tr-prop', hidden: true });
-  const head = el('div', { class: 'tr-head' }, crumbs(true), v.title, el('span', { class: 'tr-grow' }), v.by);
-  v.root = el('div', { class: 'tr tr-draft' }, head, v.prop, el('div', { class: 'tr-draft-grid' }, form, set), foot);
+  const head = el('div', { class: 'tr-head' }, crumbs(true), el('span', { class: 'tr-grow' }), v.by);
+  v.root = el('div', { class: 'tr tr-draft' }, head, v.title, v.prop, el('div', { class: 'tr-draft-grid' }, form, set), foot);
   v.thumbSig = '';
   v.noticeSig = '';
   v.moreSig = '';
   return v;
+}
+
+/** « Choisir un dossier… »: the same as dropping it (the house drop is the main way; this is for who prefers to click). */
+async function browseFolder() {
+  const pick = window.mia?.media?.pickFolder;
+  if (typeof pick !== 'function') return;
+  const dir = await call(pick, { title: T('img.browse') });
+  if (dir && typeof dir === 'string') addPaths([dir]);
 }
 
 function setPrompt(index, text) {
@@ -690,6 +716,7 @@ function paintSet(v, s, base) {
   const shown = S.onlySmall ? imgs.filter((i) => i.small) : imgs;
   v.empty.hidden = imgs.length > 0;
   v.thumbs.hidden = !imgs.length;
+  v.add.hidden = !imgs.length || !!s.importing;
 
   const sig = JSON.stringify([shown.map((i) => [i.original, i.file, !!i.captionBy, i.small]), S.pick, !!s.importing]);
   if (sig !== v.thumbSig) {
@@ -1000,7 +1027,7 @@ function stopMedia(all = true) {
   for (const vid of host?.querySelectorAll(all ? 'video' : '.tr-big > video') || []) { try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch { /* detached */ } }
 }
 
-/** « Rosa est dans Mes LoRA · LTX 2.5 · mot déclencheur « rsa woman » » — the trigger word, quotes included, never
+/** « Jade est dans Mes LoRA · LTX 2.5 · mot déclencheur « jde woman » » — the trigger word, quotes included, never
  *  cut over two lines: it is the thing to copy. → nodes for el() */
 function doneText(s) {
   const MARK = '\u0001';
@@ -1344,13 +1371,14 @@ export function mountTrainChip(container) {
   const label = el('span', { class: 'tr-chip-txt' });
   const fill = el('i');
   const gauge = el('span', { class: 'tr-chip-gauge' }, fill);
-  const node = el('button', { class: 'tr-chip', type: 'button', id: 'tb-train' }, label, gauge);
+  const node = el('button', { class: 'tr-chip', type: 'button', id: 'tb-train' }, el('span', { class: 'tr-chip-ico', html: icon('lora', 15) }), label, gauge);
   chip = { node, label, fill, gauge, model: null };
   // title bar order: [models] [training] [GPU] [settings]
   const gpu = container.querySelector('.gpu-chip') || container.querySelector('#tb-settings');
   if (gpu) container.insertBefore(node, gpu); else container.append(node);
   tip(node, () => chip.model?.tip || '', { placement: 'bottom' });
-  node.addEventListener('click', () => { closeMenu(); openTrain(chip.model?.id || null); });
+  // always the page of the LoRAs (the list): the one the chip talks about is its first line, one click away
+  node.addEventListener('click', () => { closeMenu(); openTrain(null); });
   L = lang() === 'en' ? 'en' : 'fr';
   paintChip();
 }

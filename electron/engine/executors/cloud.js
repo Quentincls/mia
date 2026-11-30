@@ -1,6 +1,6 @@
 'use strict';
 // Online Model block (SPEC §23.3): the job runs at Higgsfield, not on the PC (no GPU lock, can run beside a
-// local job). Only when Quentin clicks Run on that very block: the planner never starts it for a block
+// local job). Only when the user clicks Run on that very block: the planner never starts it for a block
 // downstream. Steps: each connected input is checked (length of a source video) then uploaded (presigned upload:
 // the file goes to Higgsfield's storage, the key never does), the request goes to the workflow's endpoint with the
 // block's settings, its status is read every few seconds, and the result is downloaded into the version's folder.
@@ -227,7 +227,7 @@ function valueOf(p, x, ctx = {}) {
 /**
  * The files to upload, in order. Whether a port gets ONE url or a LIST is the online field's own shape (catalog
  * `multi`), never how Mia holds the wires: the Model block's « Images de référence » always comes as a list, but
- * SOUL's image_reference_url was a single url (Quentin's first real run, 25/10: « URL input should be a string »).
+ * SOUL's image_reference_url was a single url (the user’s first real run, 25/10: « URL input should be a string »).
  * An input the chosen tier does not have (Kling 3.0 Turbo: no end image) is left out.
  */
 function uploadsOf(x, tier = tierOf(x)) {

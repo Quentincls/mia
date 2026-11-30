@@ -87,8 +87,8 @@ function webpOf(w, h) {
 const SET10 = path.join(WORK, 'jeu10');
 fs.mkdirSync(SET10, { recursive: true });
 for (let i = 1; i <= 10; i++) {
-  fs.writeFileSync(path.join(SET10, `rosa_${String(i).padStart(2, '0')}.png`), pngOf(1024, 1024, i));
-  fs.writeFileSync(path.join(SET10, `rosa_${String(i).padStart(2, '0')}.txt`), `seated by a window, picture ${i}`);
+  fs.writeFileSync(path.join(SET10, `jade_${String(i).padStart(2, '0')}.png`), pngOf(1024, 1024, i));
+  fs.writeFileSync(path.join(SET10, `jade_${String(i).padStart(2, '0')}.txt`), `seated by a window, picture ${i}`);
 }
 
 // ------------------------------------------------------------------ faux ctx
@@ -140,7 +140,7 @@ const UD = path.join(WORK, 'ud');
 fs.mkdirSync(UD, { recursive: true });
 
 async function draft(T, name, fake = {}, o = {}) {
-  const r = T.t.create({ name, base: 'fake', kind: 'character', trigger: 'rsa woman', fake: { msPerStep: 8, ...fake } });
+  const r = T.t.create({ name, base: 'fake', kind: 'character', trigger: 'jde woman', fake: { msPerStep: 8, ...fake } });
   T.t.update(r.id, { steps: o.steps || 40, settings: { saveEvery: o.saveEvery || 10, sampleEvery: o.sampleEvery == null ? 20 : o.sampleEvery } });
   T.t.addImages(r.id, [SET10]);
   await T.t.importIdle(r.id);
@@ -196,7 +196,7 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     check('légende : BOM retiré, espaces coupés', I.readCaption(path.join(d, 'bom.txt')) === 'été à la fenêtre');
     check('légende UTF-16 lue', I.readCaption(path.join(d, 'u16.txt')) === 'café');
     check('légende faite d’espaces = absente', I.readCaption(path.join(d, 'vide.txt')) === '' && I.readCaption(path.join(d, 'absente.txt')) === '');
-    check('nom de fichier sûr (accents, espaces)', I.cleanStem('Rosa été / 2') === 'Rosa_ete_2' && I.cleanStem('') === 'lora');
+    check('nom de fichier sûr (accents, espaces)', I.cleanStem('Jade été / 2') === 'Jade_ete_2' && I.cleanStem('') === 'lora');
     check('dernière ligne utile d’un journal', I.meaningfulLine(['ok', 'Traceback (most recent call last):', '  File "x.py", line 3', 'ValueError: non', '   ^^^', '']) === 'ValueError: non');
     // +null vaut 0 : sans cette garde, une moyenne d'aucun pas s'affichait « 0,000 MOY. 100 PAS » et partait à l'assistant
     check('arrondi : null, undefined et « » restent null ; une vraie perte nulle reste 0', I.round(null, 4) === null && I.round(undefined) === null && I.round('', 2) === null && I.round(0, 4) === 0 && I.round(0.12345, 4) === 0.1235 && I.round('x') === null);
@@ -209,8 +209,11 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     check('LTX 2.5 : 1 500 / 2 500 / 3 000 pas, point tous les 250, essai tous les 500, rang 32', by.ltx25.lengths.short === 1500 && by.ltx25.lengths.normal === 2500 && by.ltx25.lengths.long === 3000
       && by.ltx25.defaults.saveEvery === 250 && by.ltx25.defaults.sampleEvery === 500 && by.ltx25.defaults.rank === 32 && by.ltx25.suffix === 'ltx25');
     check('LTX 2.5 : prêt à l’emploi (essai réussi), outil 1.6.2, 3 fichiers de poids', by.ltx25.tried === true && by.ltx25.toolVersion === '1.6.2' && by.ltx25.weights.length === 3);
-    check('Qwen-Image 2.1 : présent mais pas encore essayé', by.qwen21.enabled === true && by.qwen21.tried === false && by.qwen21.lengths.normal === 2000 && by.qwen21.suffix === 'qwenimage21');
-    check('Flux 2 Klein et MiniMax H3 : invisibles', by.flux2klein9b.enabled === false && by.minimaxh3.enabled === false);
+    check('Qwen-Image 2.1 : présent, essayé par l’entraîneur de Mia le 27/11/2026 (13,5 s par pas mesurés)', by.qwen21.enabled === true && by.qwen21.tried === true && by.qwen21.lengths.normal === 2000 && by.qwen21.suffix === 'qwenimage21'
+      && by.qwen21.measured.sPerStep === 13.5 && by.qwen21.aitk.hfStubs.repo === 'Qwen/Qwen-Image-2.1');
+    check('Flux 2 Klein : invisible ; MiniMax H3 : présent et essayé par l’entraîneur de Mia (27/11/2026), poids et adaptateur décrits', by.flux2klein9b.enabled === false && by.minimaxh3.enabled === true && by.minimaxh3.tried === true && by.minimaxh3.aitk.hfStubs.dirs.length === 2
+      && by.minimaxh3.arch === 'minimax_h3' && by.minimaxh3.weights.length === 5 && by.minimaxh3.weights.filter((w) => w.kwarg).length === 4
+      && by.minimaxh3.weights.some((w) => w.modelKey === 'assistant_lora_path') && by.minimaxh3.aitk.model.qtype === 'convrot8');
     check('10 images au moins, conseil sous 20', cat.minImages === 10 && cat.adviseImages === 20);
 
     // faux dossier d'outils : la détection lit des fichiers, ne lance aucun Python
@@ -237,11 +240,11 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     const acmd = AITK.command({ dir: 'X:\\t', run: 1, token: 'k', resumeFrom: 0, toolsDir: tools, root: MIA, engineRoot: ENGINE });
     check('ai-toolkit : lancé depuis ses sources, modèles du moteur, HF_HOME hors du profil, pas de --resume au premier lancement',
       acmd.cwd === path.join(tools, 'src', 'ai-toolkit') && acmd.env.MODELS_PATH === path.join(ENGINE, 'models') && acmd.env.HF_HOME === path.join(tools, 'hf') && !acmd.args.includes('--resume'), acmd);
-    const slugDir = path.join(WORK, 'aitk', 'out', 'aida');
+    const slugDir = path.join(WORK, 'aitk', 'out', 'zoe');
     fs.mkdirSync(slugDir, { recursive: true });
-    for (const n of ['aida_000000250.safetensors', 'aida_000000500.safetensors', 'aida.safetensors', 'autre.safetensors', 'aida_000000250.txt']) fs.writeFileSync(path.join(slugDir, n), 'x');
-    const acks = AITK.checkpoints(path.join(WORK, 'aitk'), { slug: 'aida', steps: 2000 });
-    check('ai-toolkit : points lus par leur nom (pas sur 9 chiffres, fichier final = dernier pas)', acks.map((c) => c.step).join() === '250,500,2000' && acks[0].file === 'out/aida/aida_000000250.safetensors', acks);
+    for (const n of ['zoe_000000250.safetensors', 'zoe_000000500.safetensors', 'zoe.safetensors', 'autre.safetensors', 'zoe_000000250.txt']) fs.writeFileSync(path.join(slugDir, n), 'x');
+    const acks = AITK.checkpoints(path.join(WORK, 'aitk'), { slug: 'zoe', steps: 2000 });
+    check('ai-toolkit : points lus par leur nom (pas sur 9 chiffres, fichier final = dernier pas)', acks.map((c) => c.step).join() === '250,500,2000' && acks[0].file === 'out/zoe/zoe_000000250.safetensors', acks);
     check('faux outil : seulement avec MIA_TRAIN_FAKE=1', FAKE.detect({ root: MIA }).ok === true);
     process.env.MIA_TRAIN_FAKE = '0';
     check('faux outil : absent sans MIA_TRAIN_FAKE', FAKE.detect({ root: MIA }).ok === false && FAKE.enabled() === false);
@@ -364,9 +367,11 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
   {
     const opt = await A.invoke('train:options');
     const ob = Object.fromEntries(opt.bases.map((b) => [b.id, b]));
-    check('options : LTX 2.5, Qwen-Image 2.1 et la base de test ; ni Flux ni MiniMax', Object.keys(ob).sort().join() === 'fake,ltx25,qwen21', Object.keys(ob));
-    check('options : Qwen grisé « Pas encore essayé sur cette machine »', ob.qwen21.ready === false && ob.qwen21.why.code === 'untried' && ob.qwen21.why.fr === 'Pas encore essayé sur cette machine' && ob.qwen21.why.en === 'Not tried on this machine yet', ob.qwen21.why);
-    check('options : durée de Qwen inconnue (aucune mesure), LTX mesuré 5,8 s par pas', ob.qwen21.estimate.measured === false && ob.ltx25.estimate.sPerStep === 5.8 && ob.ltx25.estimate.vramGB === 46);
+    check('options : LTX 2.5, Qwen-Image 2.1, MiniMax H3 et la base de test ; pas Flux', Object.keys(ob).sort().join() === 'fake,ltx25,minimaxh3,qwen21', Object.keys(ob));
+    check('options : MiniMax H3 grisé ici faute d’outil (le banc n’a pas ai-toolkit), plus « pas encore essayé »', ob.minimaxh3.ready === false && ob.minimaxh3.why.code === 'tool', ob.minimaxh3.why);
+    check('options : Qwen grisé ici faute d’outil (le banc n’a pas ai-toolkit), plus « pas encore essayé »', ob.qwen21.ready === false && ob.qwen21.why.code === 'tool', ob.qwen21.why);
+    check('options : Qwen mesuré 13,5 s par pas, MiniMax 4 s, LTX 5,8 s par pas', ob.qwen21.estimate.measured === true && ob.qwen21.estimate.sPerStep === 13.5 && ob.minimaxh3.estimate.sPerStep === 4
+      && ob.ltx25.estimate.sPerStep === 5.8 && ob.ltx25.estimate.vramGB === 46);
     check('options : dossier des entraînements du banc, place libre', opt.disk.root === path.join(UD, 'training') && opt.disk.freeGB === 500 && opt.active === null, opt.disk);
 
     const c = await A.invoke('train:create', { base: 'fake', fake: { msPerStep: 6 } });
@@ -377,7 +382,7 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     check('train.json : v 1, état pret, propriétaire = ce userData, réglages de la base', d0.v === 1 && d0.state === 'pret' && d0.owner.userData === UD && d0.steps === 2500 && d0.settings.saveEvery === 250 && d0.by.who === 'user', d0);
     let g = await A.invoke('train:get', draftId);
     check('bouton éteint : « Donne un nom »', g.ready === false && g.whyCode === 'noName' && g.why === 'Donne un nom', g.why);
-    await A.invoke('train:update', draftId, { name: 'Rosa été' });
+    await A.invoke('train:update', draftId, { name: 'Jade été' });
     g = await A.invoke('train:get', draftId);
     check('puis : « Ajoute au moins 10 images »', g.whyCode === 'fewImages' && g.why === 'Ajoute au moins 10 images', g.why);
 
@@ -426,12 +431,12 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
 
     g = await A.invoke('train:get', draftId);
     check('puis : « Donne un mot déclencheur »', g.whyCode === 'noTrigger' && g.why === 'Donne un mot déclencheur', g.why);
-    await A.invoke('train:update', draftId, { trigger: 'rsa woman' });
+    await A.invoke('train:update', draftId, { trigger: 'jde woman' });
     g = await A.invoke('train:get', draftId);
     check('puis : « 5 images sans légende »', g.whyCode === 'noCaption' && g.why === '5 images sans légende', g.why);
-    check('consigne d’essai préremplie avec le mot déclencheur (personnage)', g.settings.samplePrompts[0] === 'rsa woman, close-up of the face, soft natural light, photoreal film still', g.settings.samplePrompts);
+    check('consigne d’essai préremplie avec le mot déclencheur (personnage)', g.settings.samplePrompts[0] === 'jde woman, close-up of the face, soft natural light, photoreal film still', g.settings.samplePrompts);
     await A.invoke('train:update', draftId, { kind: 'style' });
-    check('… elle suit le genre tant qu’elle n’a pas été modifiée', doc(A, draftId).settings.samplePrompts[0] === 'a street at night, rsa woman');
+    check('… elle suit le genre tant qu’elle n’a pas été modifiée', doc(A, draftId).settings.samplePrompts[0] === 'a street at night, jde woman');
     await A.invoke('train:update', draftId, { settings: { samplePrompts: ['ma consigne', ' ', 'deux', 'trois', 'quatre', 'cinq'] } });
     await A.invoke('train:update', draftId, { kind: 'character' });
     check('… plus après une modification ; 4 consignes au plus', doc(A, draftId).settings.samplePrompts.join('|') === 'ma consigne|deux|trois|quatre');
@@ -442,12 +447,12 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     await A.invoke('train:update', draftId, { triggerOnly: true });
     g = await A.invoke('train:get', draftId, { dataset: true });
     const im2 = Object.fromEntries(g.images.map((x) => [x.original, x]));
-    check('« Mot déclencheur seul » : les images sans légende reçoivent le mot, dans la copie', g.dataset.captions === 14 && im2['legende_vide.png'].caption === 'rsa woman' && im2['legende_vide.png'].captionBy === 'trigger' && im2['petite.png'].captionBy === 'trigger', g.dataset);
+    check('« Mot déclencheur seul » : les images sans légende reçoivent le mot, dans la copie', g.dataset.captions === 14 && im2['legende_vide.png'].caption === 'jde woman' && im2['legende_vide.png'].captionBy === 'trigger' && im2['petite.png'].captionBy === 'trigger', g.dataset);
     check('… le .txt d’origine n’a pas changé', fs.readFileSync(path.join(src, 'legende_vide.txt')).equals(emptyTxtBefore));
-    await A.invoke('train:update', draftId, { trigger: 'rsa girl' });
+    await A.invoke('train:update', draftId, { trigger: 'jde girl' });
     g = await A.invoke('train:get', draftId, { dataset: true });
-    check('… et ces légendes suivent le mot déclencheur', g.images.find((x) => x.original === 'legende_vide.png').caption === 'rsa girl' && g.images.find((x) => x.original === 'img_2.png').caption === 'a portrait, number 2');
-    await A.invoke('train:update', draftId, { trigger: 'rsa woman' });
+    check('… et ces légendes suivent le mot déclencheur', g.images.find((x) => x.original === 'legende_vide.png').caption === 'jde girl' && g.images.find((x) => x.original === 'img_2.png').caption === 'a portrait, number 2');
+    await A.invoke('train:update', draftId, { trigger: 'jde woman' });
 
     const rm = await A.invoke('train:removeImage', draftId, 'petite.png');
     check('retirer une image du jeu : l’original reste', rm.ok && rm.dataset.count === 13 && fs.existsSync(path.join(src, 'petite.png')) && !fs.existsSync(im['petite.png'].file), rm);
@@ -513,7 +518,7 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
       check('brouillon sans aucun pas : loss.mean100, last, trend à null (jamais 0)', st.loss.mean100 === null && st.loss.last === null && st.loss.trend === null && st.loss.min === null, st.loss);
       const q = A.t.create({ name: 'Qwen sans mesure', base: 'qwen21', trigger: 'x' });
       const sq = A.t.status(A.t.item(q.id));
-      check('modèle jamais mesuré (Qwen) : pace.sPerStep à null pour l’assistant, pas 0', sq.pace.sPerStep === null && sq.loss.mean100 === null, sq.pace);
+      check('Qwen avant le premier pas : le rythme du catalogue (13,5 s), aucune perte encore', sq.pace.sPerStep === 13.5 && sq.loss.mean100 === null, sq.pace);
       const g1 = await A.invoke('train:get', draftId);
       check('… et ce que lit l’assistant (train:get) dit la même chose', g1.loss.mean100 === null, g1.loss);
       await A.t.remove(q.id);
@@ -592,7 +597,7 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     const r4 = await A.invoke('train:remove', e4.id, { ifEmpty: true });
     check('… nommé, ou préparé par un assistant : gardé', r3.kept === true && !!A.t.item(e3.id) && r4.kept === true && !!A.t.item(e4.id), [r3, r4]);
     // un dossier qui n'existe plus : dit à part, avec son chemin (pas « 1 fichier ignoré (format ou lecture) »)
-    const gone = path.join(WORK, 'parti', 'Rosa');
+    const gone = path.join(WORK, 'parti', 'Jade');
     await A.invoke('train:addImages', e3.id, [gone]);
     await A.t.importIdle(e3.id);
     const sk = doc(A, e3.id).dataset.skipped;
@@ -606,9 +611,9 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     fs.mkdirSync(UDX, { recursive: true });
     fs.writeFileSync(path.join(UDX, 'training'), 'un fichier à la place du dossier');
     const X1 = makeTrainer(UDX);
-    const c1 = await X1.invoke('train:create', { name: 'Rosa' });
+    const c1 = await X1.invoke('train:create', { name: 'Jade' });
     WORLD.prefs = { lang: 'en', engineRoot: ENGINE };
-    const c2 = await X1.invoke('train:create', { name: 'Rosa' });
+    const c2 = await X1.invoke('train:create', { name: 'Jade' });
     WORLD.prefs = { lang: 'fr', engineRoot: ENGINE };
     check('dossier des entraînements inaccessible : « Le dossier des entraînements est inaccessible : … », en français et en anglais',
       c1.ok === false && c1.code === 'rootUnreachable' && c1.error === `Le dossier des entraînements est inaccessible : ${path.join(UDX, 'training')}` && !/ENOTDIR|ENOENT|EEXIST|mkdir/.test(c1.error)
@@ -619,7 +624,7 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
   section('Dupliquer en brouillon : mêmes réglages, même jeu, légendes copiées (jamais liées), original intact');
   {
     const src = await draft(A, 'Source', { msPerStep: 15 }, { steps: 777, saveEvery: 11, sampleEvery: 0 });
-    A.t.setCaption(src, 'rosa_03.png', 'une légende propre à la source');
+    A.t.setCaption(src, 'jade_03.png', 'une légende propre à la source');
     const sdir = dirOf(A, src);
     const snap = () => JSON.stringify([readJSON(path.join(sdir, 'train.json')).settings, fs.readdirSync(path.join(sdir, 'dataset')).map((f) => `${f}:${fs.readFileSync(path.join(sdir, 'dataset', f)).length}`)]);
     const before = snap();
@@ -630,7 +635,7 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
       && doc(A, d1.id).steps === 777 && doc(A, d1.id).settings.saveEvery === 11 && A.t.get(d1.id).ready === true, doc(A, d1.id).dataset);
     check('… chaque légende est une COPIE (un seul lien), les images sont liées', caps.length === 10 && caps.every((f) => fs.statSync(path.join(dd, 'dataset', f)).nlink === 1)
       && fs.statSync(path.join(dd, 'dataset', '0001.png')).ino === fs.statSync(path.join(sdir, 'dataset', '0001.png')).ino, caps.map((f) => fs.statSync(path.join(dd, 'dataset', f)).nlink));
-    A.t.setCaption(d1.id, 'rosa_03.png', 'changée dans la copie');
+    A.t.setCaption(d1.id, 'jade_03.png', 'changée dans la copie');
     check('… changer une légende de la copie ne touche pas la source ; la source est intacte', fs.readFileSync(path.join(sdir, 'dataset', '0003.txt'), 'utf8') === 'une légende propre à la source' && snap() === before);
     // la source en cours d'entraînement : la duplication est permise (le jeu ne bouge pas pendant un entraînement)
     await A.t.start(src);
@@ -668,14 +673,14 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     const disk = readJSON(path.join(dir, 'train.json'));
     check('fini : 30 pas, 2 essais, 3 points', d.state === 'fini' && d.step === 30 && d.samples.map((s) => s.step).join() === '15,30' && d.checkpoints.map((c) => c.step).join() === '10,20,30', d.checkpoints);
     check('train.json sur le disque = l’état en mémoire, chemins RELATIFS au dossier', disk.state === 'fini' && disk.checkpoints.every((c) => !path.isAbsolute(c.file) && c.file.startsWith('out/')) && disk.samples.every((s) => s.file.startsWith('out/samples/')), disk.checkpoints[0]);
-    check('verrou GPU tenu pendant l’entraînement, sous le libellé attendu, 30 min au plus', lockSeen.length > 0 && lockSeen.every((l) => l.qui === 'Mia : Entraînement LoRA Rosa été (Faux modèle (test))' && l.app === 'Mia' && l.minutes >= 1 && l.minutes <= 30), lockSeen[0]);
+    check('verrou GPU tenu pendant l’entraînement, sous le libellé attendu, 30 min au plus', lockSeen.length > 0 && lockSeen.every((l) => l.qui === 'Mia : Entraînement LoRA Jade été (Faux modèle (test))' && l.app === 'Mia' && l.minutes >= 1 && l.minutes <= 30), lockSeen[0]);
     check('verrou rendu à la fin', lockNow() === null);
-    const lora = path.join(UD, 'loras-mia', 'Rosa_ete_fake_00030.safetensors');
+    const lora = path.join(UD, 'loras-mia', 'Jade_ete_fake_00030.safetensors');
     check('LoRA rangé dans <userData>\\loras-mia (jamais dans le moteur), nom <Nom>_<suffixe>_<pas>', fs.existsSync(lora) && C.safetensorsComplete(lora) && !fs.existsSync(path.join(ENGINE, 'models', 'loras')), fs.existsSync(path.join(UD, 'loras-mia')) && fs.readdirSync(path.join(UD, 'loras-mia')));
     const card = readJSON(lora.replace(/\.safetensors$/, '.mia.json'));
-    check('fiche .mia.json : nom, genre, déclencheur, force, conseil fr/en, entraînement', card.name === 'Rosa été' && card.kind === 'character' && card.trigger === 'rsa woman' && card.strength === 1
-      && card.advice.fr === 'Entraîné dans Mia sur Faux modèle (test), 30 pas, 13 images. Mets « rsa woman » dans la consigne.'
-      && card.advice.en === 'Trained in Mia on Fake model (test), 30 steps, 13 images. Put “rsa woman” in the prompt.'
+    check('fiche .mia.json : nom, genre, déclencheur, force, conseil fr/en, entraînement', card.name === 'Jade été' && card.kind === 'character' && card.trigger === 'jde woman' && card.strength === 1
+      && card.advice.fr === 'Entraîné dans Mia sur Faux modèle (test), 30 pas, 13 images. Mets « jde woman » dans la consigne.'
+      && card.advice.en === 'Trained in Mia on Fake model (test), 30 steps, 13 images. Put “jde woman” in the prompt.'
       && card.training.id === draftId && card.training.base === 'fake' && card.training.steps === 30 && card.training.step === 30 && card.training.images === 13 && card.training.rank === 32 && /^\d{4}-\d\d-\d\d$/.test(card.training.date), card);
     {
       // the card's date is the day on this PC's clock, not the UTC one (0 h 30 in France = the day before in UTC)
@@ -688,7 +693,7 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     }
     const g = await A.invoke('train:get', draftId);
     check('état complet : courbe de 30 points sans trou, perte, cadence, LoRA', g.curve.length === 30 && contiguous(g.curve.map((p) => p.s), 30) && g.loss.last > 0 && g.loss.mean100 > 0 && g.pace.sPerStep >= 0
-      && g.lora && g.lora.file === lora && g.lora.comfyName === 'mia\\Rosa_ete_fake_00030.safetensors' && g.lora.trigger === 'rsa woman', g.lora);
+      && g.lora && g.lora.file === lora && g.lora.comfyName === 'mia\\Jade_ete_fake_00030.safetensors' && g.lora.trigger === 'jde woman', g.lora);
     check('essais et points : chemins absolus à la lecture, consigne jointe', g.samples.length === 2 && g.samples.every((s) => path.isAbsolute(s.file) && fs.existsSync(s.file) && s.prompt === 'ma consigne') && g.checkpoints.every((c) => path.isAbsolute(c.file)), g.samples[0]);
     check('évènements de l’outil relus (phases, points, essais, fin) et 20 dernières lignes du journal', g.events.some((e) => e.e === 'done') && g.events.filter((e) => e.e === 'checkpoint').length === 3 && !g.events.some((e) => e.e === 'sample_step') && g.logTail.length > 0 && g.logTail[g.logTail.length - 1] === 'done');
     check('« FINI » non vu jusqu’à l’ouverture de l’écran', d.seen === false && (await A.invoke('train:seen', draftId)).ok && doc(A, draftId).seen === true && readJSON(path.join(dir, 'train.json')).seen === true);
@@ -703,10 +708,10 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
   section('Mes LoRA : étape intermédiaire, jamais d’écrasement, retrait');
   {
     const dirL = path.join(UD, 'loras-mia');
-    fs.writeFileSync(path.join(dirL, 'Rosa_ete_fake_00010.safetensors'), 'un fichier déjà là');
+    fs.writeFileSync(path.join(dirL, 'Jade_ete_fake_00010.safetensors'), 'un fichier déjà là');
     const r = await A.invoke('train:addToLoras', draftId, 10);
-    check('point intermédiaire rangé à côté, sans écraser le fichier présent (suffixe _2)', r.ok && path.basename(r.file) === 'Rosa_ete_fake_00010_2.safetensors' && r.comfyName === 'mia\\Rosa_ete_fake_00010_2.safetensors'
-      && fs.readFileSync(path.join(dirL, 'Rosa_ete_fake_00010.safetensors'), 'utf8') === 'un fichier déjà là' && C.safetensorsComplete(r.file), r);
+    check('point intermédiaire rangé à côté, sans écraser le fichier présent (suffixe _2)', r.ok && path.basename(r.file) === 'Jade_ete_fake_00010_2.safetensors' && r.comfyName === 'mia\\Jade_ete_fake_00010_2.safetensors'
+      && fs.readFileSync(path.join(dirL, 'Jade_ete_fake_00010.safetensors'), 'utf8') === 'un fichier déjà là' && C.safetensorsComplete(r.file), r);
     const card = readJSON(r.file.replace(/\.safetensors$/, '.mia.json'));
     check('fiche d’étape : training.step < training.steps, conseil qui le dit', card.training.step === 10 && card.training.steps === 30 && /^Étape 10 d’un entraînement dans Mia/.test(card.advice.fr) && /^Step 10 of a training in Mia/.test(card.advice.en), card);
     const again = await A.invoke('train:addToLoras', draftId, 10);
@@ -1377,7 +1382,7 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     check('brouillon modifié : proposition annulée (« changed »)', doc(A, id).proposal === null && doc(A, id).proposalEnd.state === 'changed');
     check('… un clic « Lancer » tardif sur la carte est refusé', (await A.invoke('train:start', id, { proposal: true })).code === 'noProposal' && doc(A, id).state === 'pret');
     A.t.propose(id, { by: 'Claude' });
-    await A.invoke('train:setCaption', id, 'rosa_01.png', 'autre légende');
+    await A.invoke('train:setCaption', id, 'jade_01.png', 'autre légende');
     check('légende modifiée : annulée aussi', doc(A, id).proposal === null);
     A.t.propose(id, { by: 'Claude' });
     A.t.item(id).doc.steps = 14;                                 // changement que la proposition n'a pas vu
@@ -1404,8 +1409,8 @@ const contiguous = (list, n) => list.length === n && list.every((s, i) => s === 
     check('note d’un assistant : signée, au pas courant', n1.ok && doc(A, id).notes.some((n) => n.text === 'visage stable' && n.by === 'Claude' && !n.act && n.step >= 0), n1);
     check('deuxième note dans la minute : refusée', n2.ok === false && n2.code === 'noteRate' && n2.error === 'Une note par minute au plus.', n2);
     check('note de 281 caractères, note vide : refusées', (await A.invoke('train:note', id, { text: 'x'.repeat(281), by: 'Codex' })).code === 'noteLong' && (await A.invoke('train:note', id, { text: '  ' })).code === 'noteEmpty');
-    check('les notes de Quentin ne sont pas limitées', (await A.invoke('train:note', id, { text: 'un' })).ok && (await A.invoke('train:note', id, { text: 'deux' })).ok);
-    // garde côté principal : un « by » venu de la page n'est jamais Quentin ni Mia
+    check('les notes de l’utilisateur ne sont pas limitées', (await A.invoke('train:note', id, { text: 'un' })).ok && (await A.invoke('train:note', id, { text: 'deux' })).ok);
+    // garde côté principal : un « by » venu de la page n'est jamais l’utilisateur ni Mia
     const nu = await A.invoke('train:note', id, { text: 'signée user par la page', by: 'user' });
     const nm = await A.invoke('train:note', id, { text: 'signée Mia par la page', by: ' MIA ' });
     check('« by » de la page : « user » devient « Assistant » (limité comme un assistant), « Mia » aussi',

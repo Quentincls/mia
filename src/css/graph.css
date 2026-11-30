@@ -107,7 +107,7 @@
 /* Couche composée en permanence : la promouvoir au début de chaque geste et la
    rendre à la fin coûtait deux repeintures complètes (≈ 40 ms chacune, mesuré).
    Mais Chromium ne la repeint pas à la nouvelle échelle après un zoom (texte flou
-   chez Quentin, 25/10) : editor.js settle() la rend une image quand le zoom a
+   chez l’utilisateur, 25/10) : editor.js settle() la rend une image quand le zoom a
    changé, puis la reprend, ce qui la repeint nette. */
 #world { will-change: transform; }
 #stage.tool-section, #stage.tool-section * { cursor: crosshair !important; }

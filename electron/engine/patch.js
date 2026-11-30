@@ -863,7 +863,7 @@ async function hasNvenc(x) {
 }
 
 /**
- * Video codec args. 'final' = what Quentin judges (lab: cq 10–16, one single encode from PNG);
+ * Video codec args. 'final' = what the user judges (lab: cq 10–16, one single encode from PNG);
  * 'inter' = an intermediate the engine reads back (near lossless).
  */
 function codecArgs(nv, kind = 'final') {

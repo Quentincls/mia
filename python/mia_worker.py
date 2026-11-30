@@ -36,7 +36,7 @@ if os.environ.get("MIA_VENDOR", "1") != "0" and VENDOR.is_dir() and str(VENDOR) 
 
 import mia_common as mc  # noqa: E402
 
-# Journal lisible : les FutureWarning de timm/transformers n'apprennent rien à Quentin.
+# Journal lisible : les FutureWarning de timm/transformers n'apprennent rien à l’utilisateur.
 warnings.filterwarnings("ignore", category=FutureWarning)
 os.environ.setdefault("HF_HUB_OFFLINE", "1")          # jamais de réseau, même lancé à la main
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")

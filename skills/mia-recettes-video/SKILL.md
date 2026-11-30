@@ -12,8 +12,12 @@ Blender). On juge à l'œil, en côte à côte avec la source, et sur l'écran o
 1. **Plan d'abord** : en 5-10 lignes, quelle méthode pour quel passage ; le faire valider par l'utilisateur. Une
    recette déjà validée se réapplique telle quelle. **Une seule méthode par passage** (changer en cours = saut
    visible).
-2. **Aperçu avant rendu final** (`mode:"preview"` : basse définition, ~3 s), plusieurs graines (`seed`) si le
-   résultat hésite ; jamais une génération complète à l'aveugle.
+2. **Aperçu avant rendu final** : `mia_run {mode:"preview"}`, ou le réglage « Rendu : Esquisse » du bloc (LTX :
+   `render:"draft"`) : seulement le DÉBUT du plan (~2 s), en petite définition, en 1 à 2 min. Plusieurs graines
+   (`seed`) si le résultat hésite. **Un aperçu bon ne garantit pas le final** (27/11 : aperçus 544p bons, finaux 1080p
+   ratés) : rendre **UN plan en final**, le regarder image par image, puis seulement lancer les autres. Remettre
+   « Rendu : Normal » (ou passer `mode:"final"`) avant un rendu entier : un bloc laissé sur Esquisse ne calcule
+   que l'aperçu.
 3. **Une clé sur la PREMIÈRE image** de chaque génération (image de début, image de look, image de départ) ; sinon
    le début est improvisé. Une seule clé de visage (plusieurs = le visage « morphe »).
 4. **Pas de flou de mouvement** dans ce qu'on donne à l'IA (elle « bouillonne ») ; Mia n'en remet pas (aucune passe
@@ -52,8 +56,11 @@ Recette prête : `unreal-to-real`. Chaîne : Média (rendu) → Extraire une ima
   `speed:"fast"`) pour itérer.
 - Réglages : `prompt` court en anglais (« photoreal, cinematic, natural skin… »), `keepBlacks:true` (l'IA rallume
   les noirs), `lora` du personnage si son visage est grand, `loraStrength:1`.
-- Aperçu : 544 px, 49 premières images (~2 min). Final : taille source (≤ 1920), fenêtres de 97 images raccordées
-  à l'image la plus ressemblante, ~9 min par 4 s.
+- Aperçu (« Rendu : Esquisse ») : 544 px, 49 premières images (~2 min). Final : taille source (≤ 1920), fenêtres de
+  97 images raccordées à l'image la plus ressemblante, ≈ 11 min pour 5 s.
+- `passes` (« Affinage », Avancé) : laisser `auto` = **une passe**, la recette validée sur les rendus 3D. `2`
+  (Double) essayé le 27/11 sur un plan : objets un peu plus nets, mais les couleurs bougent (nuages qui virent au
+  rose) : pas retenu.
 - Pièges : recopie un mesh faible (visage carré, cheveux « spaghettis ») → personnage au mesh pauvre : Vidéo
   guidée + LoRA, ou Animer un personnage ; rien ne bouge au vent si rien ne bouge en 3D (animer dans la 3D) ;
   ce qui n'existe pas en 3D (lunettes, frange) est inventé et dérive ; un survol aérien ou une surface d'eau
@@ -79,21 +86,61 @@ Recette : `animate-image`. Média → `start` (requis) ; Média → `end` (conse
 - `sheet` (Fiche de référence) : planche du personnage (plusieurs vues), LTX s'en inspire tout le plan ; ignorée
   avec MiniMax.
 - `model` : `auto` = LTX 2.5 ; « MiniMax H3 » (début + fin, 24 i/s ; licence **R&D seulement**, Mia l'indique :
-  pas pour un travail payé ; pas de LoRA LTX avec lui). Aperçu ≈ 1 min ; final 5-9 min.
+  pas pour un travail payé ; un LoRA LTX est refusé sur lui). Durées : LTX, aperçu ≈ 1 min, final ≈ 7 min pour 5 s en
+  1080p ; MiniMax (768p au plus), ≈ 10 min pour 5 s en 1344 × 768 (Rendu : Normal).
+- MiniMax dans Animer une image : très belle image et bon mouvement, mais il **perd l'identité du visage** sans
+  LoRA MiniMax du personnage. Pour un personnage connu : LTX + son LoRA.
+- « Rendu » : avec LTX `render` `normal` / `draft` (Esquisse = aperçu) ; avec MiniMax `h3mode` `draft` / `fast` /
+  `standard` (Normal) et l'interrupteur `pika` (Style Pika), voir §11.
+- `passes` (« Affinage », Avancé, LTX) : `auto` = une passe, deux seulement si une image de fin ou des images-clés
+  sont branchées. Double sans image de fin essayé le 27/11 en 1080p : même netteté, pas de gain : laisser `auto`.
+- `enhance` (« Enrichir la consigne », LTX) : **masqué à l'écran depuis le 30/11**, toujours accepté par
+  `mia_set_params`. Essai du 25/10 : le lecteur de texte compressé du PC réécrivait la consigne en charabia. À
+  réessayer avec le lecteur de texte non compressé ; d'ici là, le laisser éteint. Si on l'active quand même, LIRE
+  la consigne réécrite dans les notes de la version avant de juger la vidéo, et dire à l'utilisateur que l'écran
+  ne montre pas ce réglage.
 - Consigne : sujet + action + caméra (« static locked-off camera », « no cuts, no text ») + lumière +
   « photoreal, cinematic ».
 - Piège : la clé de fin LTX peut figer les ~0,8 dernière seconde : regarder la fin.
-- `t2v` (texte seul) : mêmes réglages, `prompt` requis, `negative` avancé (« text, watermark, cuts »).
+- `t2v` (texte seul) : mêmes réglages, `prompt` requis. `passes` `auto` = **Double** depuis le 27/11 (deux essais
+  côte à côte en 1080p : image plus détaillée, scène plus riche et plus conforme, ≈ 4 min au lieu de 6 pour 5 s) ;
+  `1` (Simple) = l'ancienne méthode. `negative` (« À éviter ») : sans effet avec LTX, masqué à l'écran.
 
-## 3. Vidéo guidée (`guided`)
-Entrées : `guide` (vidéo, requis : blockout, rendu, ou sortie d'un bloc Profondeur), `look` (Image de départ = la
-1re image retouchée), `mask` (Zone libre : blanc = l'IA invente, noir = elle suit), `prompt` (requis).
-- `follow` : `depth` (volumes + caméra) ou `edges` (contours, garde aussi les détails) ; `strength` 0,3-1,5 (1) ;
-  `resolution` 540/720/1080 ; `lora`.
-- `model` : `auto` = LTX (guide de profondeur ou contours) ; MiniMax H3 possible (le masque est alors ignoré).
-- Pièges : la profondeur seule ne porte **aucune lumière** → sans Image de départ, la lumière pompe et le décor
-  s'invente : toujours une clé de départ. Pas de squelette/pose dans Mia. Aperçu 544 px / 49 images ; final
-  ~8 min par 4 s.
+## 3. Vidéo guidée (`guided`) — recette « block out → vidéo » validée le 27/11
+Entrées : `guide` (vidéo, requis : block out, rendu, ou sortie d'un bloc Profondeur), `look` (Image de début = la
+1re image du plan, elle donne le look), `mask` (Zone libre : blanc = l'IA invente, noir = elle suit), `prompt`
+(requis).
+
+**La recette qui a marché** (8 plans, mannequins Blender → personnages filmés, LTX 2.5 + LoRA du personnage) :
+1. Le block out découpé plan par plan (bloc Couper), sans flou de mouvement.
+2. Pour chaque plan, une **clé** = l'image de début : une image faite à part, **au même cadrage que la 1re image du
+   block out**, personnages finis, sur un fond **gris moyen neutre et uni** (pas noir quand un personnage est en
+   noir). ChatGPT Images a donné les meilleures clés ; Qwen Image Edit sans LoRA a donné un mauvais cadrage et un
+   autre visage. Elle va dans `look`.
+3. `follow:"depth"` (« Les volumes »), `strength:0.75` (« Coller au guide », Avancé), `lora` du personnage,
+   `resolution:"1080"`, `passes:"auto"`.
+4. Un aperçu (« Rendu : Esquisse »), puis **UN plan en final**, regardé image par image ; les autres ensuite.
+
+Réglages :
+- `follow` (« Ce que Mia garde du guide ») : `depth` = « Les volumes » (volumes + caméra, l'IA invente les
+  détails : le bon choix le plus souvent) ; `edges` = « Les volumes et les traits » (si le guide est déjà détaillé).
+- `strength` (« Coller au guide », Avancé) 0,3-1,5, 1 = normal. 0,75 avec un mannequin : l'IA a la place de faire
+  un vrai corps.
+- `passes` (« Affinage », Avancé) : `auto` = **deux étapes** en rendu final depuis le 27/11 (recette officielle
+  LTX : formes et mouvement en demi-définition, puis ×2 et affinage). En une passe (`1`), le 1080p recopiait les
+  volumes du mannequin (cou en cylindre, corps en bloc gris). Avec une Zone libre branchée : une passe.
+- `render` (« Rendu ») : `normal` / `draft` (Esquisse = aperçu 544 px, 49 images). `resolution` 540/720/1080.
+- `model` : `auto` = LTX. MiniMax H3 suit bien le mouvement mais **perd l'identité du personnage** sans LoRA
+  MiniMax de ce personnage (un LoRA LTX est refusé sur lui ; l'entraînement MiniMax existe dans Mia depuis le 27/11,
+  aucun LoRA MiniMax de personnage n'a encore été essayé ici) ; son masque est ignoré.
+
+Leçons (27/11) :
+- **L'IA recopie tout volume du block out.** Ne rien y laisser qui ne doit pas se voir tel quel : pas de flammes en
+  volumes, pas d'yeux en boule, pas de socle. Ce qui n'est pas dans le guide, la clé et la consigne l'apportent.
+- La profondeur ne porte **aucune lumière** : sans image de début, la lumière pompe et le décor s'invente.
+- Défauts qui restent en deux étapes : image un peu douce, fond uni légèrement marbré, parfois de petites taches
+  sombres dans le fond en fin de tranche (regarder les dernières images, surtout les coins).
+- Pas de squelette / pose dans Mia. Final ≈ 9 min pour 5 s en 1080p (tranches de 97 images).
 
 ## 4. Vidéo à partir de références (`ref2v`, MiniMax H3)
 - `refs` : jusqu'à **9 images** (requis), `refVideos` : jusqu'à **3 vidéos** de 2 à 15 s (mouvement, ambiance,
@@ -107,7 +154,7 @@ Entrées : `guide` (vidéo, requis : blockout, rendu, ou sortie d'un bloc Profon
 
 ## 5. Animer un personnage (`perform`, Wan Animate 2)
 Recette : `character-performance`. `character` (une image, requis) + `motion` (vidéo, requis) + `prompt`
-(Description).
+(Consigne).
 - Meilleure identité à ce jour (même visage du début à la fin). Image de référence idéale : le personnage **dans
   son décor**. Vidéo : quelqu'un filmé au téléphone, ou le mannequin du blockout **en cadre serré** (un petit
   personnage dans un plan large n'a pas les pixels pour un visage : le générer grand).
@@ -115,8 +162,8 @@ Recette : `character-performance`. `character` (une image, requis) + `motion` (v
   d'images dans Mia). Aperçu 480p, 3 premières secondes (~4 min) ; final 720×1280, ~14 min par 5 s, 30 s au plus.
 - Limites : fond inventé et lumière de face → recomposer (Détourer sur SON image + Superposer) ou demander le
   contre-jour ; sortie ~720p. LoRA : seulement un LoRA Wan (un LoRA LTX est refusé).
-- Avancé : `motionFidelity` (Fidélité au mouvement, 0-2, 1 = normal : plus haut = colle au geste) et `likeness`
-  (Ressemblance au personnage, 0-2 : plus bas = la consigne peut changer son allure).
+- Avancé : `motionFidelity` (« Fidélité au geste », 0-2, 1 = normal : plus haut = colle au geste) et `likeness`
+  (« Ressemblance », 0-2 : plus bas = la consigne peut changer son allure).
 
 ## 6. Finition et looks
 1. **Essayer des looks** (`looks`, léger, quelques secondes) : une image (`at` = n° d'image) passée par chaque
@@ -164,8 +211,10 @@ Toutes passent par un bloc Modèle (`type:"gen"`, voir mia-piloter) ; le moteur 
 - **Prolonger une vidéo** (`video` dans MiniMax) : reprend les ~1,6 s de fin (et leur son) et continue le plan de
   `duration` secondes ; le résultat est la vidéo entière. La consigne dit ce qui se passe ensuite. Essai GPU du
   24/10 : raccord invisible, son continu (≈ 9 min pour 3 s + 4 s).
-- **LTX « Deux passes »** : caché dans Mia depuis l'essai GPU du 24/10 (en 1080p, **moins net** qu'une passe et
-  visage moins fidèle, pour le même temps). Une passe reste la bonne réponse pour un 1080p net.
+- **LTX en deux temps (`passes`, « Affinage »)** : jugé au cas par cas, essais côte à côte du 27/11 en 1080p.
+  Gardé par défaut : Vidéo guidée (indispensable) et Vidéo depuis un texte (plus détaillé et plus rapide). Pas
+  gardé : Animer une image sans image de fin (pas de gain) et Rendre photoréaliste (couleurs qui bougent). Voir le
+  tableau du §12.
 - **Images depuis un texte (Qwen-Image 2.1 Turbo, FLUX.2 Klein 9B)** : avec une LoRA de style, image finale = **1K**
   (ex. 832×1024) puis **Agrandir** (SeedVR2 7B, petit côté 2048) : le 2K direct de Qwen 2.1 fait plus « IA » (essai
   côte à côte, 25/10). Composition imposée (Qwen 2.1) : brancher l'image sur **Cadrage** (sa profondeur
@@ -181,8 +230,9 @@ Toutes passent par un bloc Modèle (`type:"gen"`, voir mia-piloter) ; le moteur 
   la Consigne (le lecteur de Qwen corrige, traduit, met « no people » s'il n'y a personne). Essai du 26/10 hors Mia :
   la même idée en anglais clair a donné bien mieux qu'en français fautif (sépia, orque absente, personnages
   inventés). Puis « 4 variantes » (4 graines) et l'utilisateur choisit à l'étoile.
-- **LTX « Enrichir la consigne »** : caché depuis le 25/10 (essai GPU : le Gemma du PC, compressé pour lire la
-  consigne, la réécrit en charabia et la vidéo part de ce charabia ; il faut le petit Gemma prévu pour, absent).
+- **LTX « Enrichir la consigne »** (`enhance`) : **pas gardé, masqué à l'écran** (30/11). Essai GPU du 25/10 : le
+  lecteur de texte compressé du PC réécrivait la consigne en charabia et la vidéo partait de ce charabia. À
+  réessayer avec le lecteur de texte non compressé.
 - **Qwen Image Edit** : jusqu'à 2 images d'appui (`ref`), citées « image 2 », « image 3 ».
 - **LTX « Vidéo depuis une fiche personnage »** (`sheet` seule, à essayer) : une image qui réunit le personnage,
   ses tenues, ses objets ou le lieu ; la consigne désigne chaque élément par sa place (« l'homme à gauche »). Gabarit
@@ -193,18 +243,45 @@ Toutes passent par un bloc Modèle (`type:"gen"`, voir mia-piloter) ; le moteur 
 
 ## 11. Aller plus vite avec MiniMax, ou suivre précisément une action avec PAN 2 (25/11)
 
-- **Rendu** de MiniMax (`h3mode`, bloc Modèle, « Animer une image » et « Vidéo depuis un texte ») : `draft`
+- **Rendu** de MiniMax (`h3mode`, « Animer une image », « Vidéo depuis un texte » et bloc Modèle) : `draft`
   (Esquisse, 2 étapes) pour chercher le mouvement et le cadrage, `fast` (Rapide, 4 étapes) pour un plan presque
-  final, `standard` (8 étapes) pour le rendu final, `pika` pour le style de Pika H3 Flex. Sur la RTX Spark, 5 s en
-  704 × 1248 : 143 s, 267 s, 487 s et 354 s. La démarche conseillée : plusieurs Esquisses (graines différentes), puis
-  la meilleure en Standard. Avec peu d'étapes, le son peut être moins bon. Prolonger une vidéo reste en Standard.
+  final, `standard` (Normal, 8 étapes) pour le rendu final. Le style de Pika H3 Flex est un interrupteur à part :
+  `pika:true` (« Style Pika », 6 étapes, remplace « Rendu » tant qu'il est allumé). Sur le PC d’essai, 5 s en
+  704 × 1248 : 143 s, 267 s, 487 s et 354 s ; en 1344 × 768, Normal ≈ 10 min. La démarche conseillée : plusieurs
+  Esquisses (graines différentes), puis la meilleure en Normal. Avec peu d'étapes, le son peut être moins bon.
+  Prolonger une vidéo, Références et Vidéo guidée n'ont pas de « Rendu ».
+  Essais du 27/11 (animer, 1344 × 768) : 20 étapes sans la version rapide = même image, deux fois plus long ; la
+  version rapide « 768p » = fond qui change de couleur. « Normal » reste le mieux connu.
 - **PAN 2** (`fam:pan2`, bloc Modèle) : à garder pour les plans où l'action et la caméra doivent suivre exactement
   ce qui est décrit (« elle avance à 2 s, la caméra la suit »). Pas de son (ajouter un bloc Son ensuite), lent : environ
   30 min pour 5 s en 720p, 3 à 4 min en aperçu. Écrire une consigne qui dit **quoi, quand et ce que fait la caméra** ;
   Mia en fait une description détaillée (visible dans la version). Un assistant peut aussi écrire directement la
   légende JSON de PAN 2 dans la consigne (sept clés, voir mia-piloter / mcp README). Commencer par un aperçu.
 
-## Durées indicatives (GPU portable de 24 Go, un calcul lourd à la fois)
-Retoucher une image ≈ 15 s (rapide) / ≈ 3 min (qualité) · Animer une image : aperçu ≈ 1 min, final 5-9 min ·
-Rendre photoréaliste : aperçu ≈ 2 min, ≈ 9 min par 4 s · Vidéo guidée ≈ 8 min par 4 s · Références ≈ 6 min pour
-5 s · Animer un personnage ≈ 14 min pour 5 s · Agrandir ≈ 6 s par image · Profondeur, Détourer : rapides.
+## 12. Essayé, gardé, pas gardé (essais côte à côte regardés image par image)
+Avant de proposer « mieux », lire ce tableau : ne pas refaire un essai déjà fait sans raison nouvelle.
+
+| Date | Modèle · bloc | Ce qui a été essayé | Verdict | Dans Mia |
+|---|---|---|---|---|
+| 27/11 | LTX · Vidéo guidée, 1080p | Deux étapes officielles contre une passe | Deux étapes nettement mieux (corps justes) | **Gardé**, par défaut |
+| 27/11 | LTX · Vidéo depuis un texte, 1080p | Double contre Simple, deux sujets | Double plus détaillé et plus rapide | **Gardé**, « Affinage : Auto » |
+| 27/11 | LTX · Animer une image, 1080p | Double contre Simple | Pas de gain net | Pas gardé |
+| 27/11 | LTX · Animer une image, 1080p | Recette « DFR » (demi-taille + LoRA de détail) | Plus doux que la recette de Mia | Pas gardé |
+| 27/11 | LTX · Rendre photoréaliste | Double contre Simple | Un peu plus net, couleurs qui bougent | Pas gardé |
+| 18 et 27/11 | LTX · versions | « Pour entraîner » contre « Normale » | Même image, plus lent | « Normale » conseillée |
+| 27/11 | MiniMax · Animer, 768p | 20 étapes sans version rapide | Même image, deux fois plus long | Pas gardé |
+| 27/11 | MiniMax · Animer, 768p | Version rapide « 768p » | Fond qui change de couleur | Pas gardé |
+| 27/11 | MiniMax · Vidéo guidée | Sans LoRA du personnage | Bon mouvement, identité perdue | LTX + LoRA préféré |
+| 27/11 | Qwen-Image 2.1 | Réglage de bruit officiel | Plus lisse ; celui de Mia a plus de matière | Pas changé (goût) |
+| 24/10 | MiniMax · Images-clés | Clé au même cadrage que le début | Plan continu | Gardé |
+| 25/10 | LTX · Enrichir la consigne | Lecteur de texte compressé | Consigne réécrite en charabia | À essayer seulement |
+
+Pas encore essayé : une LoRA MiniMax du personnage (l'entraînement MiniMax existe dans Mia depuis le 27/11) comparée
+à LTX + LoRA sur un même plan guidé ; « Les volumes et les traits » et une Zone libre en deux étapes.
+
+## Durées indicatives (PC d’essai, 1080p sauf mention, un calcul lourd à la fois)
+Retoucher une image ≈ 15 s (Rapide) / ≈ 3 min (Normal) · Animer une image et Vidéo depuis un texte : aperçu ≈ 1 à
+2 min, final ≈ 4 à 7 min pour 5 s · Rendre photoréaliste : aperçu ≈ 2 min, ≈ 11 min pour 5 s · Vidéo guidée ≈ 9 min
+pour 5 s · Références ≈ 6 min pour 5 s · MiniMax animer 768p ≈ 10 min pour 5 s · Animer un personnage ≈ 14 min pour
+5 s · Agrandir ≈ 6 s par image · Profondeur, Détourer : rapides. Dès que les entrées sont branchées, le pied du bloc
+affiche l'estimation des réglages choisis.

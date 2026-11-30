@@ -1,15 +1,15 @@
 'use strict';
 // Online accounts (SPEC §23.3): Higgsfield, the one place Mia talks to the Internet.
 //
-// - The key (« ID:SECRET », made in console.higgsfield.ai) is pasted by Quentin in Settings → Online accounts.
+// - The key (« ID:SECRET », made in console.higgsfield.ai) is pasted by the user in Settings → Online accounts.
 //   It is checked (a free call), then kept ENCRYPTED with Electron's safeStorage (Windows DPAPI, tied to his
 //   Windows account) in %APPDATA%\Mia\data\cloud.json. It is never written in clear, never logged, never sent to
 //   the window again (the window only learns « linked, since…, key …abcd »), never sent anywhere but Higgsfield.
-// - The cloud executor uses it when Quentin clicks Run on an online Model block; the board's corner reads what the
+// - The cloud executor uses it when the user clicks Run on an online Model block; the board's corner reads what the
 //   account spent (GET /models/usage), only while it is linked. The watch of new models (cloudwatch.js) reads
 //   Higgsfield's PUBLIC pages, without the key, once a day at most, only while the account is linked, and can be
 //   turned off (Settings → Online accounts). Nothing else leaves the PC (no telemetry). Higgsfield gives no
-//   balance to an API key: the « left » figure is Quentin's own top-up amount minus what was spent since (`topUp`
+//   balance to an API key: the « left » figure is the user’s own top-up amount minus what was spent since (`topUp`
 //   in cloud.json, not a secret).
 // - Hosts: console.higgsfield.ai and dash.higgsfield.ai (public pages, the watch only; MIA_HF_CONSOLE / MIA_HF_DASH
 //   point them at a fake server in tests, tools/test-cloud-watch.js).
@@ -172,7 +172,7 @@ function createService({ file, safe, lang: langFn, log, base = BASE }) {
     return text ? JSON.parse(text) : null;
   }
 
-  /** Quentin's key works? A free call: the status of a request that does not exist (404 = accepted). */
+  /** the user’s key works? A free call: the status of a request that does not exist (404 = accepted). */
   async function check(key) {
     try {
       await call('GET', `requests/${CHECK_ID}/status`, null, { key });
@@ -222,7 +222,7 @@ function createService({ file, safe, lang: langFn, log, base = BASE }) {
     crypto: safeStorage.isEncryptionAvailable(),
   });
 
-  /** Quentin pastes his key: format, encryption available, a free check, then kept encrypted. */
+  /** the user pastes his key: format, encryption available, a free check, then kept encrypted. */
   async function setKey(raw) {
     const key = String(raw || '').trim();
     if (!/^[^:\s]+:[^:\s]+$/.test(key)) return { ok: false, error: tr('badFormat') };
@@ -274,7 +274,7 @@ function createService({ file, safe, lang: langFn, log, base = BASE }) {
   // the corner of the board asks often: one answer kept a minute
   let lastBudget = null;
   /**
-   * The board's corner: spent this month and, from Quentin's last top-up, an estimate of what is left.
+   * The board's corner: spent this month and, from the user’s last top-up, an estimate of what is left.
    * → { linked:false } | { linked, currency, month, topUp, sinceTopUp, left, at } | { linked, error, topUp, at, last }
    */
   async function budget({ fresh = false } = {}) {
@@ -296,7 +296,7 @@ function createService({ file, safe, lang: langFn, log, base = BASE }) {
     }
   }
 
-  /** The amount of Quentin's last top-up, in dollars, from today (or `at`); null forgets it. */
+  /** The amount of the user’s last top-up, in dollars, from today (or `at`); null forgets it. */
   async function setTopUp(p) {
     const next = { ...state };
     if (p == null) delete next.topUp;

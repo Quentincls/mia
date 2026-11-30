@@ -171,7 +171,7 @@ async function boot() {
   relayMainEvents();
 
   // the window is closing (Alt+F4, the × button): what is being typed, the board, its picture
-  // With a LoRA training running, Quentin is asked first (ui/trainclose.js): the page holds main.js's close.
+  // With a LoRA training running, the user is asked first (ui/trainclose.js): the page holds main.js's close.
   mia.win?.onFlush?.(async (p) => {
     const training = p && typeof p === 'object' ? p.training : null;
     if (training) mia.win.flushed?.({ hold: true });
@@ -248,7 +248,7 @@ async function loadModules() {
   // training a LoRA: its screen (a third view) and its chip, which is there on every view
   await attempt('train', () => {
     const m = need(tr);
-    m.mountTrain?.($('#view-train'), { show: goTrain, back: leaveTrain, backLabel: trainBackLabel, tryLora });
+    m.mountTrain?.($('#view-train'), { show: goTrain, back: leaveTrain, home: goHome, backLabel: trainBackLabel, tryLora });
     trainUi = m;
   });
   await attempt('train', () => need(tr).mountTrainChip?.($('#tb-actions')));
@@ -621,7 +621,7 @@ async function createProject({ name, recipe, folderId = null, retry = null } = {
   return ok ? r : null;
 }
 
-/** A new board, in a project (default: the one in front of Quentin), its name ready to type. */
+/** A new board, in a project (default: the one in front of the user), its name ready to type. */
 async function newBoard({ folderId } = {}) {
   if (isModalOpen()) return;
   const fid = folderId === undefined ? currentFolderId() : folderId;
@@ -1002,7 +1002,7 @@ function onGlobalKey(e) {
   if (tabs.isRenaming()) return;
 
   // every shortcut below leaves the board or writes it: what is being typed goes in first
-  // Ctrl+N: a board in the project in front of Quentin; Ctrl+Maj+N: a new project
+  // Ctrl+N: a board in the project in front of the user; Ctrl+Maj+N: a new project
   if (key === 'n' && !e.shiftKey) { stop(); commitActiveField(); newBoard(); return; }
   if (key === 'n' && e.shiftKey) { stop(); commitActiveField(); newFolder(); return; }
   if (key === 'w' && !e.shiftKey) {

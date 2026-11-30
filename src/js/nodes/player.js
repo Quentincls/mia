@@ -1,6 +1,6 @@
 // ── Lecteur vidéo de précision (SPEC §14) ────────────────────────────
 // La pastille .media-ctl de Slate, au survol d'un puits (mode « compact »)
-// et dans la visionneuse (mode « full » : boucle en plus). Quentin veut savoir
+// et dans la visionneuse (mode « full » : boucle en plus). l’utilisateur veut savoir
 // QUELLE image et QUELLE seconde il regarde, pour savoir où modifier :
 // - compteur mono cliquable : « IMG 48 / 120 » → « 2,000 S / 5,000 S » →
 //   « 00:00:02:00 » (unité gardée dans prefs.playerUnit) ; images numérotées

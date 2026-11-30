@@ -12,9 +12,11 @@
 //     key on frame 0, « Fidélité au guide » = IC-LoRA strength, single stage euler, decoded straight from stage 1.
 //     Long guides: 97-frame windows overlapping by 25, each later window keyed on the frame already generated at
 //     its start, joined with a short blend at the most alike frame (same code as « Rendre photoréaliste »).
-//     Always ONE pass (no « Passes » setting, 30/10): the Union ref0.5 IC-LoRA reads its guide at half size
-//     (reference_downscale_factor 2) and needs an even latent; a half-size first pass at 1080p (960×544, latent
-//     30×17) would break it. Opening 2 passes needs a 128-px grid and a GPU test first.
+//     Final render = TWO stages by default (27/11, official template LTX-2.5_ICLoRA_Union_Control_Distilled, A/B on
+//     GPU): stage 1 guided at half size on a 128-px output grid (the Union ref0.5 IC-LoRA reads its guide at half
+//     size and needs an even latent: 1080p -> 960×576, latent 30×18), guides cropped, latent ×2, start image put
+//     back on frame 0, 3 refining steps without guide. « Affinage : Simple » (passes = 1), the preview and a
+//     « Zone libre » mask keep the single stage.
 //   MiniMax H3 + Fun ControlNet Union: fl2va + turbo 8 steps, the control video
 //     through MiniMaxH3FunControlNetApply (strength = fidelity), the start image as first frame, 24 fps, sound.
 //     Its mask input means « inpaint », not « free area »: the mask is ignored with MiniMax (note).
@@ -53,6 +55,7 @@ const TXT = {
   },
   look: { fr: 'Image de début posée sur la 1re image : elle donne le look.', en: 'Start image pinned to the first frame: it sets the look.' },
   strength: { fr: 'Fidélité au guide : {s}.', en: 'Guide fidelity: {s}.' },
+  two: { fr: 'Deux étapes : guidée en {w} × {h}, puis agrandie ×2 et affinée (recette officielle).', en: 'Two stages: guided at {w} × {h}, then enlarged ×2 and refined (official recipe).' },
   tooLong: {
     fr: 'Ce guide ferait {n} tranches de 4 s (plus de {max}) : coupe-le d’abord avec le bloc « Couper ».',
     en: 'This guide would need {n} chunks of 4 s (more than {max}): trim it first with the “Trim” block.',
@@ -138,7 +141,14 @@ async function runLtx(x, c) {
   const starts = F <= real.WINDOW ? [0] : real.windows(F);
   if (starts.length > real.MAX_WINDOWS) throw new Error(E.t(TXT.tooLong, { n: starts.length, max: real.MAX_WINDOWS }));
   const L = F <= real.WINDOW ? E.ceil8k1(F) : real.WINDOW;
-  const geo = real.geometry(meta, preview, { short: E.shortSide(x, { preview, previewCap: PREVIEW_SHORT }), mult: 64 });
+  // Deux étapes comme le gabarit officiel Union Control : le défaut du rendu final depuis l'essai A/B du 27/11/2026
+  // (un plan de deux personnages, 1080p : en une passe le modèle recopiait les volumes du mannequin — un bloc gris
+  // à la place du corps — ; en deux étapes, le costume et la main sont justes). « Affinage : Simple » (passes = 1)
+  // garde l'ancienne passe unique. Jamais en aperçu (l'aperçu EST l'étape 1), ni avec une « Zone libre » (pas essayé).
+  const two = !preview && !mask && String((x.params && x.params.passes) || 'auto') !== '1';
+  // grille de 128 px en deux étapes : l'étape 1 (moitié) tombe sur 64 px, et l'IC-LoRA Union, qui lit son guide à
+  // demi-taille, garde un latent pair (1080p : 960 × 576, latent 30 × 18 ; la sortie est recadrée à 1920 × 1080)
+  const geo = real.geometry(meta, preview, { short: E.shortSide(x, { preview, previewCap: PREVIEW_SHORT }), mult: two ? 128 : 64 });
   const unet = c.m && c.m.comfy && c.m.comfy.name && /ltx/i.test(c.m.comfy.name) ? c.m.comfy.name : LTX_INT8;
   // the text encoder paired with this transformer (SPEC §7): the full one with the full model, else the template's
   const lp = E.ltxParts(x);
@@ -229,6 +239,8 @@ async function runLtx(x, c) {
         inputs: { vae: ['5004:5601', 0], image: ['9800', 0], frame_idx: 0, strength: 1 } }, GUIDE_PASSTHROUGH);
     }
     if (c.lora) E.addLora(g, '5004:5606', c.lora, '9710');
+    if (two) twoStages(g, geo, { key: !!key, seed: c.seed });
+    if (two && k === 0) notes.push(E.t(TXT.two, { w: geo.W / 2, h: geo.H / 2 }));
     P.set(g, '9990', 'filename_prefix', E.prefix(x, `w${k}`, 'frame'));
 
     const res = await E.submit(x, g, { range: [a + span * 0.06, a + span],
@@ -249,6 +261,35 @@ async function runLtx(x, c) {
     outputs: { video: { abs: dst, kind: 'video', meta: { w: geo.ow, h: geo.oh, fps, frames: F } } },
     model: E.labelOf(c.m, E.t(TXT.ltx)),
   };
+}
+
+/**
+ * Deux étapes sur le graphe d'une fenêtre, comme le gabarit officiel « LTX-2.5_ICLoRA_Union_Control_Distilled » :
+ * étape 1 à demi-définition, guidée (8 pas, inchangée sauf la taille) ; ses guides retirés (le LTXVCropGuides du
+ * graphe) ; latent agrandi ×2 ; l'image de début reposée sur la première image ; 3 pas d'affinage SANS guide, avec le
+ * même modèle (IC-LoRA et LoRA du personnage compris). Ids 9600-9610.
+ */
+function twoStages(g, geo, { key, seed }) {
+  const W2 = geo.W / 2;
+  const H2 = geo.H / 2;
+  const VAE = ['5004:5601', 0];
+  P.setInputs(g, '9002:3059', { width: W2, height: H2 });
+  // le contrôle à la taille de l'étape 1 (le nœud de guide le relit à demi-taille, comme dans le gabarit)
+  P.addNode(g, 'ImageScale', { upscale_method: 'lanczos', width: W2, height: H2, crop: 'disabled', image: g['9002:5012'].inputs.image }, '9610');
+  P.set(g, '9002:5012', 'image', ['9610', 0]);
+  P.addNode(g, 'LatentUpscaleModelLoader', { model_name: E.LTX_UPSCALER }, '9600');
+  P.addNode(g, 'LTXVLatentUpsampler', { samples: ['5516:5000', 2], upscale_model: ['9600', 0], vae: VAE }, '9601');
+  let lat = ['9601', 0];
+  if (key) {
+    P.addNode(g, 'LTXVImgToVideoInplace', { vae: VAE, image: ['9800', 0], latent: lat, strength: 1, bypass: false }, '9602');
+    lat = ['9602', 0];
+  }
+  P.addNode(g, 'RandomNoise', { noise_seed: seed + 1 }, '9605');
+  P.addNode(g, 'CFGGuider', { cfg: 1, model: g['5516:4828'].inputs.model, positive: ['5516:5000', 0], negative: ['5516:5000', 1] }, '9606');
+  P.addNode(g, 'ManualSigmas', { sigmas: E.LTX_STAGE2_SIGMAS }, '9607');
+  P.addNode(g, 'SamplerCustomAdvanced', { noise: ['9605', 0], guider: ['9606', 0], sampler: ['5516:4831', 0],
+    sigmas: ['9607', 0], latent_image: lat }, '9608');
+  P.set(g, '5518:5538', 'samples', ['9608', 0]);
 }
 
 // ================================================================= MiniMax H3 + Fun ControlNet Union

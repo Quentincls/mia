@@ -130,6 +130,28 @@ def build_config(s: C.Session) -> dict:
         raise Abort("tool", "aucune taille d’image dans les réglages", "config")
     if not s.base.get("arch") or not s.base.get("name_or_path"):
         raise Abort("tool", f"modèle sans architecture ai-toolkit dans le catalogue : {s.base.get('id')}", "config")
+    # réglages propres à une base (catalogue : « aitk ») : MiniMax H3 se charge depuis ses fichiers compressés, avec son
+    # adaptateur d'entraînement ; chaque poids du catalogue qui porte « kwarg » / « modelKey » y est donné par son chemin
+    extra = s.base.get("aitk") or {}
+    weights, _missing = s.weights(os.environ.get("MODELS_PATH") or None)
+    model = {"arch": s.base["arch"], "name_or_path": s.base["name_or_path"], "quantize": False}
+    model.update(extra.get("model") or {})
+    kwargs = dict(extra.get("model_kwargs") or {})
+    for w in s.base.get("weights") or []:
+        found = weights.get(str(w.get("role")))
+        if not found:
+            continue
+        if w.get("kwarg"):
+            kwargs[str(w["kwarg"])] = C.posix(found)
+        if w.get("modelKey"):
+            model[str(w["modelKey"])] = C.posix(found)
+    if kwargs:
+        model["model_kwargs"] = kwargs
+    network = {"type": "lora", "linear": rank, "linear_alpha": rank}
+    if extra.get("network_kwargs"):
+        network["network_kwargs"] = extra["network_kwargs"]
+    dataset = {"folder_path": C.posix(s.dataset), "caption_ext": "txt", "caption_dropout_rate": 0.05, "resolution": resolutions}
+    dataset.update(extra.get("dataset") or {})
     train = {
         "batch_size": s.int_setting("batch", 1) or 1,
         "steps": s.steps,
@@ -144,8 +166,21 @@ def build_config(s: C.Session) -> dict:
         "skip_first_sample": True,
         "ema_config": {"use_ema": False},
     }
+    train.update(extra.get("train") or {})
     if not sampling:
         train["disable_sampling"] = True          # « none »: not even the sample the tool renders at the end
+    sample_cfg = {
+        "sampler": "flowmatch",
+        "sample_every": sample_every if sampling else s.steps + 1,
+        "width": int(sample.get("width", 1024)),
+        "height": int(sample.get("height", 1024)),
+        "prompts": prompts,
+        "seed": 42,
+        "walk_seed": False,
+        "guidance_scale": sample.get("guidance", 4),
+        "sample_steps": int(sample.get("steps", 30)),
+    }
+    sample_cfg.update(extra.get("sample") or {})
     return {
         "job": "extension",
         "config": {
@@ -156,27 +191,39 @@ def build_config(s: C.Session) -> dict:
                 "sqlite_db_path": C.posix(db_path(s)),
                 "device": "cuda",
                 "trigger_word": s.trigger or None,
-                "network": {"type": "lora", "linear": rank, "linear_alpha": rank},
+                "network": network,
                 "save": {"dtype": "bf16", "save_every": s.int_setting("saveEvery", 250) or 250, "max_step_saves_to_keep": 40},
-                "datasets": [{"folder_path": C.posix(s.dataset), "caption_ext": "txt", "caption_dropout_rate": 0.05, "resolution": resolutions}],
+                "datasets": [dataset],
                 "train": train,
-                "model": {"arch": s.base["arch"], "name_or_path": s.base["name_or_path"], "quantize": False},
-                "sample": {
-                    "sampler": "flowmatch",
-                    "sample_every": sample_every if sampling else s.steps + 1,
-                    "width": int(sample.get("width", 1024)),
-                    "height": int(sample.get("height", 1024)),
-                    "prompts": prompts,
-                    "seed": 42,
-                    "walk_seed": False,
-                    "guidance_scale": sample.get("guidance", 4),
-                    "sample_steps": int(sample.get("steps", 30)),
-                },
+                "model": model,
+                "sample": sample_cfg,
                 "logging": {"log_every": 1, "use_ui_logger": True},
             }],
         },
         "meta": {"name": "[name]", "version": "1.0"},
     }
+
+
+def ensure_hf_stubs(s: C.Session) -> None:
+    """Catalog « aitk.hfStubs » {repo, dirs}: the tool reads small configuration files of that Hugging Face repository
+    from Mia's own cache (HF_HOME). Offline, transformers then insists on a config.json those folders do not have
+    upstream (online it is told « absent » and goes on): an empty one is written next to the cached files — same
+    tokenizer and processor as online (checked 27/11/2026). A repository missing from the cache is said plainly."""
+    stubs = (s.base.get("aitk") or {}).get("hfStubs") or {}
+    repo, dirs = str(stubs.get("repo") or ""), stubs.get("dirs") or []
+    if not repo or not dirs:
+        return
+    home = os.environ.get("HF_HOME") or ""
+    snaps = Path(home) / "hub" / ("models--" + repo.replace("/", "--")) / "snapshots"
+    found = [p for p in (sorted(snaps.iterdir()) if snaps.is_dir() else []) if p.is_dir()]
+    if not found:
+        raise Abort("tool", f"petits fichiers de configuration absents du cache de Mia : {repo} (dossier {snaps})", "config")
+    for snap in found:
+        for d in dirs:
+            folder = snap / str(d)
+            target = folder / "config.json"
+            if folder.is_dir() and not target.exists():
+                target.write_text("{}", encoding="utf-8")
 
 
 def write_config(s: C.Session, config: dict) -> Path:
@@ -696,6 +743,8 @@ def main(s: C.Session) -> int:
     images = s.images()
     config = build_config(s)
     config_path = write_config(s, config)
+    if not s.dry:
+        ensure_hf_stubs(s)
     _weights, missing = s.weights(os.environ.get("MODELS_PATH") or None)
     prep = prepare_resume(save_root(s), s.slug, s.steps, s.resume, s.run, dry=s.dry)
     if s.resume and prep["latest"] != s.resume and not s.dry:

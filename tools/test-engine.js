@@ -718,9 +718,9 @@ async function main() {
     for (const id of ['i2v', 't2v', 'real', 'gen']) {
       const type = CAT.types.find((t) => t.id === id);
       const pd = (type.params || []).find((p) => p.id === 'passes');
-      check(`${id} : réglage « passes » seg auto/1/2, non avancé, sans empreinte par défaut`, !!pd && pd.kind === 'seg' && pd.default === 'auto'
-        && !pd.advanced && pd.hashOmitDefault === true && pd.options.map((o) => o.value).join() === 'auto,1,2'
-        && pd.label.fr === 'Passes' && pd.options[2].label.en === '2 passes' && !!pd.hint.fr && !!pd.hint.en, pd);
+      check(`${id} : réglage « passes » seg auto/1/2, dans Avancé (27/11), sans empreinte par défaut`, !!pd && pd.kind === 'seg' && pd.default === 'auto'
+        && pd.advanced === true && pd.hashOmitDefault === true && pd.options.map((o) => o.value).join() === 'auto,1,2'
+        && pd.label.fr === 'Affinage' && pd.options[2].label.en === 'Double' && !!pd.say.fr && !!pd.say.en, pd);
       const before = { ...type, params: type.params.filter((p) => p.id !== 'passes') };
       const old = {};
       for (const p of before.params) old[p.id] = p.default === undefined ? null : clone(p.default);
@@ -745,8 +745,8 @@ async function main() {
     const gen = require(path.join(ENGINE, 'executors', 'gen.js'));
     const ft = (wid) => gen._forTarget({ gen: { as: way(wid).as, ports: Object.keys(way(wid).ports), params: way(wid).params },
       params: { model: 'fam:ltx', prompt: 'x', passes: '2', enhance: true }, inputs: {} }).params;
-    check('bloc Modèle LTX : « passes » arrive à Animer, Texte et Photoréaliste', ft('i2v').passes === '2' && ft('t2v').passes === '2'
-      && ft('real').passes === '2' && ft('guided').passes === undefined);
+    check('bloc Modèle LTX : « passes » arrive à Animer, Texte, Photoréaliste et Vidéo guidée (27/11)', ft('i2v').passes === '2' && ft('t2v').passes === '2'
+      && ft('real').passes === '2' && ft('guided').passes === '2');
     check('bloc Modèle LTX : « enhance » arrive à Animer et Texte', ft('i2v').enhance === true && ft('t2v').enhance === true);
     // estimation (labo 30/10) : demi-définition + 0,5 × pleine définition + 0,3 min
     const i2v = require(path.join(ENGINE, 'executors', 'i2v.js'));
@@ -1133,10 +1133,10 @@ async function main() {
         // nvidia-smi simulé (opts.smiQuery : la ligne CSV qu'il écrirait).
         const keptHold = engine._hold;
         let smiN = 0;
-        let smiLine = 'NVIDIA RTX Spark N1X, 47565, 96256';
+        let smiLine = 'test PC N1X, 47565, 96256';
         engine.opts.smiQuery = async () => { smiN++; if (smiLine instanceof Error) throw smiLine; return smiLine; };
-        ctx.models.machine = () => ({ memGB: 94, gpu: 'NVIDIA RTX Spark N1X', source: 'smi' });
-        const SPARK = { name: 'cuda:0 NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU) : cudaMallocAsync', vram_total: 117808041984, vram_free: 114757939199, torch_vram_total: 100663296, torch_vram_free: 33292288 };
+        ctx.models.machine = () => ({ memGB: 94, gpu: 'test PC N1X', source: 'smi' });
+        const SPARK = { name: 'cuda:0 test PC N1X (6144-core Blackwell RTX GPU) : cudaMallocAsync', vram_total: 117808041984, vram_free: 114757939199, torch_vram_total: 100663296, torch_vram_free: 33292288 };
         try {
           engine.comfy.state = 'running';
           engine.comfy.lastStats = { devices: [SPARK] };
@@ -1144,7 +1144,7 @@ async function main() {
           engine._smiAt = 0;
           await engine.tick();
           let g = engine.statusNow().gpu;
-          check('RTX Spark, entraînement de 46 Go : ComfyUI seul dit 2,9 ; la jauge dit 46,5 / 94 (nvidia-smi, tous les programmes)',
+          check('PC d’essai, entraînement de 46 Go : ComfyUI seul dit 2,9 ; la jauge dit 46,5 / 94 (nvidia-smi, tous les programmes)',
             comfyOnly === 2.9 && g.vramUsedGB === 46.5 && g.vramTotalGB === 94 && smiN === 1, { comfyOnly, g, smiN });
           // cadence : sans entraînement ni calcul, nvidia-smi toutes les 10 s ; pendant un entraînement, à chaque tour (3 s)
           engine._hold = null;
@@ -1152,7 +1152,7 @@ async function main() {
           engine._smiAt = Date.now() - 4000;
           await engine.tick();
           const idleN = smiN;
-          engine._hold = { held: true, wants: false, qui: 'Mia : Plumo' };
+          engine._hold = { held: true, wants: false, qui: 'Mia : Pipo' };
           engine._smiAt = Date.now() - 3100;
           await engine.tick();
           check('nvidia-smi relu à chaque tour (3 s) pendant un entraînement, toutes les 10 s sinon', idleN === 1 && smiN === 2, { idleN, smiN });
@@ -1194,7 +1194,7 @@ async function main() {
           await engine.tick();
           check('sans entraînement ni calcul : nvidia-smi pas relu à 8,5 s (toutes les 10 s)', smiN === nIdle, smiN - nIdle);
           // traîne : l'entraînement vient de rendre le GPU, sa mémoire tombe : relu à chaque tour encore 15 s
-          engine._hold = { held: true, wants: false, qui: 'Mia : Plumo' };
+          engine._hold = { held: true, wants: false, qui: 'Mia : Pipo' };
           const fast = engine.smiEveryMs();
           engine._hold = null;
           const tail = engine.smiEveryMs();
@@ -1248,25 +1248,25 @@ async function main() {
           await engine.tick();
           g = engine.statusNow().gpu;
           check('… deux cartes du même nom : on ne sait pas laquelle, ComfyUI seul (4 Go)', g.vramUsedGB === 4, g);
-          // la RTX Spark liste aussi son NPU, sans chiffres : une seule carte, lue
-          ctx.models.machine = () => ({ memGB: 94, gpu: 'NVIDIA RTX Spark N1X', source: 'smi' });
+          // le PC d’essai liste aussi son NPU, sans chiffres : une seule carte, lue
+          ctx.models.machine = () => ({ memGB: 94, gpu: 'test PC N1X', source: 'smi' });
           engine.comfy.lastStats = { devices: [SPARK] };
-          smiLine = 'NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU), 47565, 96256\nNVIDIA NPU, [N/A], [N/A], [N/A]';
+          smiLine = 'test PC N1X (6144-core Blackwell RTX GPU), 47565, 96256\nNVIDIA NPU, [N/A], [N/A], [N/A]';
           engine._smiAt = 0;
           await engine.tick();
           g = engine.statusNow().gpu;
-          check('RTX Spark : la ligne du NPU (« [N/A] ») ne compte pas, la jauge dit 46,5 / 94', g.vramUsedGB === 46.5 && g.vramTotalGB === 94, g);
+          check('PC d’essai : la ligne du NPU (« [N/A] ») ne compte pas, la jauge dit 46,5 / 94', g.vramUsedGB === 46.5 && g.vramTotalGB === 94, g);
           engine._hold = keptHold;
           // nvidia-smi sans chiffre (« [N/A] ») ou absent : ComfyUI seul, comme avant, jamais NaN
-          ctx.models.machine = () => ({ memGB: 94, gpu: 'NVIDIA RTX Spark N1X', source: 'smi' });
+          ctx.models.machine = () => ({ memGB: 94, gpu: 'test PC N1X', source: 'smi' });
           engine.comfy.lastStats = { devices: [SPARK] };
           engine._smiRead = null;
-          smiLine = 'NVIDIA RTX Spark N1X, [N/A], 96256';
+          smiLine = 'test PC N1X, [N/A], 96256';
           engine._smiAt = 0;
           await engine.tick();
           g = engine.statusNow().gpu;
           check('nvidia-smi sans chiffre (« [N/A] ») : ComfyUI seul, aucun NaN', g.vramUsedGB === 2.9, g);
-          smiLine = 'NVIDIA RTX Spark N1X, [N/A], 96256';
+          smiLine = 'test PC N1X, [N/A], 96256';
           engine.comfy.state = 'stopped';
           engine._smiAt = 0;
           await engine.tick();
@@ -1279,7 +1279,7 @@ async function main() {
           await engine.tick();
           check('nvidia-smi absent : ComfyUI seul, et plus relu qu’à son rythme lent', engine.statusNow().gpu.vramUsedGB === 2.9 && typeof engine.smiEveryMs === 'function' && engine.smiEveryMs() === 10000);
           // ComfyUI éteint : nvidia-smi seul, comme avant
-          smiLine = 'NVIDIA RTX Spark N1X, 47565, 96256';
+          smiLine = 'test PC N1X, 47565, 96256';
           engine.comfy.state = 'stopped';
           engine._smiAt = 0;
           await engine.tick();
@@ -1564,7 +1564,7 @@ async function main() {
   // ================================================================ entraînement LoRA : la porte du GPU
   section('Entraînement LoRA : holdGpu attend les calculs en cours, tient le verrou, retient la file');
   {
-    const LABEL = 'Mia : Entraînement LoRA Rosa (LTX 2.5)';
+    const LABEL = 'Mia : Entraînement LoRA Jade (LTX 2.5)';
     // faux service d'entraînement : ce que le moteur en lit (brief), son dernier filet (killSync), ses changements
     const tr = {
       info: null, killed: 0, fns: new Set(),
@@ -1573,7 +1573,7 @@ async function main() {
       onChange(fn) { this.fns.add(fn); return () => this.fns.delete(fn); },
       set(v) { this.info = v; for (const fn of this.fns) fn(v ? v.id : null); }
     };
-    const rosa = (state, phase, extra = {}) => ({ id: 't_rosa', name: 'Rosa', base: 'ltx25', state, phase: phase || null, step: 0, steps: 2500, progress: 0, endAt: null, ...extra });
+    const jade = (state, phase, extra = {}) => ({ id: 't_jade', name: 'Jade', base: 'ltx25', state, phase: phase || null, step: 0, steps: 2500, progress: 0, endAt: null, ...extra });
     const jobOf = (x) => engine.jobs.get(x.jobId);
     const started = (x) => events.some((e) => e.jobId === x.jobId && e.kind === 'start');
     const accepted = (x, what) => { if (!x || !x.ok || !x.jobId) check(`${what} accepté`, false, x); return x; };
@@ -1595,7 +1595,7 @@ async function main() {
     let minutesLeft = 260;
     let handle = null;
     const pHold = engine.holdGpu({ label: LABEL, minutes: () => minutesLeft, onWait: (who, since) => waits.push([who, since]) }).then((h) => { handle = h; });
-    tr.set(rosa('attente'));
+    tr.set(jade('attente'));
     node('n_cut').params.feather = 11;
     const h2 = accepted(await run('n_cut'), 'lourd 2');
     await wait(120);
@@ -1603,7 +1603,7 @@ async function main() {
     check('porte demandée pendant un lourd : pas encore tenue, le verrou reste au calcul', handle === null && lk0 && /^Mia : .*\(Projet Test\)$/.test(lk0.qui), lk0);
     check('onWait(null, "") : un calcul de Mia se termine', waits.length === 1 && waits[0][0] === null && waits[0][1] === '', waits);
     check('le lourd suivant attend derrière l’entraînement, nommé', jobOf(h2) && jobOf(h2).state === 'queued'
-      && jobOf(h2).message === 'En file : l’entraînement « Rosa » passe d’abord', jobOf(h2) && jobOf(h2).message);
+      && jobOf(h2).message === 'En file : l’entraînement « Jade » passe d’abord', jobOf(h2) && jobOf(h2).message);
     check('waitingForGpu compte ce calcul ; la file locale n’est pas vide', engine.waitingForGpu() === 1 && engine.localIdle() === false, engine.waitingForGpu());
     await pHold;
     const depRec = T.log.find((x) => x.name === 'depth');
@@ -1616,15 +1616,15 @@ async function main() {
 
     // 2) entraînement en cours : statut, message, ce qui passe et ce qui attend
     const endAt = Date.now() + 2 * 3600 * 1000;
-    tr.set(rosa('entrainement', 'train', { step: 1240, progress: 0.496, endAt }));
+    tr.set(jade('entrainement', 'train', { step: 1240, progress: 0.496, endAt }));
     await wait(80);
     const st1 = await invoke('engine:status');
-    check('statut : training = l’entraînement actif', st1.training && st1.training.id === 't_rosa' && st1.training.name === 'Rosa' && st1.training.base === 'ltx25'
+    check('statut : training = l’entraînement actif', st1.training && st1.training.id === 't_jade' && st1.training.name === 'Jade' && st1.training.base === 'ltx25'
       && st1.training.state === 'entrainement' && st1.training.step === 1240 && st1.training.steps === 2500 && st1.training.progress === 0.496 && st1.training.endAt === endAt, st1.training);
     check('statut : le verrou est celui de Mia', st1.gpu.lock && st1.gpu.lock.who === LABEL && st1.gpu.lock.mine === true && st1.gpu.busyOther === false, st1.gpu.lock);
-    check('message d’attente avec l’heure de fin', jobOf(h2).message === `En file : entraînement « Rosa » en cours (fin vers ${I.clock(endAt, 'fr')})`, jobOf(h2).message);
-    check('message en anglais', engine.tr('waitTrainingEnd', { name: 'Rosa', at: '03:40' }, 'en') === 'Queued: training “Rosa” is running (ends around 03:40)'
-      && engine.tr('waitTraining', { name: 'Rosa' }, 'en') === 'Queued: training “Rosa” is running' && engine.tr('waitTrainingSoon', { name: 'Rosa' }, 'en') === 'Queued: training “Rosa” goes first');
+    check('message d’attente avec l’heure de fin', jobOf(h2).message === `En file : entraînement « Jade » en cours (fin vers ${I.clock(endAt, 'fr')})`, jobOf(h2).message);
+    check('message en anglais', engine.tr('waitTrainingEnd', { name: 'Jade', at: '03:40' }, 'en') === 'Queued: training “Jade” is running (ends around 03:40)'
+      && engine.tr('waitTraining', { name: 'Jade' }, 'en') === 'Queued: training “Jade” is running' && engine.tr('waitTrainingSoon', { name: 'Jade' }, 'en') === 'Queued: training “Jade” goes first');
     T.cfg.resize = { delay: 100 };
     T.cfg.frame = { delay: 100 };
     T.cfg.gen = { delay: 100 };
@@ -1635,7 +1635,7 @@ async function main() {
     const n1End = await waitEnd(n1.jobId, 4000);
     check('un calcul sans GPU (gpu : none) passe pendant l’entraînement', n1End.kind === 'done' && !!engine._hold && engine._hold.held);
     check('un calcul léger attend, même message', jobOf(l1) && jobOf(l1).state === 'queued' && !started(l1)
-      && /^En file : entraînement « Rosa » en cours \(fin vers /.test(jobOf(l1).message), jobOf(l1) && jobOf(l1).message);
+      && /^En file : entraînement « Jade » en cours \(fin vers /.test(jobOf(l1).message), jobOf(l1) && jobOf(l1).message);
     check('deux calculs attendent le GPU', engine.waitingForGpu() === 2, engine.waitingForGpu());
     minutesLeft = 12;
     const debut1 = readJsonSafe(lockPath).debut;
@@ -1644,7 +1644,7 @@ async function main() {
     check('verrou réécrit régulièrement, avec min(reste, 30) minutes', lk2 && lk2.qui === LABEL && lk2.debut > debut1 && lk2.minutes === 12, lk2);
 
     // 3) chargement du modèle : plus rien ne part, sauf les calculs en ligne
-    tr.set(rosa('preparation', 'load'));
+    tr.set(jade('preparation', 'load'));
     node('n_frm2').params.at = 2;
     const n2 = accepted(await run('n_frm2'), 'sans GPU 2');
     ctx.cloud = { linked: () => true };
@@ -1656,11 +1656,11 @@ async function main() {
     const o1End = await waitEnd(o1.jobId, 4000);
     await wait(250);
     check('chargement du modèle : même un calcul sans GPU attend', jobOf(n2) && jobOf(n2).state === 'queued' && !started(n2)
-      && /^En file : entraînement « Rosa » en cours/.test(jobOf(n2).message), jobOf(n2) && jobOf(n2).message);
+      && /^En file : entraînement « Jade » en cours/.test(jobOf(n2).message), jobOf(n2) && jobOf(n2).message);
     check('chargement : la conversion locale d’un calcul en ligne attend aussi (whenGpuIdle)', idleAt === 0);
     check('chargement : un calcul en ligne, lui, n’est pas touché', o1End.kind === 'done');
     const loadEnd = Date.now();
-    tr.set(rosa('entrainement', 'train', { step: 1, endAt }));
+    tr.set(jade('entrainement', 'train', { step: 1, endAt }));
     const n2End = await waitEnd(n2.jobId, 4000);
     await pIdle;
     check('chargement fini : le calcul sans GPU part tout seul', n2End.kind === 'done');
@@ -1669,7 +1669,7 @@ async function main() {
 
     // 4) une seule porte à la fois
     let twice = null;
-    try { await engine.holdGpu({ label: 'Mia : Entraînement LoRA Aida (Qwen-Image 2.1)', minutes: () => 5 }); } catch (e) { twice = e.message; }
+    try { await engine.holdGpu({ label: 'Mia : Entraînement LoRA Zoe (Qwen-Image 2.1)', minutes: () => 5 }); } catch (e) { twice = e.message; }
     check('une deuxième porte est refusée', twice === 'Un entraînement tient déjà le GPU.' && readJsonSafe(lockPath).qui === LABEL, twice);
 
     // 5) rendre : le verrou part, la file repart
@@ -1848,7 +1848,7 @@ async function main() {
   // ================================================================ un calcul à côté d'un entraînement (SPEC §8.7)
   section('Générer pendant un entraînement : un calcul lourd part à côté quand la mémoire mesurée le permet');
   {
-    const LABEL = 'Mia : Entraînement LoRA Plumo (LTX 2.5)';
+    const LABEL = 'Mia : Entraînement LoRA Pipo (LTX 2.5)';
     const notes = [];
     // faux service d'entraînement : brief, onChange, et la ligne « Calcul à côté : … » de ses ÉVÈNEMENTS (noteBeside)
     const tr = {
@@ -1861,12 +1861,12 @@ async function main() {
     };
     const endAt = Date.now() + 3 * 3600 * 1000;
     const at = I.clock(endAt, 'fr');
-    const plumo = (state, phase, extra = {}) => ({ id: 't_plumo', name: 'Plumo', base: 'ltx25', state, phase: phase || null, step: 600, steps: 2500, progress: 0.24, endAt, ...extra });
+    const pipo = (state, phase, extra = {}) => ({ id: 't_pipo', name: 'Pipo', base: 'ltx25', state, phase: phase || null, step: 600, steps: 2500, progress: 0.24, endAt, ...extra });
     const jobOf = (x) => engine.jobs.get(x.jobId);
     const startOf = (x) => events.find((e) => e.jobId === x.jobId && e.kind === 'start');
     const accepted = (x, what) => { if (!x || !x.ok || !x.jobId) check(`${what} accepté`, false, x); return x; };
-    const OLD = `En file : entraînement « Plumo » en cours (fin vers ${at})`;
-    // la mémoire : 94 Go au total (RTX Spark), ce que nvidia-smi dirait maintenant (simulé), l'estimation de chaque modèle
+    const OLD = `En file : entraînement « Pipo » en cours (fin vers ${at})`;
+    // la mémoire : 94 Go au total (PC d’essai), ce que nvidia-smi dirait maintenant (simulé), l'estimation de chaque modèle
     let used = 46;
     let cached = 0;                       // ce que ComfyUI garderait en mémoire après un calcul (rendu par POST /free)
     let measures = 0;
@@ -1881,7 +1881,7 @@ async function main() {
       return m;
     };
     const keepGet = ctx.prefs.get;
-    engine.machine = () => ({ memGB: 94, gpu: 'NVIDIA RTX Spark', source: 'smi' });
+    engine.machine = () => ({ memGB: 94, gpu: 'test PC', source: 'smi' });
     // l'entraînement est « posé » d'emblée dans les cas 1 à 7 (BESIDE_SETTLE_* : testé à part, cas 10)
     Object.assign(engine.opts, { gpuUsedGB: async () => { measures++; return used + cached; }, besideFreshMs: 40, besideRetryMs: 80,
       besideSettleSteps: 0, besideSettleMs: 0 });
@@ -1894,7 +1894,7 @@ async function main() {
     T.cfg.gen = { delay: 60 };
     const nFreed0 = freed.length;
     const hold = await engine.holdGpu({ label: LABEL, minutes: () => 60 });
-    tr.set(plumo('entrainement', 'train'));
+    tr.set(pipo('entrainement', 'train'));
     check('banc : porte tenue, réglage absent des préférences (un prefs.json d’avant) → activé', !!hold && engine._hold && engine._hold.held
       && (await ctx.prefs.get()).trainGenBeside === undefined && typeof engine.besideAllowed === 'function' && engine.besideAllowed() === true);
     const RULES = require(path.join(MIA, 'electron', 'scanner-rules.js'));
@@ -1906,13 +1906,13 @@ async function main() {
     const a = accepted(await run('n_dep'), 'image à côté');
     const aStart = await waitFor((e) => e.jobId === a.jobId && e.kind === 'start', 4000, 'départ à côté').catch(() => null);
     const aRec = T.log.find((x) => x.name === 'depth');
-    check('réglage actif + mémoire suffisante (46 + 17 + 16 < 94) : le calcul part à côté de l’entraînement', !!aStart && aStart.beside === 'Plumo'
-      && !!jobOf(a) && jobOf(a).beside === 'Plumo', aStart);
+    check('réglage actif + mémoire suffisante (46 + 17 + 16 < 94) : le calcul part à côté de l’entraînement', !!aStart && aStart.beside === 'Pipo'
+      && !!jobOf(a) && jobOf(a).beside === 'Pipo', aStart);
     check('… sans verrou à lui : celui de l’entraînement couvre le GPU pendant le calcul', !!aRec && !!aRec.lock && aRec.lock.qui === LABEL
       && (readJsonSafe(lockPath) || {}).qui === LABEL, aRec && aRec.lock);
     check('… la mémoire a été mesurée juste avant (nvidia-smi, simulé ici)', measures >= 1, measures);
     check('… ÉVÈNEMENTS de l’entraînement : « Calcul à côté : <bloc> »', notes.length === 1 && !!jobOf(a) && notes[0] === jobOf(a).label, notes);
-    check('… la file publique le dit (beside), sans attente', engine.jobList().some((j) => j.jobId === a.jobId && j.beside === 'Plumo' && !j.trainWait));
+    check('… la file publique le dit (beside), sans attente', engine.jobList().some((j) => j.jobId === a.jobId && j.beside === 'Pipo' && !j.trainWait));
 
     // 2) un seul à côté à la fois ; les légers attendent toujours ; sans GPU et en ligne passent
     node('n_cut').params.feather = 21;
@@ -1927,8 +1927,8 @@ async function main() {
     // il partira à côté dès la fin du premier : son message le dit, pas « fin vers <fin de l'entraînement> »
     check('deux calculs lourds : un seul à côté, le second attend le calcul à côté (son message), « Laisser passer » le compte',
       !!jobOf(b) && jobOf(b).state === 'queued' && !startOf(b)
-      && jobOf(b).message === 'Attend le calcul en cours à côté de l’entraînement « Plumo »' && jobOf(b).trainWait === true, jobOf(b) && jobOf(b).message);
-    check('… en anglais', engine.tr('besideBusy', { name: 'Plumo' }, 'en') === 'Waiting for the job running alongside the training “Plumo”');
+      && jobOf(b).message === 'Attend le calcul en cours à côté de l’entraînement « Pipo »' && jobOf(b).trainWait === true, jobOf(b) && jobOf(b).message);
+    check('… en anglais', engine.tr('besideBusy', { name: 'Pipo' }, 'en') === 'Waiting for the job running alongside the training “Pipo”');
     check('un calcul léger garde son comportement : il attend la fin de l’entraînement', !!jobOf(l) && jobOf(l).state === 'queued' && !startOf(l) && jobOf(l).message === OLD, jobOf(l) && jobOf(l).message);
     // sans GPU : il part PENDANT le calcul à côté, comme pendant l'entraînement seul (avant sa fin, pas après)
     const iStartN = events.findIndex((x) => x.jobId === nn.jobId && x.kind === 'start');
@@ -1942,7 +1942,7 @@ async function main() {
     const bStart = await waitFor((e) => e.jobId === b.jobId && e.kind === 'start', 4000, 'départ du second').catch(() => null);
     const bEnd = await waitEnd(b.jobId, 6000);
     const cutRec = T.log.find((x) => x.name === 'cutout');
-    check('… le second part à côté à la fin du premier, jamais en même temps', aEnd.kind === 'done' && !!bStart && bStart.beside === 'Plumo' && bEnd.kind === 'done'
+    check('… le second part à côté à la fin du premier, jamais en même temps', aEnd.kind === 'done' && !!bStart && bStart.beside === 'Pipo' && bEnd.kind === 'done'
       && !!cutRec && aRec.end <= cutRec.start, { a: aRec && aRec.end, b: cutRec && cutRec.start });
     check('après chaque calcul à côté : POST /free (ComfyUI rend sa mémoire), l’entraînement tient toujours le GPU', freed.length - nFreed0 === 3
       && engine._hold && engine._hold.held && (readJsonSafe(lockPath) || {}).qui === LABEL, freed.length - nFreed0);
@@ -1954,28 +1954,28 @@ async function main() {
     const c = accepted(await run('n_dep'), 'calcul trop gros');
     await wait(250);
     // il attend de la PLACE (il part dès que la mémoire mesurée le permet), pas forcément la fin de l'entraînement
-    const want = `Attend de la place à côté de l’entraînement « Plumo » (fin vers ${at}) : il faut ≈ 40 Go, 44 sont libres moins 16 de marge`;
+    const want = `Attend de la place à côté de l’entraînement « Pipo » (fin vers ${at}) : il faut ≈ 40 Go, 44 sont libres moins 16 de marge`;
     check('mémoire insuffisante : attend de la place, avec la raison et les chiffres', !!jobOf(c) && jobOf(c).state === 'queued' && !startOf(c) && jobOf(c).message === want, jobOf(c) && jobOf(c).message);
     check('… l’évènement « queued » porte trainWait et ce message', events.some((e) => e.jobId === c.jobId && e.kind === 'queued' && e.trainWait === true && e.message === want));
     check('… « Laisser passer » reste proposé : waitingForGpu le compte (avec le léger)', engine.waitingForGpu() === 2, engine.waitingForGpu());
-    check('… en anglais', engine.tr('besideWaitEnd', { name: 'Plumo', at: '15:10', need: '40', free: '44', margin: '16' }, 'en')
-      === 'Waiting for room alongside the training “Plumo” (ends around 15:10): needs ≈ 40 GB, 44 are free minus the 16 GB margin'
-      && engine.tr('besideRun', { name: 'Plumo' }, 'en') === 'Alongside the training “Plumo”' && engine.tr('besideRun', { name: 'Plumo' }, 'fr') === 'À côté de l’entraînement « Plumo »');
+    check('… en anglais', engine.tr('besideWaitEnd', { name: 'Pipo', at: '15:10', need: '40', free: '44', margin: '16' }, 'en')
+      === 'Waiting for room alongside the training “Pipo” (ends around 15:10): needs ≈ 40 GB, 44 are free minus the 16 GB margin'
+      && engine.tr('besideRun', { name: 'Pipo' }, 'en') === 'Alongside the training “Pipo”' && engine.tr('besideRun', { name: 'Pipo' }, 'fr') === 'À côté de l’entraînement « Pipo »');
     {
       // la file (2e ligne d'une rangée) : la raison d'abord, en court, sans le nom de l'entraînement (sa rangée est juste
       // au-dessus) ; la phrase entière reste le message (bloc, survol, mia_jobs) — avant : « Attend de la place à côté de
-      // l’entraînement « Plumo » (… » coupé par la file avant les chiffres
+      // l’entraînement « Pipo » (… » coupé par la file avant les chiffres
       const P = (x) => String(x == null ? '' : x).replace(/\u00a0/g, ' ');
       const wantQ = 'Manque de mémoire : il faut ≈ 40 Go, 44 libres moins 16 de marge';
       check('la file : la raison d’abord, en court (waitShort), chiffres compris ; la phrase entière reste dans message', !!jobOf(c)
         && P(jobOf(c).waitShort) === wantQ && jobOf(c).message === want, jobOf(c) && jobOf(c).waitShort);
       check('… l’évènement « queued » et la liste des calculs (pub) la portent aussi', events.some((e) => e.jobId === c.jobId && e.kind === 'queued' && P(e.waitShort) === wantQ)
         && P(engine.pub(jobOf(c)).waitShort) === wantQ && engine.pub(jobOf(c)).message === want);
-      check('… en anglais', engine.besideWaitMessage({ name: 'Plumo', endAt: null, needGB: 40, freeGB: 44, marginGB: 16 }, true) !== null
+      check('… en anglais', engine.besideWaitMessage({ name: 'Pipo', endAt: null, needGB: 40, freeGB: 44, marginGB: 16 }, true) !== null
         && engine.tr('besideWaitQ', { need: '40', free: '44', margin: '16' }, 'en') === 'Not enough memory: needs ≈ 40 GB, 44 free minus the 16 GB margin');
     }
-    check('… décimales à la française, sans heure de fin', typeof engine.besideWaitMessage === 'function' && engine.besideWaitMessage({ name: 'Plumo', endAt: null, needGB: 22.5, freeGB: 27.3, marginGB: 16 })
-      === 'Attend de la place à côté de l’entraînement « Plumo » : il faut ≈ 22,5 Go, 27,3 sont libres moins 16 de marge');
+    check('… décimales à la française, sans heure de fin', typeof engine.besideWaitMessage === 'function' && engine.besideWaitMessage({ name: 'Pipo', endAt: null, needGB: 22.5, freeGB: 27.3, marginGB: 16 })
+      === 'Attend de la place à côté de l’entraînement « Pipo » : il faut ≈ 22,5 Go, 27,3 sont libres moins 16 de marge');
     // ≈ 40 Go à côté de 46 Go : 46 + 40 + 16 = 102, au-dessus de 94 → attend toujours
     used = 46;
     const c46 = await waitFor((e) => e.jobId === c.jobId && e.kind === 'queued' && /48 sont libres/.test(e.message || ''), 3000, 'nouvelle lecture').catch(() => null);
@@ -1984,7 +1984,7 @@ async function main() {
     // la mémoire se libère : mesurée de nouveau, le calcul part seul
     used = 30;
     const cStart = await waitFor((e) => e.jobId === c.jobId && e.kind === 'start', 3000, 'départ après la mémoire libérée').catch(() => null);
-    check('la mémoire se libère (30 + 40 + 16 < 94) : il part tout seul, à côté', !!cStart && cStart.beside === 'Plumo', cStart);
+    check('la mémoire se libère (30 + 40 + 16 < 94) : il part tout seul, à côté', !!cStart && cStart.beside === 'Pipo', cStart);
     check('… parti : plus de raison courte (ni sur le calcul, ni dans son évènement)', !!jobOf(c) && !jobOf(c).waitShort && !('waitShort' in cStart) && !('waitShort' in engine.pub(jobOf(c))), jobOf(c) && jobOf(c).waitShort);
     await waitEnd(c.jobId, 6000);
 
@@ -2003,25 +2003,25 @@ async function main() {
     await engine.refreshPrefs();
     engine.pump();
     const dStart = await waitFor((e) => e.jobId === d.jobId && e.kind === 'start', 3000, 'départ après le réglage rallumé').catch(() => null);
-    check('… rallumé : il part à côté', !!dStart && dStart.beside === 'Plumo');
+    check('… rallumé : il part à côté', !!dStart && dStart.beside === 'Pipo');
     await waitEnd(d.jobId, 6000);
 
     // 5) l'entraînement fait un essai, ou charge son modèle : attendre (pic de mémoire de l'entraînement)
-    tr.set(plumo('essai', 'sample'));
+    tr.set(pipo('essai', 'sample'));
     node('n_dep').params.invert = 'cote-4';
     const f = accepted(await run('n_dep'), 'pendant un essai');
     await wait(250);
     // sa raison : la fin de l'essai (avant le 19/11 : le message d'avant, « entraînement en cours »)
     const plain5 = (x) => String(x || '').replace(/\u00a0/g, ' ');
     check('pendant un essai de l’entraînement : attend, et dit qu’il attend la fin de l’essai', !!jobOf(f) && jobOf(f).state === 'queued' && !startOf(f)
-      && plain5(jobOf(f).message) === 'Attend que l’entraînement « Plumo » ait fini son essai' && jobOf(f).trainWait === true, jobOf(f) && jobOf(f).message);
-    tr.set(plumo('preparation', 'load'));
+      && plain5(jobOf(f).message) === 'Attend que l’entraînement « Pipo » ait fini son essai' && jobOf(f).trainWait === true, jobOf(f) && jobOf(f).message);
+    tr.set(pipo('preparation', 'load'));
     await wait(200);
     check('pendant le chargement du modèle : attend aussi, « ait démarré ses pas »', !!jobOf(f) && jobOf(f).state === 'queued' && !startOf(f)
-      && plain5(jobOf(f).message) === 'Attend que l’entraînement « Plumo » ait démarré ses pas', jobOf(f) && jobOf(f).message);
-    tr.set(plumo('entrainement', 'train'));
+      && plain5(jobOf(f).message) === 'Attend que l’entraînement « Pipo » ait démarré ses pas', jobOf(f) && jobOf(f).message);
+    tr.set(pipo('entrainement', 'train'));
     const fStart = await waitFor((e) => e.jobId === f.jobId && e.kind === 'start', 3000, 'départ après l’essai').catch(() => null);
-    check('… l’entraînement reprend ses pas : il part à côté', !!fStart && fStart.beside === 'Plumo');
+    check('… l’entraînement reprend ses pas : il part à côté', !!fStart && fStart.beside === 'Pipo');
     await waitEnd(f.jobId, 6000);
 
     // 6) estimation inconnue : attendre (prudence), sans mesurer
@@ -2076,7 +2076,7 @@ async function main() {
     const v9 = accepted(await run('n_dep'), 'vidéo');
     await wait(300);
     check('une estimation mesurée sur une vidéo, 30 + 40 + 16 < 94 : attend quand même la fin, le message le dit, aucune mesure', !!jobOf(v9) && jobOf(v9).state === 'queued'
-      && !startOf(v9) && jobOf(v9).message === `Attend la fin de l’entraînement « Plumo » (vers ${at}) : une vidéo ne part pas à côté` && jobOf(v9).trainWait === true
+      && !startOf(v9) && jobOf(v9).message === `Attend la fin de l’entraînement « Pipo » (vers ${at}) : une vidéo ne part pas à côté` && jobOf(v9).trainWait === true
       && measures === m9, { msg: jobOf(v9) && jobOf(v9).message, measures: measures - m9 });
     await cancelQueued(v9);
     delete memAt.depth;
@@ -2088,8 +2088,8 @@ async function main() {
       const r3 = engine.besideCheck(vid({ id: 'wa', caps: ['character-performance'], mem: { gb: 18, basis: 'measured', at: null } }, null));
       check('vidéo LTX en 1080p sur 10 s, lecture 45,5 Go : attend (raison video) ; une vidéo reconnue par ses capacités aussi',
         r1.reason === 'video' && r2.reason === 'video' && r3.reason === 'video', [r1, r2, r3]);
-      check('… en anglais', engine.tr('besideVideoEnd', { name: 'Plumo', at: '15:10' }, 'en') === 'Waiting for the training “Plumo” to end (around 15:10): a video does not start alongside it'
-        && engine.tr('besideVideo', { name: 'Plumo' }, 'en') === 'Waiting for the training “Plumo” to end: a video does not start alongside it');
+      check('… en anglais', engine.tr('besideVideoEnd', { name: 'Pipo', at: '15:10' }, 'en') === 'Waiting for the training “Pipo” to end (around 15:10): a video does not start alongside it'
+        && engine.tr('besideVideo', { name: 'Pipo' }, 'en') === 'Waiting for the training “Pipo” to end: a video does not start alongside it');
       engine._besideMem = null;
     }
 
@@ -2099,22 +2099,22 @@ async function main() {
     check('3 pas et 10 s avant un calcul à côté (exportés)', I.BESIDE_SETTLE_STEPS === 3 && I.BESIDE_SETTLE_MS === 10000);
     used = 28;
     mem.depth = 40;
-    tr.set(plumo('essai', 'sample'));
-    tr.set(plumo('entrainement', 'train', { step: 700 }));
+    tr.set(pipo('essai', 'sample'));
+    tr.set(pipo('entrainement', 'train', { step: 700 }));
     const m10 = measures;
     node('n_dep').params.invert = 'cote-7';
     const s10 = accepted(await run('n_dep'), 'juste après le passage en entraînement');
     await wait(300);
     check('juste entré dans ses pas (pas 700, lecture 28 : 28 + 40 + 16 < 94) : rien ne part à côté avant 3 pas, sans mesure', !!jobOf(s10) && jobOf(s10).state === 'queued'
-      && !startOf(s10) && plain5(jobOf(s10).message) === 'Attend que l’entraînement « Plumo » ait pris sa place en mémoire (quelques pas)' && measures === m10,
+      && !startOf(s10) && plain5(jobOf(s10).message) === 'Attend que l’entraînement « Pipo » ait pris sa place en mémoire (quelques pas)' && measures === m10,
     { msg: jobOf(s10) && jobOf(s10).message, measures: measures - m10 });
-    tr.set(plumo('entrainement', 'train', { step: 703, peakVramGB: 46.4 }));
+    tr.set(pipo('entrainement', 'train', { step: 703, peakVramGB: 46.4 }));
     const s10w = await waitFor((x) => x.jobId === s10.jobId && x.kind === 'queued' && /47,6 sont libres/.test(x.message || ''), 3000, 'pic connu').catch(() => null);
     check('… 3 pas plus tard : le pic connu de l’entraînement (46,4) compte, pas la lecture basse (28) → attend de la place', !!s10w && !startOf(s10)
       && /il faut ≈ 40 Go, 47,6 sont libres moins 16 de marge$/.test(jobOf(s10).message), jobOf(s10) && jobOf(s10).message);
-    tr.set(plumo('entrainement', 'train', { step: 704 }));
+    tr.set(pipo('entrainement', 'train', { step: 704 }));
     const s10s = await waitFor((x) => x.jobId === s10.jobId && x.kind === 'start', 3000, 'départ').catch(() => null);
-    check('… sans pic connu, lecture 28 : il part à côté', !!s10s && s10s.beside === 'Plumo', s10s);
+    check('… sans pic connu, lecture 28 : il part à côté', !!s10s && s10s.beside === 'Pipo', s10s);
     await waitEnd(s10.jobId, 6000);
     Object.assign(engine.opts, { besideSettleSteps: 0, besideSettleMs: 0 });
 
@@ -2134,8 +2134,8 @@ async function main() {
     const v2s = await waitFor((x) => x.jobId === v2.jobId && x.kind === 'start', 4000, 'variante 2').catch(() => null);
     const freedBetween = freed.length - f11;
     await waitEnd(v2.jobId, 6000).catch(() => null);
-    check('« 4 variantes », même modèle, ComfyUI le garde : la 2e part à côté après un POST /free, puis un autre après elle', !!v1s && v1s.beside === 'Plumo'
-      && !!v2s && v2s.beside === 'Plumo' && freedBetween === 1 && freed.length - f11 === 2, { v2: jobOf(v2) && jobOf(v2).message, freedBetween, freed: freed.length - f11 });
+    check('« 4 variantes », même modèle, ComfyUI le garde : la 2e part à côté après un POST /free, puis un autre après elle', !!v1s && v1s.beside === 'Pipo'
+      && !!v2s && v2s.beside === 'Pipo' && freedBetween === 1 && freed.length - f11 === 2, { v2: jobOf(v2) && jobOf(v2).message, freedBetween, freed: freed.length - f11 });
     engine.comfy.free = keepFree;
     cached = 0;
 
@@ -2151,7 +2151,7 @@ async function main() {
     check('PC de 24 Go, ≈ 17 Go : ne tiendra jamais à côté → message d’avant, aucune mesure', !!jobOf(k12) && jobOf(k12).state === 'queued' && !startOf(k12)
       && jobOf(k12).message === OLD && measures === m12, { msg: jobOf(k12) && jobOf(k12).message, measures: measures - m12 });
     await cancelQueued(k12);
-    engine.machine = () => ({ memGB: 94, gpu: 'NVIDIA RTX Spark', source: 'smi' });
+    engine.machine = () => ({ memGB: 94, gpu: 'test PC', source: 'smi' });
     used = 50;
     mem.depth = 40;
     await wait(150);
@@ -2171,9 +2171,9 @@ async function main() {
     //     Ni l'ordre ni les départs ne changent : un seul à côté à la fois, « Laisser passer » les compte toujours.
     {
       const plain = (x) => String(x || '').replace(/ /g, ' ');
-      const VIDEO = 'Attend la fin de l’entraînement « Plumo » (vers ' + plain(at) + ') : une vidéo ne part pas à côté';
-      const START = 'Attend que l’entraînement « Plumo » ait démarré ses pas';
-      const BUSY = 'Attend le calcul en cours à côté de l’entraînement « Plumo »';
+      const VIDEO = 'Attend la fin de l’entraînement « Pipo » (vers ' + plain(at) + ') : une vidéo ne part pas à côté';
+      const START = 'Attend que l’entraînement « Pipo » ait démarré ses pas';
+      const BUSY = 'Attend le calcul en cours à côté de l’entraînement « Pipo »';
       const msg = (x) => plain(jobOf(x) && jobOf(x).message);
       // la même raison en court, pour la file (waitShort) — la raison d'abord, sans le nom de l'entraînement
       const short = (x) => plain(jobOf(x) && jobOf(x).waitShort);
@@ -2188,32 +2188,32 @@ async function main() {
         && engine.tr('waitTrainingEndQ', { at: '3:10 PM' }, 'en') === 'After the training, around 3:10 PM'
         && ['waitTraining', 'waitTrainingEnd', 'waitTrainingSoon', 'besideWait', 'besideWaitEnd', 'besideVideo', 'besideVideoEnd', 'besideBusy', 'besideStart', 'besideSettle', 'besideSample', 'besideMeasuring', 'besideBehind', 'besideAfter', 'besideAfterEnd', 'besideAfterN', 'besideAfterEndN', 'besideBehindN']
           .every((k) => ['fr', 'en'].every((L) => {
-            const v = { name: 'Plumo', at: L === 'en' ? '12:45 PM' : '15 h 10', need: '22,5', free: '27,3', margin: '16', n: 3, first: engine.tr('besideFirst', { first: 'Qwen-Image 2.1' }, L) };
+            const v = { name: 'Pipo', at: L === 'en' ? '12:45 PM' : '15 h 10', need: '22,5', free: '27,3', margin: '16', n: 3, first: engine.tr('besideFirst', { first: 'Qwen-Image 2.1' }, L) };
             const q = engine.tr(k + 'Q', v, L);
-            return q !== k + 'Q' && !/\{|Plumo/.test(q) && q.length <= 70 && q.length < engine.tr(k, v, L).length;
+            return q !== k + 'Q' && !/\{|Pipo/.test(q) && q.length <= 70 && q.length < engine.tr(k, v, L).length;
           })));
       check('nouveaux messages, en français (espaces insécables) et en anglais',
-        plain(engine.tr('besideStart', { name: 'Plumo' }, 'fr')) === START
-        && plain(engine.tr('besideSettle', { name: 'Plumo' }, 'fr')) === 'Attend que l’entraînement « Plumo » ait pris sa place en mémoire (quelques pas)'
-        && plain(engine.tr('besideSample', { name: 'Plumo' }, 'fr')) === 'Attend que l’entraînement « Plumo » ait fini son essai'
-        && plain(engine.tr('besideMeasuring', { name: 'Plumo' }, 'fr')) === 'Mesure la mémoire libre à côté de l’entraînement « Plumo »'
-        && plain(engine.tr('besideBehind', { name: 'Plumo', first: engine.tr('besideFirst', { first: 'Profondeur' }, 'fr') }, 'fr')) === 'Attend son tour à côté de l’entraînement « Plumo » : « Profondeur » passe avant'
-        && /« Plumo »/.test(engine.tr('besideStart', { name: 'Plumo' }, 'fr')) && / : « Profondeur »/.test(engine.tr('besideBehind', { name: 'Plumo', first: engine.tr('besideFirst', { first: 'Profondeur' }, 'fr') }, 'fr'))
-        && engine.tr('besideStart', { name: 'Plumo' }, 'en') === 'Waiting for the training “Plumo” to start its steps'
-        && engine.tr('besideSettle', { name: 'Plumo' }, 'en') === 'Waiting for the training “Plumo” to take its memory (a few steps)'
-        && engine.tr('besideSample', { name: 'Plumo' }, 'en') === 'Waiting for the training “Plumo” to finish its sample'
-        && engine.tr('besideMeasuring', { name: 'Plumo' }, 'en') === 'Measuring the free memory alongside the training “Plumo”'
-        && engine.tr('besideBehind', { name: 'Plumo', first: engine.tr('besideFirst', { first: 'Depth' }, 'en') }, 'en') === 'Waiting its turn alongside the training “Plumo”: “Depth” goes first'
-        && plain(engine.tr('besideAfterEnd', { name: 'Plumo', at: '15 h 10', first: engine.tr('besideFirst', { first: 'LTX' }, 'fr') }, 'fr')) === 'Attend la fin de l’entraînement « Plumo » (vers 15 h 10), puis « LTX », placé avant lui dans la file'
-        && plain(engine.tr('besideAfter', { name: 'Plumo', first: engine.tr('besideOther', { first: 'LTX' }, 'fr') }, 'fr')) === 'Attend la fin de l’entraînement « Plumo », puis un autre « LTX », placé avant lui dans la file'
+        plain(engine.tr('besideStart', { name: 'Pipo' }, 'fr')) === START
+        && plain(engine.tr('besideSettle', { name: 'Pipo' }, 'fr')) === 'Attend que l’entraînement « Pipo » ait pris sa place en mémoire (quelques pas)'
+        && plain(engine.tr('besideSample', { name: 'Pipo' }, 'fr')) === 'Attend que l’entraînement « Pipo » ait fini son essai'
+        && plain(engine.tr('besideMeasuring', { name: 'Pipo' }, 'fr')) === 'Mesure la mémoire libre à côté de l’entraînement « Pipo »'
+        && plain(engine.tr('besideBehind', { name: 'Pipo', first: engine.tr('besideFirst', { first: 'Profondeur' }, 'fr') }, 'fr')) === 'Attend son tour à côté de l’entraînement « Pipo » : « Profondeur » passe avant'
+        && /« Pipo »/.test(engine.tr('besideStart', { name: 'Pipo' }, 'fr')) && / : « Profondeur »/.test(engine.tr('besideBehind', { name: 'Pipo', first: engine.tr('besideFirst', { first: 'Profondeur' }, 'fr') }, 'fr'))
+        && engine.tr('besideStart', { name: 'Pipo' }, 'en') === 'Waiting for the training “Pipo” to start its steps'
+        && engine.tr('besideSettle', { name: 'Pipo' }, 'en') === 'Waiting for the training “Pipo” to take its memory (a few steps)'
+        && engine.tr('besideSample', { name: 'Pipo' }, 'en') === 'Waiting for the training “Pipo” to finish its sample'
+        && engine.tr('besideMeasuring', { name: 'Pipo' }, 'en') === 'Measuring the free memory alongside the training “Pipo”'
+        && engine.tr('besideBehind', { name: 'Pipo', first: engine.tr('besideFirst', { first: 'Depth' }, 'en') }, 'en') === 'Waiting its turn alongside the training “Pipo”: “Depth” goes first'
+        && plain(engine.tr('besideAfterEnd', { name: 'Pipo', at: '15 h 10', first: engine.tr('besideFirst', { first: 'LTX' }, 'fr') }, 'fr')) === 'Attend la fin de l’entraînement « Pipo » (vers 15 h 10), puis « LTX », placé avant lui dans la file'
+        && plain(engine.tr('besideAfter', { name: 'Pipo', first: engine.tr('besideOther', { first: 'LTX' }, 'fr') }, 'fr')) === 'Attend la fin de l’entraînement « Pipo », puis un autre « LTX », placé avant lui dans la file'
         && /« LTX »/.test(engine.tr('besideOther', { first: 'LTX' }, 'fr'))
-        && engine.tr('besideAfterEnd', { name: 'Plumo', at: '3:10 PM', first: engine.tr('besideOther', { first: 'LTX' }, 'en') }, 'en') === 'Waiting for the training “Plumo” to end (around 3:10 PM), then for another “LTX”, queued before it');
+        && engine.tr('besideAfterEnd', { name: 'Pipo', at: '3:10 PM', first: engine.tr('besideOther', { first: 'LTX' }, 'en') }, 'en') === 'Waiting for the training “Pipo” to end (around 3:10 PM), then for another “LTX”, queued before it');
       check('plusieurs calculs devant : comptés, en français (espaces insécables) et en anglais',
-        plain(engine.tr('besideAfterEndN', { name: 'Plumo', at: '15 h 10', n: 3, first: engine.tr('besideFirst', { first: 'LTX' }, 'fr') }, 'fr')) === 'Attend la fin de l’entraînement « Plumo » (vers 15 h 10), puis 3 calculs placés avant lui dans la file, dont « LTX »'
+        plain(engine.tr('besideAfterEndN', { name: 'Pipo', at: '15 h 10', n: 3, first: engine.tr('besideFirst', { first: 'LTX' }, 'fr') }, 'fr')) === 'Attend la fin de l’entraînement « Pipo » (vers 15 h 10), puis 3 calculs placés avant lui dans la file, dont « LTX »'
         && /3\u00a0calculs/.test(engine.tr('besideAfterEndNQ', { at: '15 h 10', n: 3 }, 'fr')) && /\u00a0: 2\u00a0calculs/.test(engine.tr('besideBehindNQ', { n: 2 }, 'fr'))
         && plain(engine.tr('besideAfterEndNQ', { at: '15 h 10', n: 3 }, 'fr')) === 'Après l’entraînement (vers 15 h 10), puis 3 calculs placés avant'
-        && plain(engine.tr('besideBehindN', { name: 'Plumo', n: 2 }, 'fr')) === 'Attend son tour à côté de l’entraînement « Plumo » : 2 calculs passent avant'
-        && engine.tr('besideAfterEndN', { name: 'Plumo', at: '3:10 PM', n: 3, first: engine.tr('besideFirst', { first: 'LTX' }, 'en') }, 'en') === 'Waiting for the training “Plumo” to end (around 3:10 PM), then for 3 jobs queued before it, including “LTX”'
+        && plain(engine.tr('besideBehindN', { name: 'Pipo', n: 2 }, 'fr')) === 'Attend son tour à côté de l’entraînement « Pipo » : 2 calculs passent avant'
+        && engine.tr('besideAfterEndN', { name: 'Pipo', at: '3:10 PM', n: 3, first: engine.tr('besideFirst', { first: 'LTX' }, 'en') }, 'en') === 'Waiting for the training “Pipo” to end (around 3:10 PM), then for 3 jobs queued before it, including “LTX”'
         && engine.tr('besideAfterEndNQ', { at: '3:10 PM', n: 3 }, 'en') === 'After the training (around 3:10 PM), then 3 jobs queued before it'
         && engine.tr('besideBehindNQ', { n: 2 }, 'en') === 'Its turn alongside: 2 jobs go first');
       used = 46;
@@ -2223,7 +2223,7 @@ async function main() {
       T.cfg.cutout = { delay: 500 };
       const q0 = events.length;
       // l'entraînement prépare (vérification, encodage, chargement) : la file se remplit
-      tr.set(plumo('preparation', 'check'));
+      tr.set(pipo('preparation', 'check'));
       node('n_cut').params.feather = 40;
       const i1 = accepted(await run('n_cut'), 'image 1 pendant la préparation');
       node('n_cut').params.feather = 41;
@@ -2239,17 +2239,17 @@ async function main() {
       check('préparation de l’entraînement : chaque image « attend qu’il ait démarré ses pas », chaque vidéo dit qu’elle ne part pas à côté',
         msg(i1) === START && msg(i2) === START && msg(w1) === VIDEO && msg(w2) === VIDEO && msg(w3) === VIDEO
         && all.every((x) => !!jobOf(x) && jobOf(x).state === 'queued' && jobOf(x).trainWait === true && !startOf(x)), all.map(msg));
-      tr.set(plumo('preparation', 'load'));
+      tr.set(pipo('preparation', 'load'));
       await wait(100);
       check('… pendant le chargement du modèle aussi (rien ne part)', msg(i1) === START && msg(w3) === VIDEO && all.every((x) => !startOf(x)), all.map(msg));
       check('… la file lit la raison en court : « Attend les premiers pas… », « Une vidéo ne part pas à côté : après l’entraînement, vers … »',
         short(i1) === START_Q && short(i2) === START_Q && [w1, w2, w3].every((x) => short(x) === VIDEO_Q), all.map(short));
       // les pas commencent : la 1re image part à côté ; DANS LE MÊME TOUR, la 2e lit qu'elle attend le calcul à côté
       // et les trois vidéos gardent leur raison (avant : « En file : entraînement … en cours »)
-      tr.set(plumo('entrainement', 'train'));
+      tr.set(pipo('entrainement', 'train'));
       const i1s = await waitFor((e) => e.jobId === i1.jobId && e.kind === 'start', 4000, 'départ de l’image 1').catch(() => null);
       await wait(60);
-      check('l’image 1 part à côté ; l’image 2 attend le calcul à côté, les 3 vidéos la fin de l’entraînement', !!i1s && i1s.beside === 'Plumo'
+      check('l’image 1 part à côté ; l’image 2 attend le calcul à côté, les 3 vidéos la fin de l’entraînement', !!i1s && i1s.beside === 'Pipo'
         && msg(i2) === BUSY && msg(w1) === VIDEO && msg(w2) === VIDEO && msg(w3) === VIDEO && !startOf(i2), [i2, w1, w2, w3].map(msg));
       check('… en court : l’image 2 « Après le calcul en cours à côté », l’image 1 partie n’en a plus', short(i2) === BUSY_Q && !jobOf(i1).waitShort
         && [w1, w2, w3].every((x) => short(x) === VIDEO_Q), [i1, i2, w1].map(short));
@@ -2265,7 +2265,7 @@ async function main() {
       const i2s = await waitFor((e) => e.jobId === i2.jobId && e.kind === 'start', 4000, 'départ de l’image 2').catch(() => null);
       await wait(60);
       check('l’image 2 part à côté à son tour ; les vidéos 2 et 3 (pas seulement la 1re) disent qu’une vidéo ne part pas à côté',
-        !!i2s && i2s.beside === 'Plumo' && msg(w1) === VIDEO && msg(w2) === VIDEO && msg(w3) === VIDEO, [w1, w2, w3].map(msg));
+        !!i2s && i2s.beside === 'Pipo' && msg(w1) === VIDEO && msg(w2) === VIDEO && msg(w3) === VIDEO, [w1, w2, w3].map(msg));
       await waitEnd(i2.jobId, 6000);
       await wait(60);
       check('après les images : les 3 vidéos attendent toujours la fin, chacune avec la raison vidéo', [w1, w2, w3].every((x) => msg(x) === VIDEO && !startOf(x)), [w1, w2, w3].map(msg));
@@ -2277,21 +2277,21 @@ async function main() {
       const label1 = plain(jobOf(w1) && jobOf(w1).label);
       // trois vidéos devant elle : elles sont comptées (relecture du 19/11 : « puis « <1re vidéo> » » seul laissait croire
       // que l'image partirait juste après la première ; la phrase entière nomme la première, « dont … »)
-      const AFTER = 'Attend la fin de l’entraînement « Plumo » (vers ' + plain(at) + '), puis 3 calculs placés avant lui dans la file, dont « ' + label1 + ' »';
+      const AFTER = 'Attend la fin de l’entraînement « Pipo » (vers ' + plain(at) + '), puis 3 calculs placés avant lui dans la file, dont « ' + label1 + ' »';
       check('… en court : « Après l’entraînement (vers …), puis 3 calculs placés avant » (les trois vidéos comptées)', short(i3) === 'Après l’entraînement (vers ' + plain(at) + '), puis 3 calculs placés avant', short(i3));
       check('une image derrière trois vidéos : elle attend la fin de l’entraînement, puis les 3 calculs placés avant (la 1re nommée ; pas « son tour à côté »)', msg(i3) === AFTER
         && !startOf(i3) && jobOf(i3).trainWait === true, msg(i3));
-      tr.set(plumo('essai', 'sample'));
+      tr.set(pipo('essai', 'sample'));
       await wait(60);
       check('… pendant un essai de l’entraînement aussi (elle ne partira pas à côté) ; les vidéos gardent leur raison', msg(i3) === AFTER
         && [w1, w2, w3].every((x) => msg(x) === VIDEO), [i3, w1, w2, w3].map(msg));
-      tr.set(plumo('preparation', 'load'));
+      tr.set(pipo('preparation', 'load'));
       await wait(60);
       check('… pendant le chargement du modèle aussi (pas « ait démarré ses pas »)', msg(i3) === AFTER && [w1, w2, w3].every((x) => msg(x) === VIDEO), [i3, w1, w2, w3].map(msg));
       // réglage coupé : le message d'avant pour tous
       ctx.prefs.get = async () => ({ ...(await keepGet()), trainGenBeside: false });
       await engine.refreshPrefs();
-      tr.set(plumo('entrainement', 'train'));
+      tr.set(pipo('entrainement', 'train'));
       await wait(60);
       check('réglage coupé : le message d’avant pour tous (vidéos comprises)', [w1, w2, w3, i3].every((x) => !!jobOf(x) && jobOf(x).message === OLD), [w1, w2, w3, i3].map(msg));
       check('… et sa forme courte : « Après l’entraînement, vers … »', [w1, w2, w3, i3].every((x) => short(x) === 'Après l’entraînement, vers ' + plain(at)), [w1, i3].map(short));
@@ -2344,8 +2344,8 @@ async function main() {
       b.write('IHDR', 12, 'latin1');
       b.writeUInt32BE(1024, 16);
       b.writeUInt32BE(1024, 20);
-      fs.writeFileSync(path.join(SET, `rosa_${i}.png`), b);
-      fs.writeFileSync(path.join(SET, `rosa_${i}.txt`), `seated by a window, picture ${i}`);
+      fs.writeFileSync(path.join(SET, `jade_${i}.png`), b);
+      fs.writeFileSync(path.join(SET, `jade_${i}.txt`), `seated by a window, picture ${i}`);
     }
     const UD = path.join(WORK, 'ud');
     fs.mkdirSync(UD, { recursive: true });
@@ -2380,7 +2380,7 @@ async function main() {
       }
     };
     const draft = async (name, fake, steps) => {
-      const c = svc.create({ name, base: 'fake', kind: 'character', trigger: 'rsa woman', fake });
+      const c = svc.create({ name, base: 'fake', kind: 'character', trigger: 'jde woman', fake });
       svc.update(c.id, { steps, settings: { saveEvery: 20, sampleEvery: 0 } });
       svc.addImages(c.id, [SET]);
       await svc.importIdle(c.id);
@@ -2390,7 +2390,7 @@ async function main() {
     const jobOf = (x) => engine.jobs.get(x.jobId);
     try {
       check('le service se présente au moteur (attachTrainer)', engine.trainer === svc && svc.brief() === null);
-      const id = await draft('Rosa', { msPerStep: 25, loadMs: 1500, encodeMs: 40 }, 80);
+      const id = await draft('Jade', { msPerStep: 25, loadMs: 1500, encodeMs: 40 }, 80);
       const s0 = await svc.start(id);
       check('départ accepté', s0 && s0.ok === true && s0.started === true, s0);
       const inLoad = await poll(() => docOf(id).phase === 'load');
@@ -2403,13 +2403,13 @@ async function main() {
       const lkL = readJsonSafe(lockPath);
       if (docOf(id).phase === 'load') {
         check('phase « load » du vrai service : un calcul sans GPU attend', !!inLoad && jobOf(nA) && jobOf(nA).state === 'queued'
-          && /^En file : entraînement « Rosa » en cours/.test(jobOf(nA).message), jobOf(nA) && jobOf(nA).message);
-        check('statut du moteur : l’entraînement, en préparation', stL.training && stL.training.id === id && stL.training.name === 'Rosa' && stL.training.base === 'fake'
+          && /^En file : entraînement « Jade » en cours/.test(jobOf(nA).message), jobOf(nA) && jobOf(nA).message);
+        check('statut du moteur : l’entraînement, en préparation', stL.training && stL.training.id === id && stL.training.name === 'Jade' && stL.training.base === 'fake'
           && stL.training.state === 'preparation' && stL.training.phase === 'load' && stL.training.steps === 80, stL.training);
       } else {
         check('phase « load » observée à temps (machine trop lente pour ce contrôle)', false, docOf(id).phase);
       }
-      check('verrou pris par la porte du moteur, au fichier que le service désigne', lkL && lkL.qui === 'Mia : Entraînement LoRA Rosa (Faux modèle (test))' && lkL.pid === process.pid
+      check('verrou pris par la porte du moteur, au fichier que le service désigne', lkL && lkL.qui === 'Mia : Entraînement LoRA Jade (Faux modèle (test))' && lkL.pid === process.pid
         && lkL.minutes >= 1 && lkL.minutes <= 30 && engine._hold && engine._hold.held && engine._hold.file === lockPath, lkL);
       await poll(() => docOf(id).state === 'entrainement');
       const nAEnd = await waitEnd(nA.jobId, 6000);
@@ -2425,7 +2425,7 @@ async function main() {
       T.log.length = 0;
       const hv = await run('n_dep');
       await wait(150);
-      check('un lourd attend l’entraînement ; le service le compte', jobOf(hv) && jobOf(hv).state === 'queued' && /^En file : entraînement « Rosa » en cours/.test(jobOf(hv).message)
+      check('un lourd attend l’entraînement ; le service le compte', jobOf(hv) && jobOf(hv).state === 'queued' && /^En file : entraînement « Jade » en cours/.test(jobOf(hv).message)
         && svc.gateWaiting() === 1 && svc.queueIdle() === false, jobOf(hv) && jobOf(hv).message);
       const stepAtPass = docOf(id).step;
       const pass = await svc.control(id, 'pass');
@@ -2434,14 +2434,14 @@ async function main() {
       const depRec = T.log.find((x) => x.name === 'depth');
       check('le lourd passe, avec son propre verrou (l’entraînement a rendu le sien)', hvEnd.kind === 'done' && depRec && depRec.lock && /^Mia : .*\(Projet Test\)$/.test(depRec.lock.qui) && !/Entraînement/.test(depRec.lock.qui), depRec && depRec.lock);
       const again = await poll(() => docOf(id).run === 2 && docOf(id).state === 'entrainement');
-      check('la file vide, l’entraînement repart seul (2e lancement), verrou repris', !!again && docOf(id).step >= stepAtPass && (readJsonSafe(lockPath) || {}).qui === 'Mia : Entraînement LoRA Rosa (Faux modèle (test))',
+      check('la file vide, l’entraînement repart seul (2e lancement), verrou repris', !!again && docOf(id).step >= stepAtPass && (readJsonSafe(lockPath) || {}).qui === 'Mia : Entraînement LoRA Jade (Faux modèle (test))',
         { run: docOf(id).run, state: docOf(id).state });
       const fin = await poll(() => docOf(id).state === 'fini' && !svc.item(id).live, 30000);
       check('fin : état « fini », verrou rendu, statut sans entraînement', !!fin && docOf(id).step === 80 && !fs.existsSync(lockPath) && engine._hold === null
         && engine.statusNow().training === null, { state: docOf(id).state, step: docOf(id).step });
 
       // dernier filet : le moteur se ferme pendant un entraînement
-      const id2 = await draft('Aida', { msPerStep: 30, loadMs: 50, encodeMs: 20 }, 4000);
+      const id2 = await draft('Zoe', { msPerStep: 30, loadMs: 50, encodeMs: 20 }, 4000);
       await svc.start(id2);
       await poll(() => docOf(id2).state === 'entrainement' && docOf(id2).step > 3);
       const pid = svc.item(id2).live && svc.item(id2).live.pid;
@@ -2513,10 +2513,10 @@ async function main() {
     e3.comfy.free = async () => true;
     await e3.ready;
     const order = [];
-    const tr3 = { brief: () => ({ id: 't_x', name: 'Rosa', state: 'entrainement', phase: 'train' }), killSync: () => { order.push(fs.existsSync(lockPath) ? 'kill, verrou encore là' : 'kill, verrou parti'); } };
+    const tr3 = { brief: () => ({ id: 't_x', name: 'Jade', state: 'entrainement', phase: 'train' }), killSync: () => { order.push(fs.existsSync(lockPath) ? 'kill, verrou encore là' : 'kill, verrou parti'); } };
     e3.attachTrainer(tr3);
-    const h = await e3.holdGpu({ label: 'Mia : Entraînement LoRA Rosa (LTX 2.5)', minutes: () => 120 });
-    check('porte tenue avant la fermeture', !!h && (readJsonSafe(lockPath) || {}).qui === 'Mia : Entraînement LoRA Rosa (LTX 2.5)');
+    const h = await e3.holdGpu({ label: 'Mia : Entraînement LoRA Jade (LTX 2.5)', minutes: () => 120 });
+    check('porte tenue avant la fermeture', !!h && (readJsonSafe(lockPath) || {}).qui === 'Mia : Entraînement LoRA Jade (LTX 2.5)');
     e3.shutdown();
     check('fermeture : killSync du service appelé une fois, AVANT de rendre le verrou', order.length === 1 && order[0] === 'kill, verrou encore là', order);
     check('fermeture : verrou de l’entraînement rendu', !fs.existsSync(lockPath) && e3._hold === null);
@@ -2530,7 +2530,7 @@ async function main() {
     e4.comfy.free = async () => true;
     await e4.ready;
     e4.attachTrainer({ brief: () => null, killSync: () => { throw new Error('panne'); } });
-    await e4.holdGpu({ label: 'Mia : Entraînement LoRA Rosa (LTX 2.5)', minutes: () => 10 });
+    await e4.holdGpu({ label: 'Mia : Entraînement LoRA Jade (LTX 2.5)', minutes: () => 10 });
     let threw = null;
     try { e4.shutdown(); } catch (e) { threw = e.message; }
     check('killSync en panne : la fermeture continue, verrou rendu', threw === null && !fs.existsSync(lockPath), threw);

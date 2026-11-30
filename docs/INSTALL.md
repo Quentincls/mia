@@ -27,7 +27,7 @@ Deux façons, au choix :
 
 Le numéro change à chaque version : prendre les fichiers de la dernière, sur la page Releases du dépôt.
 
-**PC à processeur ARM** (Windows sur ARM, comme la NVIDIA RTX Spark) : prendre les fichiers dont le nom dit
+**PC à processeur ARM** (Windows sur ARM) : prendre les fichiers dont le nom dit
 `arm64`, `Mia-0.12.0-arm64-installation.exe` ou `Mia-0.12.0-arm64-portable.zip`. L’installation automatique du
 moteur (étape 2) n’est pas prévue pour ces PC : y installer le moteur à la main, puis choisir « J’ai déjà un
 moteur ».
@@ -150,7 +150,7 @@ Les poids de base sont ceux du moteur (dossier `models`) : Mia dit lesquels man
 dans `entrainement\mia` quand le dossier `entrainement` existe, sinon dans le dossier choisi dans Réglages →
 Entraînement.
 
-L’entraînement de LTX 2.5 n’a été essayé que sur une NVIDIA RTX Spark (mémoire partagée entre le processeur et la
+L’entraînement de LTX 2.5 n’a été essayé que sur le PC d’essai (mémoire partagée entre le processeur et la
 carte) : il y prend environ 46 Go de mémoire au plus fort, et les durées que Mia estime viennent de cette machine.
 Qwen-Image 2.1 reste grisé tant qu’il n’a pas été essayé.
 

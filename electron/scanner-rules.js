@@ -15,7 +15,7 @@
 // (tout est alors relu de zéro). Le catalogue d'affichage a sa propre révision (CATALOG_REV) : la changer jette
 // seulement l'inventaire mis en cache, pas l'identification des fichiers (le démarrage reste rapide).
 const RULES_REV = 3;   // 3 : PAN 2 (MBZUAI IFM), 25/11/2026 ; 2 : FLUX.2 Klein 9B et Qwen-Image 2.1 (modèles et LoRA), 25/10/2026
-const CATALOG_REV = 7;   // 7 : PAN 2 et ses pièces, accélérateur pi-H3 et style Pika H3 Flex (pièces cachées), 25/11/2026 ; 6 : LoRA entraînés dans Mia (fiche .mia.json : nom, genre, entraînement, « · étape N ») ; 5 : versions de LTX 2.5 (Compacte, Pleine, Complète), mémoire par version, précision d’un fichier inattendu ; 4 : FLUX.2 Klein 9B, Qwen-Image 2.1 (à l’essai) ; 3 : textes neutres (licence MiniMax, mémoire vidéo, dossier du moteur), identités hors dépôt
+const CATALOG_REV = 9;   // 9 : LoRA de détail DFR de LTX rangé parmi les pièces cachées, 27/11/2026 ; 8 : versions nommées par ce qu’on voit (Normale, Plus rapide, Pour entraîner), 27/11/2026 ; 7 : PAN 2 et ses pièces, accélérateur pi-H3 et style Pika H3 Flex (pièces cachées), 25/11/2026 ; 6 : LoRA entraînés dans Mia (fiche .mia.json : nom, genre, entraînement, « · étape N ») ; 5 : versions de LTX 2.5 (Compacte, Pleine, Complète), mémoire par version, précision d’un fichier inattendu ; 4 : FLUX.2 Klein 9B, Qwen-Image 2.1 (à l’essai) ; 3 : textes neutres (licence MiniMax, mémoire vidéo, dossier du moteur), identités hors dépôt
 
 // ---------------------------------------------------------------------------------------------
 // 1. Règles de classification (port de model_rules.json, ordre significatif : la 1re règle gagne)
@@ -471,14 +471,16 @@ const LIC = {
 const MEM_MARGIN_GB = 16;
 // Réglages des mesures de mémoire (18/11/2026 : texte vers vidéo, 8 pas, décodage en tuiles).
 const MEM_AT = { w: 960, h: 544, frames: 121 };
-// Les versions d'un modèle, nommées par ce qu'elles sont. `kind` : 'compact' | 'full' | 'complete'.
+// Les versions d'un modèle, nommées par ce qu'on verra (27/11/2026 : « Compacte / Pleine » ne disait pas laquelle
+// prendre ; les mots techniques — int8, nvfp4, bf16 — restent dans la fiche du modèle, QUANT_LABEL).
+// `kind` : 'compact' | 'full' | 'complete'. `recommended` : celle que Mia prend d'elle-même, marquée « Conseillée ».
 const VERSIONS = {
-  compact: { kind: 'compact', tag: { fr: 'Compacte', en: 'Compact' },
-    desc: { fr: 'Poids compressés (int8). Réglée pour 24 Go de mémoire.', en: 'Compressed weights (int8). Tuned for 24 GB of memory.' } },
-  compact50: { kind: 'compact', tag: { fr: 'Compacte · RTX 50', en: 'Compact · RTX 50' },
-    desc: { fr: 'Poids compressés (nvfp4) pour les cartes RTX 50 : un peu plus rapide, image un peu moins propre.', en: 'Compressed weights (nvfp4) for RTX 50 cards: a little faster, a slightly less clean picture.' } },
-  full: { kind: 'full', tag: { fr: 'Pleine', en: 'Full' },
-    desc: { fr: 'Poids non compressés (bf16) : même image que la compacte, plus de mémoire, un peu plus lent. Sert à entraîner un LoRA.', en: 'Uncompressed weights (bf16): same picture as the compact one, more memory, a little slower. Used to train a LoRA.' } },
+  compact: { kind: 'compact', recommended: true, tag: { fr: 'Normale', en: 'Normal' },
+    desc: { fr: 'La version à prendre.', en: 'The one to use.' } },
+  compact50: { kind: 'compact', tag: { fr: 'Plus rapide', en: 'Faster' },
+    desc: { fr: 'Un peu plus rapide sur les cartes RTX 50, image un peu moins propre.', en: 'A little faster on RTX 50 cards, a slightly less clean picture.' } },
+  full: { kind: 'full', tag: { fr: 'Pour entraîner', en: 'For training' },
+    desc: { fr: 'Même image que la normale, plus lente. Ne sert qu’à entraîner un LoRA.', en: 'Same picture as Normal, slower. Only useful to train a LoRA.' } },
   complete: { kind: 'complete', tag: { fr: 'Complète (non distillée)', en: 'Complete (not distilled)' },
     desc: { fr: 'Modèle d’origine, non distillé. Recette non validée dans Mia.', en: 'Original model, not distilled. Recipe not validated in Mia.' } },
 };
@@ -544,9 +546,9 @@ const CATALOG = [
     caps: [], version: 'complete', blocked: { code: 'recipe', note: RECIPE_NOTE, group: 'video' },
     license: 'ok', licenseNote: LIC.ltx, vramGB: null, speed: 1, quality: 3 },
   { key: 'ltx-nvfp4', when: { family: 'LTX-2.x', role: 'diffusion_model', name: /nvfp4/ },
-    label: { fr: 'LTX 2.5 · RTX 50', en: 'LTX 2.5 · RTX 50' },
-    desc: { fr: 'Le même modèle LTX en format ultra-compact pour les cartes RTX 50 : un peu plus rapide.',
-      en: 'The same LTX model in an ultra-compact format for RTX 50 cards: a little faster.' },
+    label: { fr: 'LTX 2.5 · Plus rapide', en: 'LTX 2.5 · Faster' },
+    desc: { fr: 'Le même LTX 2.5, un peu plus rapide sur les cartes RTX 50, image un peu moins propre.',
+      en: 'The same LTX 2.5, a little faster on RTX 50 cards, a slightly less clean picture.' },
     caps: ['image-to-video', 'text-to-video'], condCaps: LTX_COND, needs: LTX_NEEDS, tier: 'blackwell',
     version: 'compact50', mem: { peakGB: 40, basis: 'measured' }, pair: ['ltx-te'],
     license: 'ok', licenseNote: LIC.ltx, vramGB: 19, speed: 3, quality: 3 },
@@ -560,13 +562,13 @@ const CATALOG = [
     license: 'ok', licenseNote: LIC.ltx, vramGB: 21, speed: 2, quality: 3 },
   // mêmes capacités que la version compacte : le bloc Modèle range les versions d'une famille par capacités égales
   { key: 'ltx-full', when: { family: 'LTX-2.x', role: 'diffusion_model', quantClass: 'full', name: /distill/ },
-    label: { fr: 'LTX 2.5 · Pleine', en: 'LTX 2.5 · Full' },
-    desc: { fr: 'Le même LTX 2.5 avec ses poids non compressés : même image que la version compacte, plus de mémoire, un peu plus lent.',
-      en: 'The same LTX 2.5 with uncompressed weights: same picture as the compact version, more memory, a little slower.' },
+    label: { fr: 'LTX 2.5 · Pour entraîner', en: 'LTX 2.5 · For training' },
+    desc: { fr: 'Le même LTX 2.5 : même image que la version normale, plus lent et plus lourd. Ne sert qu’à entraîner un LoRA.',
+      en: 'The same LTX 2.5: same picture as the normal version, slower and heavier. Only useful to train a LoRA.' },
     caps: ['image-to-video', 'text-to-video'], condCaps: LTX_COND, needs: LTX_NEEDS,
     version: 'full', mem: { peakGB: 71, basis: 'measured' }, pair: ['ltx-te'],
     // autoOver / autoCaps décrivent ce que la pleine POURRAIT remplacer en « Auto », mais le service ne demande pas
-    // cette promotion (scanner.js, AUTO_BY_MEMORY = false). Mesure du 18/11/2026 (RTX Spark, 960x544, 121 images,
+    // cette promotion (scanner.js, AUTO_BY_MEMORY = false). Mesure du 18/11/2026 (PC d’essai, 960x544, 121 images,
     // graines 42 et 43) : la pleine et la compacte int8 donnent la même image à l'œil (écart moyen 3,1 à 3,6 sur 255,
     // autant que tuiles contre décodage d'un bloc), pour 13 s et 32 Go de plus. Elle reste un choix à la main.
     autoOver: ['ltx-int8', 'ltx-nvfp4', 'ltx-other'], autoCaps: ['text-to-video', 'image-to-video'],
@@ -619,7 +621,7 @@ const CATALOG = [
     desc: { fr: 'Une image depuis ta consigne, en quelques secondes ; suit aussi une image de départ.',
       en: 'An image from your prompt in a few seconds; can also follow a starting image.' },
     caps: ['text-to-image'], needs: ['flux2-klein9b-te', 'flux2-vae'], expect: FILES.klein9b,
-    // pic mesuré sur la RTX Spark le 19/11/2026, à côté d'un entraînement LTX de 46 Go : 74,5 Go au total en
+    // pic mesuré sur le PC d’essai le 19/11/2026, à côté d'un entraînement LTX de 46 Go : 74,5 Go au total en
     // 1344 × 768 (≈ 1 Mpx, la résolution « 1K »), soit 28,5 Go pour l'image, arrondi au-dessus
     mem: { peakGB: 29, basis: 'measured', at: { w: 1344, h: 768 } },
     license: 'trial', licenseNote: LIC.fluxnc, vramGB: 22, speed: 3, quality: 3 },
@@ -628,7 +630,7 @@ const CATALOG = [
     desc: { fr: 'Une image depuis ta consigne, fidèle aux textes écrits dans l’image.',
       en: 'An image from your prompt, faithful to text written in the image.' },
     caps: ['text-to-image'], needs: ['qwen21-te', 'qwen21-vae'], expect: FILES.qwen21,
-    // pic mesuré sur la RTX Spark le 19/11/2026, à côté d'un entraînement LTX de 46 Go : 68,2 Go au total en 2720 × 1536
+    // pic mesuré sur le PC d’essai le 19/11/2026, à côté d'un entraînement LTX de 46 Go : 68,2 Go au total en 2720 × 1536
     // avec un LoRA (≈ 4 Mpx, la résolution « 2K », la plus grande), soit 22,2 Go pour l'image, arrondi au-dessus
     mem: { peakGB: 23, basis: 'measured', at: { w: 2720, h: 1536 } },
     license: 'trial', licenseNote: LIC.qwenresearch, vramGB: 17, speed: 3, quality: 3 },
@@ -704,6 +706,11 @@ const CATALOG = [
     caps: [], unused: true, engine: 'worker', license: 'ok', licenseNote: LIC.apache, vramGB: 0, speed: 3, quality: 3 },
 
   // --- modes de LTX (IC-LoRA) : pièces internes, choisies par les blocs eux-mêmes ---
+  // LoRA de détail de la recette officielle « DFR » (essayée le 27/11/2026, pas retenue) : une pièce, jamais un choix
+  { key: 'ltx-pixel-upscaler', when: { role: 'lora', name: /pixel-spatial-upscaler/ }, ...PART('mode'),
+    label: { fr: 'Détail DFR (LTX)', en: 'DFR detail (LTX)' },
+    desc: { fr: 'Pièce de la recette DFR de LTX 2.5. Mia ne s’en sert pas encore.', en: 'A part of LTX 2.5’s DFR recipe. Mia does not use it yet.' },
+    license: 'ok', licenseNote: LIC.ltx },
   { key: 'ltx-l2r', when: { role: 'lora', name: /layout-to-render/ }, ...PART('mode'), expect: FILES.ltxL2r,
     label: { fr: 'Mode Blockout → rendu', en: 'Blockout to render mode' },
     desc: { fr: 'Ton blockout Unreal devient photoréel, le look vient d’une image clé.',

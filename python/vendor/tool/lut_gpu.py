@@ -34,7 +34,7 @@ class Lut:
         y = y.permute(1, 2, 0)
         out = x * (1 - force) + y * force
         if garde_chauds > 0:
-            # les rouges / oranges saturés gardent leur teinte d'origine (salle rouge, mèche, lèvres : Quentin 16/10)
+            # les rouges / oranges saturés gardent leur teinte d'origine (salle rouge, mèche, lèvres : l’utilisateur 16/10)
             # : on reprend leur chroma d'origine en gardant la luminance de la LUT
             mx, mn = x.max(-1).values, x.min(-1).values
             sat = (mx - mn) / (mx + 1e-4)

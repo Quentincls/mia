@@ -2,7 +2,7 @@
 // What Windows shows of a LoRA training, outside Mia's own window (main process, wired by main.js):
 // - the taskbar icon carries the progress while a training is active (waiting for the GPU or preparing: the
 //   moving bar; paused to let a job through: the paused colour), turns to the error colour when it ends in error
-//   until Quentin has opened that training, and is cleared otherwise;
+//   until the user has opened that training, and is cleared otherwise;
 // - the taskbar button flashes when a training ends (done, error, interrupted) while Mia is not in front;
 // - the PC does not go to sleep by itself while a training is active (powerSaveBlocker 'prevent-app-suspension';
 //   the screen may still turn off); given back at a pause by hand, at the end, at an error, and when Mia closes
@@ -53,7 +53,7 @@ function createTrainShell({ trainer, getWin, powerSaveBlocker, headless = false,
     if (headless || flashing === on) return;
     const w = win();
     if (!w || typeof w.flashFrame !== 'function') return;
-    if (on && typeof w.isFocused === 'function' && w.isFocused()) return;     // Quentin is looking at Mia
+    if (on && typeof w.isFocused === 'function' && w.isFocused()) return;     // the user is looking at Mia
     try { w.flashFrame(on); flashing = on; } catch (e) { log('taskbar flash:', e.message); }
   }
 

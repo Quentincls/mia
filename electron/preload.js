@@ -186,7 +186,7 @@ const mia = {
   win: Object.assign(invokers(INVOKE.win), {
     onState: (cb) => listen(EVENTS.winState, cb),
     onFlush: (cb) => listen(EVENTS.flush, cb),
-    // no argument: saved, let the window go. {hold:true}: asking Quentin (the wait grows to 5 min),
+    // no argument: saved, let the window go. {hold:true}: asking the user (the wait grows to 5 min),
     // then {quit:true} to quit or {cancel:true} to keep Mia open (a job is running).
     // {now:true} — with {quit:true}, or alone while Mia waits for a LoRA training to write its checkpoint —
     // quits without waiting: the training tool is stopped at once.

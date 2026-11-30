@@ -2,10 +2,10 @@
  * Mia — the assistant at work on the board (SPEC §13).
  *
  * The main process relays the assistant's calls (`bridge:call`, from electron/bridge.js); this module
- * runs them through the very same API as Quentin's clicks (window.__mia.app / editor), so every action
+ * runs them through the very same API as the user’s clicks (window.__mia.app / editor), so every action
  * lands in the undo history, saves like any other, and the blocks arrive with their usual fade.
  *
- * What Quentin sees:
+ * What the user sees:
  *  - a presence cursor, Figma-like: an arrow and a label with the assistant's name, one neutral tone,
  *    no glow; it glides (300 ms, ease-out) to the block it places, the ports it wires, the setting it
  *    changes, and fades after 4 s of quiet;
@@ -21,7 +21,7 @@
  * mountPresence() is called once by app.js (D). Errors go back to the assistant as readable sentences.
  *
  * Projects and boards (SPEC §18): what the code calls a project (p_…, mia.projects.*) is a « planche »
- * (board) for Quentin and for the assistant; a « projet » is a folder of boards (f_…, mia.folders.*).
+ * (board) for the user and for the assistant; a « projet » is a folder of boards (f_…, mia.folders.*).
  * create_project files the new board into a project (created when missing), open_project understands
  * « Projet / Planche », create_folder makes a project. Without mia.folders (an older preload) the rest
  * works as before and only the folder options fail, with a sentence that says why.
@@ -644,7 +644,7 @@ function matchBoard(boards, q) {
   return part.length === 1 ? { hit: part[0], many: [] } : { hit: null, many: part };
 }
 
-/** The board of a project Quentin (or the assistant) used last. */
+/** The board of a project the user (or the assistant) used last. */
 function latestBoard(boards) {
   return boards.slice().sort((a, b) => (Number(b.opened) || 0) - (Number(a.opened) || 0) || (Number(b.updated) || 0) - (Number(a.updated) || 0))[0] || null;
 }
@@ -2197,6 +2197,9 @@ const METHODS = {
     // un seul « Générer », comme à l'écran : les réglages du bloc tels quels (le mode final) ; l'aperçu (petite
     // définition, plus court) reste possible quand l'assistant le demande
     if (Array.isArray(def.modes) && def.modes.length) {
+      // « Rendu : Esquisse » sur le bloc : sans mode demandé, l'assistant lance ce que le bouton lancerait
+      const Rd = mode ? null : await getRuns();
+      if (!mode && def.modes.includes('preview') && safe(() => Rd.wantsDraft?.(n.id))) mode = 'preview';
       if (!mode) mode = def.modes.includes('final') ? 'final' : def.modes[0];
       else if (!def.modes.includes(mode)) fail('badMode', { mode, list: def.modes.join(', ') });
     } else mode = null;
@@ -2362,7 +2365,7 @@ const METHODS = {
       if (p.kind) patch.kind = p.kind;
       if (str(p.trigger)) patch.trigger = str(p.trigger);
     }
-    showTraining(id, by);                    // Quentin watches the draft fill up
+    showTraining(id, by);                    // the user watches the draft fill up
     if (p.length) patch.length = p.length;
     if (p.steps != null) patch.steps = p.steps;
     const adv = p.advanced && typeof p.advanced === 'object' ? p.advanced : {};
@@ -2508,7 +2511,7 @@ function trainOk(r) {
   throw e;
 }
 
-/** Who signs a draft, a caption, a note: the assistant's name — never « user », which is Quentin's own mark. */
+/** Who signs a draft, a caption, a note: the assistant's name — never « user », which is the user’s own mark. */
 function signer(A) {
   const name = String(A?.name || '').trim().slice(0, 40);
   return !name || name.toLowerCase() === 'user' ? 'Assistant' : name;

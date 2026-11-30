@@ -142,7 +142,7 @@ def buckets_of(s: C.Session) -> list[list[int]]:
 
 
 def build_config(s: C.Session, models_dir: str | None) -> dict:
-    """config.yaml = the proven run (essais\\rosa_ltx25_essai20.yaml) with the values of train.json."""
+    """config.yaml = the proven run (essais\\jade_ltx25_essai20.yaml) with the values of train.json."""
     weights, _missing = s.weights(models_dir)
     sample = s.base.get("sample") or {}
     buckets = buckets_of(s)

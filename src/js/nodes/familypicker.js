@@ -2,7 +2,7 @@
 // Carte en tête du bloc : la pastille du fabricant (sa couleur) et le nom de la
 // famille (« MiniMax H3 », « Seedance 2.5 »), puis ce qu'elle sait faire en mots
 // courts (« TEXTE · IMAGE · RÉFÉRENCES »). Au clic, un panneau (refait le 28/10,
-// demande de Quentin : favoris, couleur, navigation) :
+// demande de l’utilisateur : favoris, couleur, navigation) :
 // - en haut, la recherche, puis ce qu'on veut faire (Vidéo, Image, Animer,
 //   Références…) en puces qui filtrent ;
 // - à gauche, où chercher : Tout, Favoris, Récents, Sur ce PC, En ligne ;
@@ -19,7 +19,7 @@
 
 import { t, tl } from '../i18n.js';
 import { icon } from '../icons.js';
-import { el, fmtGB } from '../util.js';
+import { el } from '../util.js';
 import { on, emit } from '../bus.js';
 import { state } from '../state.js';
 import { tip } from '../ui/tooltip.js';
@@ -31,7 +31,7 @@ import { localCatalog, cloudCatalog, variantOf } from './profiles.js';
 import { ghostOut } from '../ui/motion.js';
 import { familyOf, localKeyOf, findModel, localModelFor } from './route.js';
 import { needGB } from './memory.js';
-import { modelName, memText, memTip, machineTotal, isTooBig, partNoteOf, blockedWhy } from './modelpicker.js';
+import { modelName, memTip, machineTotal, isTooBig, partNoteOf, blockedWhy, resolveModel, modelChips } from './modelpicker.js';
 
 strings({
   'node.fam.local': 'Sur ce PC',
@@ -69,6 +69,8 @@ strings({
   'node.fam.videoOnline': 'En ligne · vidéo',
   'node.fam.imageOnline': 'En ligne · image',
   'node.fam.keys': '↑ ↓ pour parcourir · Entrée pour choisir · Échap pour fermer',
+  'node.fam.versions': 'Autres versions',
+  'node.fam.best': 'Conseillée',
   'node.fam.w.text': 'Texte',
   'node.fam.w.image': 'Animer',
   'node.fam.w.refs': 'Références',
@@ -119,6 +121,8 @@ strings({
   'node.fam.videoOnline': 'Online · video',
   'node.fam.imageOnline': 'Online · image',
   'node.fam.keys': '↑ ↓ to browse · Enter to choose · Esc to close',
+  'node.fam.versions': 'Other versions',
+  'node.fam.best': 'Recommended',
   'node.fam.w.text': 'Text',
   'node.fam.w.image': 'Animate',
   'node.fam.w.refs': 'References',
@@ -153,7 +157,7 @@ export function familyWords(def) {
 
 /**
  * La couleur d'un fabricant (sa pastille) : elle dit d'où vient un modèle d'un coup d'œil, à petite dose (la pastille
- * seule, teinte sourde). Demande de Quentin du 28/10 (« amener de la couleur ») ; jusque-là, tout était gris.
+ * seule, teinte sourde). Demande de l’utilisateur du 28/10 (« amener de la couleur ») ; jusque-là, tout était gris.
  */
 const MAKER_HUE = [
   [/lightricks/i, '#8f7cf7'], [/minimax|hailuo/i, '#f06b93'], [/kling/i, '#3cc28f'], [/bytedance/i, '#5fb4c9'],
@@ -225,13 +229,27 @@ const nb = (w) => (String(w).length > 16 ? String(w) : String(w).replace(/ /g, '
 const markOfDef = (def) => def.mark || String(def.maker || def.name || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
 const markEl = (def, size = '') => el('span', { class: `mp-mark${size ? ` ${size}` : ''}`, style: `--mk:${makerColor(def)}`, 'aria-hidden': 'true' }, markOfDef(def));
 
+/** Ce que font les blocs de tâche (Animer une image, Vidéo guidée…) : les capacités que le grand menu sait filtrer. */
+export const TASK_CAPS = ['image-to-video', 'text-to-video', '3d-to-real', 'guided-video', 'reference-to-video',
+  'character-performance', 'image-edit', 'text-to-image'];
+
 /**
+ * `task` (27/11/2026, « un seul menu partout ») : le même menu dans un bloc de tâche. Il ne montre que les familles du
+ * PC qui savent faire le bloc (`param.caps`), avec « Choisir pour moi » en tête. La valeur gardée reste celle des
+ * blocs de tâche — "auto" ou l'id d'un modèle — : choisir une famille garde l'id de sa version conseillée.
+ *
  * Sélecteur de famille d'un bloc Modèle. opts : { param, value, onChange(v), model?() → le modèle du PC qui fera ce
  * que demandent les fils du bloc : sa version et sa mémoire se lisent sur la carte }.
  * Retour : élément avec .setValue(v), .refresh(), .setDisabled(b, why?), .destroy()
  */
-export function familyPicker({ param, value, onChange, model }) {
-  let current = value ?? param.default ?? 'fam:ltx';
+export function familyPicker({ param, value, onChange, model, task = false }) {
+  const DEF = task ? 'auto' : 'fam:ltx';
+  let current = value ?? param.default ?? DEF;
+  const taskCaps = task ? (param.caps || []) : [];
+  const hasCap = (m) => (m.caps || []).some((c) => taskCaps.includes(c));
+  const isAuto = () => task && (current === 'auto' || current == null || current === '');
+  /** La version qu'une famille donne à un bloc de tâche : la conseillée, sinon la première qui sait faire le bloc. */
+  const pickOf = (f) => { const a = (f.able || []).filter(hasCap); return (a.find((m) => m.version && m.version.recommended) || a[0] || {}).id || null; };
   let disabled = false;
   let disabledWhy = '';
   let linked = null;                          // compte Higgsfield relié ? (demandé à l'ouverture)
@@ -245,7 +263,11 @@ export function familyPicker({ param, value, onChange, model }) {
     el('span', { class: 'mp-chev', html: icon('chevron', 12) }));
   const root = el('div', { class: 'mp mp-lead mp-famcard' }, trigger);
 
-  const famNow = () => familyOf(current, localCatalog(), cloudCatalog(), state.inventory);
+  const famNow = () => {
+    let v = current;
+    if (isAuto()) { const m = typeof model === 'function' ? model() : null; if (!m) return null; v = m.id; }
+    return familyOf(v, localCatalog(), cloudCatalog(), state.inventory);
+  };
   /** La famille d'une valeur (une variante du PC compte pour sa famille) : sa clé de favori. */
   const famKeyOf = (v) => {
     if (String(v).startsWith('hf:') || String(v).startsWith('fam:')) return String(v);
@@ -268,12 +290,12 @@ export function familyPicker({ param, value, onChange, model }) {
   function paint() {
     const fam = famNow();
     if (!fam) {
-      txt.textContent = t('node.fam.unknown');
+      txt.textContent = isAuto() ? t('node.model.pickForMe') : t('node.fam.unknown');
       mark.textContent = '·';
       mark.style.removeProperty('--mk');
       chips.textContent = '';
       where.hidden = true;
-      trigger.classList.add('warn');
+      trigger.classList.toggle('warn', !isAuto());
       return;
     }
     const stop = blockedOf(fam);
@@ -286,12 +308,14 @@ export function familyPicker({ param, value, onChange, model }) {
     // la version qui calculera et la mémoire qu'elle prendra ici (« PLEINE · ≈ 71 GO »), puis ce que la famille sait
     // faire ; une variante reconnue mais pas proposée : sa version et la raison, en alerte
     const m = stop || shownModel(fam);
-    const v = m ? variantOf(m)?.tag : '';
-    const lead = stop ? [v, t('node.model.blockedNote')] : [v, m ? memText(m) : '', ...words];
+    const v = m && (stop || (m.version && !m.version.recommended)) ? variantOf(m)?.tag : '';
+    // dans un bloc de tâche : les limites utiles au bloc (« 10 S · 1080P · SON »), pas la liste de ce que la famille sait faire
+    const lead = stop ? [v, t('node.model.blockedNote')]
+      : [v, m && isTooBig(m) ? t('node.model.tooBig') : '', ...(task ? (m ? modelChips(m, param, { short: true }) : []) : words)];
     // espaces insécables dans chaque mot et devant « · » : « 3D → réel » ne se coupe plus en « 3D → » / « RÉEL »
     chips.textContent = lead.filter(Boolean).map(nb).join('\u00a0· ');
-    where.hidden = fam.provider === 'local';
-    where.textContent = t('node.fam.online');
+    where.hidden = task ? !isAuto() : fam.provider === 'local';
+    where.textContent = task ? t('node.model.chip.auto') : t('node.fam.online');
   }
   // au survol : où il calcule, son nom, à quoi il sert, ce qu'il sait faire (infobulle riche)
   tip(trigger, () => {
@@ -324,7 +348,7 @@ export function familyPicker({ param, value, onChange, model }) {
     closePop();
     // récents : les cinq dernières familles choisies, la plus récente d'abord
     const key = famKeyOf(v);
-    const rec = [key, ...recentList().filter((k) => k !== key)].slice(0, 5);
+    const rec = v === 'auto' ? recentList() : [key, ...recentList().filter((k) => k !== key)].slice(0, 5);
     if (rec.join() !== recentList().join()) setPrefs({ recentModels: rec }).catch?.(() => {});
     if (v === current) return;
     current = v;
@@ -334,10 +358,17 @@ export function familyPicker({ param, value, onChange, model }) {
 
   function open() {
     closePop();
-    const fams = allFamilies();
+    // bloc de tâche : seulement les familles du PC qui savent faire le bloc ; leurs versions aussi
+    const fams = allFamilies().filter((f) => !task || (!f.cloud && (f.def.workflows || []).some((w) => taskCaps.includes(w.cap))))
+      .map((f) => {
+        if (!task) return f;
+        const pick = pickOf(f);
+        return { ...f, pick, installed: f.installed && !!pick, variants: f.variants.filter(hasCap), blocked: [] };
+      });
     // où chercher (colonne de gauche) et ce qu'on veut faire (puces) ; les dernières vues retenues pour la session
     const view = { scope: openView.scope, kind: null, task: null };
     if (view.scope === 'favs' && !favList().length) view.scope = 'all';
+    if (task && view.scope === 'cloud') view.scope = 'all';
 
     const search = el('input', { class: 'mp-search-in', type: 'text', spellcheck: 'false', autocomplete: 'off', placeholder: t('node.fam.search') });
     const head = el('div', { class: 'fp-head' },
@@ -359,6 +390,7 @@ export function familyPicker({ param, value, onChange, model }) {
     addChip(t('node.fam.image'), () => view.kind === 'image', () => { view.kind = view.kind === 'image' ? null : 'image'; }, ' fp-kind');
     chipRow.append(el('span', { class: 'fp-chip-sep', 'aria-hidden': 'true' }));
     for (const k of taskKeys) addChip(t(`node.fam.w.${k}`), () => view.task === k, () => { view.task = view.task === k ? null : k; });
+    if (task) chipRow.hidden = true;                 // déjà filtré sur ce que fait le bloc
     head.append(chipRow);
 
     const nav = el('div', { class: 'fp-nav', role: 'tablist' });
@@ -367,7 +399,9 @@ export function familyPicker({ param, value, onChange, model }) {
     const pop = el('div', { class: 'mp-pop fp' }, head, el('div', { class: 'fp-body' }, nav, list), detail);
 
     const matches = (f, q) => (!q || f.hay.includes(q)) && (!view.kind || f.kind === view.kind) && (!view.task || f.keys.includes(view.task));
-    const isSel = (f) => current === f.fam || famKeyOf(current) === f.fam;
+    const isSel = (f) => !isAuto() && (current === f.fam || famKeyOf(current) === f.fam);
+    // bloc de tâche : la version conseillée EST le choix de la famille (sa ligne ne se coche pas à part)
+    const ownRow = (f, m, cur) => m.id === cur && !(task && m.id === f.pick);
 
     function renderNav(q) {
       nav.replaceChildren();
@@ -379,7 +413,7 @@ export function familyPicker({ param, value, onChange, model }) {
         ['local', t('node.fam.local'), count((f) => !f.cloud), 'gpu'],
         ['cloud', t('node.fam.cloud'), count((f) => f.cloud), 'globe'],
       ];
-      for (const [id, label, n, ico] of items) {
+      for (const [id, label, n, ico] of items.filter(([k]) => !(task && k === 'cloud'))) {
         const b = el('button', { class: `fp-nav-it${view.scope === id ? ' on' : ''}`, type: 'button', role: 'tab', 'aria-selected': String(view.scope === id) },
           el('span', { class: 'fp-nav-ico', html: icon(ico, 14) }), el('span', { class: 'fp-nav-lbl' }, label), el('span', { class: 'fp-nav-n' }, String(n)));
         b.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -391,10 +425,10 @@ export function familyPicker({ param, value, onChange, model }) {
     function row(f, { variant = null } = {}) {
       // une variante reconnue mais pas proposée (le modèle complet) : montrée grisée avec sa raison, jamais choisissable
       const stop = !!(variant && variant.blocked);
-      const v = variant ? (stop ? null : variant.id) : (f.installed ? f.fam : null);
+      const v = variant ? (stop ? null : variant.id) : (f.installed ? (task ? f.pick : f.fam) : null);
       // la valeur gardée peut être l'id d'avant un déménagement du dossier du moteur : comparée par son id d'aujourd'hui
       const cur = findModel(state.inventory, current)?.id || current;
-      const sel = variant ? cur === variant.id : (isSel(f) && !f.variants.some((m) => m.id === cur));
+      const sel = variant ? ownRow(f, variant, cur) : (isSel(f) && !f.variants.some((m) => ownRow(f, m, cur)));
       const fav = favList().includes(f.fam);
       const r = el('div', { class: `fp-row${sel ? ' sel' : ''}${!f.installed || stop ? ' greyed' : ''}${variant ? ' fp-variant' : ''}`, role: 'option',
         'aria-selected': String(sel), 'aria-disabled': stop ? 'true' : null });
@@ -408,10 +442,11 @@ export function familyPicker({ param, value, onChange, model }) {
         // nom = la version (« Pleine ») ; à droite, la mémoire qu'elle prendra ici, « Trop lourd » si elle dépasse la machine
         const vv = variantOf(variant);
         const big = isTooBig(variant);
-        r.append(el('span', { class: 'fp-name' }, vv?.tag || modelName(variant)),
+        // la mémoire ne se dit que quand elle bloque (le chiffre reste dans la fiche du modèle, en bibliothèque)
+        r.append(...[el('span', { class: 'fp-name' }, vv?.tag || modelName(variant)),
+          variant.version && variant.version.recommended ? el('span', { class: 'mp-badge fp-best' }, t('node.fam.best')) : null,
           el('span', { class: 'fp-meta' }, [vv?.desc, partNoteOf(variant)].filter(Boolean).join(' ')),
-          el('span', { class: `fp-side${big ? ' over' : ''}` },
-            big ? t('node.model.tooBig') : (memText(variant) || (variant.sizeGB ? fmtGB(variant.sizeGB) : ''))));
+          el('span', { class: `fp-side${big ? ' over' : ''}` }, big ? t('node.model.tooBig') : '')].filter(Boolean));
       } else {
         const side = el('span', { class: 'fp-side' });
         if (f.cloud) {
@@ -447,6 +482,7 @@ export function familyPicker({ param, value, onChange, model }) {
       return r;
     }
 
+    const versOpen = new Set();      // familles dont « Autres versions » est déplié (le temps du panneau)
     const group = (label, extra = null) => el('div', { class: 'fp-group' }, label, extra);
     function section(label, items, { banner = null, variants = false } = {}) {
       if (!items.length && !banner) return 0;
@@ -454,10 +490,26 @@ export function familyPicker({ param, value, onChange, model }) {
       if (banner) list.append(banner);
       for (const f of items) {
         list.append(row(f));
-        // les variantes d'une famille du PC (LTX Standard / Rapide), sous elle (dans « Sur ce PC » seulement)
-        if (variants) for (const m of f.variants) list.append(row(f, { variant: m }));
-        // puis ce que Mia reconnaît sans le proposer (le modèle complet, non distillé), grisé avec sa raison
-        if (variants) for (const m of f.blocked || []) list.append(row(f, { variant: m }));
+        // les versions d'une famille du PC, repliées sous elle (dans « Sur ce PC » seulement) : choisir la famille
+        // suffit, Mia prend la conseillée. « Autres versions » les déplie ; elles restent dépliées si l'une est choisie.
+        if (!variants || !f.variants.length) continue;
+        const cur = findModel(state.inventory, current)?.id || current;
+        const open = versOpen.has(f.fam) || f.variants.some((m) => ownRow(f, m, cur));
+        const more = el('button', { class: `fp-more${open ? ' open' : ''}`, type: 'button', 'aria-expanded': String(open) },
+          el('span', {}, t('node.fam.versions')), el('span', { class: 'fp-more-chev', html: icon('chevron-right', 12) }));
+        more.addEventListener('pointerdown', (e) => e.stopPropagation());
+        more.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (versOpen.has(f.fam)) versOpen.delete(f.fam); else versOpen.add(f.fam);
+          renderAll({ keepScroll: true });
+        });
+        list.append(more);
+        if (!open) continue;
+        // la conseillée d'abord, puis les autres de la plus légère à la plus lourde
+        const best = (m) => (m.version && m.version.recommended ? 0 : 1);
+        for (const m of [...f.variants].sort((a, b) => best(a) - best(b))) list.append(row(f, { variant: m }));
+        // ce que Mia reconnaît sans le proposer (le modèle complet, non distillé) ne se montre plus ici (27/11/2026 :
+        // une ligne grisée qu'on ne peut pas choisir) : il reste dans la bibliothèque des modèles, avec sa raison
       }
       return items.length;
     }
@@ -473,8 +525,25 @@ export function familyPicker({ param, value, onChange, model }) {
       return null;                              // relié : rien à dire de plus (le prix est sur chaque ligne)
     }
 
+    /** « Choisir pour moi » (bloc de tâche) : Mia prend le meilleur modèle installé pour ce bloc, et dit lequel. */
+    function autoRow() {
+      const m = resolveModel(param, 'auto');
+      const sel = isAuto();
+      const r = el('div', { class: `fp-row fp-autorow${sel ? ' sel' : ''}`, role: 'option', 'aria-selected': String(sel) },
+        el('span', { class: 'mp-mark', 'aria-hidden': 'true' }, '·'),
+        el('span', { class: 'fp-main' },
+          el('span', { class: 'fp-line' }, el('span', { class: 'fp-name' }, t('node.model.pickForMe'))),
+          el('span', { class: 'fp-words fp-autosub' }, m ? t('node.model.pickForMeSub', { name: modelName(m) }) : t('node.model.pickForMeNone'))),
+        el('span', { class: 'fp-check', html: sel ? icon('check', 13) : '' }));
+      r._fam = null;
+      r.dataset.value = 'auto';
+      r.addEventListener('click', (e) => { e.stopPropagation(); choose('auto'); });
+      return r;
+    }
+
     function renderList(q) {
       list.replaceChildren();
+      if (task && !q && view.scope !== 'favs') list.append(autoRow());
       const shown = fams.filter((f) => matches(f, q));
       const favs = favList();
       const byFav = (f) => favs.includes(f.fam);
@@ -629,7 +698,7 @@ export function familyPicker({ param, value, onChange, model }) {
 
   const offs = [on('models:updated', paint), on('profiles:ready', paint)];
   paint();
-  root.setValue = (v) => { current = v ?? param.default ?? 'fam:ltx'; paint(); };
+  root.setValue = (v) => { current = v ?? param.default ?? DEF; paint(); };
   root.refresh = paint;
   root.setDisabled = (b, why = '') => {
     disabled = !!b;

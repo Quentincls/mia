@@ -20,7 +20,7 @@
  *   - a file is empty (a stray « 1 » once was), except __init__.py and .gitkeep;
  *   - a text file holds this PC's home folder (C:\Users\<name>…): a package goes to other people.
  * Notes (without failing) what luts/previews holds: thumbnails rendered from a neutral synthetic scene (an empty room),
- * none of Quentin's own frames.
+ * none of the user’s own frames.
  *
  * Read only, no dependency, no network. A line that must keep a personal path says so with « privacy-audit: ok ».
  */
@@ -175,7 +175,7 @@ function checkPrivacy(files) {
     if (hits.length) fail(`${f} : chemin personnel (dossier de ${user}) ligne${hits.length > 1 ? 's' : ''} ${hits.slice(0, 6).join(', ')}${hits.length > 6 ? '…' : ''}`);
   }
   const frames = files.filter((p) => /^luts\/previews\/.+\.(jpe?g|png|webp)$/i.test(p));
-  if (frames.length) info(`luts/previews : ${frames.length} vignettes rendues sur une scène neutre (une pièce vide de synthèse), aucune image de Quentin`);
+  if (frames.length) info(`luts/previews : ${frames.length} vignettes rendues sur une scène neutre (une pièce vide de synthèse), aucune image de l’utilisateur`);
 }
 
 function runChecks() {

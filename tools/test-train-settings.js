@@ -183,7 +183,7 @@ function absentDrive() {
     check('réglage « Dossier des entraînements » suivi par train:options', o.folders.root === ROOT && o.disk.root === ROOT, o.folders);
     await T.invoke('list');
     check('… lister ne crée pas le dossier', !fs.existsSync(ROOT));
-    const d = await T.invoke('create', { name: 'Rosa', base: 'ltx25', kind: 'character', trigger: 'rsa woman' });
+    const d = await T.invoke('create', { name: 'Jade', base: 'ltx25', kind: 'character', trigger: 'jde woman' });
     check('un brouillon : son dossier est créé dans le dossier choisi', d && d.id && fs.existsSync(path.join(ROOT, d.id, 'train.json')), d);
     check('… et nulle part ailleurs (ni à côté du moteur, ni dans les données de Mia)', !fs.existsSync(path.join(BESIDE, 'mia')) && !fs.existsSync(path.join(UD2, 'training')));
 
@@ -195,7 +195,7 @@ function absentDrive() {
     o = await T.invoke('options');
     check('… l’ancien dossier est dans `folders.roots`, le nouveau en tête', o.folders.roots[0] === ROOT2 && o.folders.roots.includes(ROOT), o.folders.roots);
     check('… rien n’a été déplacé ni créé dans le nouveau', fs.existsSync(path.join(ROOT, d.id, 'train.json')) && !fs.existsSync(ROOT2));
-    const d2 = await T.invoke('create', { name: 'Aida', base: 'ltx25', kind: 'place', trigger: 'aida place' });
+    const d2 = await T.invoke('create', { name: 'Zoe', base: 'ltx25', kind: 'place', trigger: 'zoe place' });
     check('… le brouillon suivant va dans le nouveau', d2 && fs.existsSync(path.join(ROOT2, d2.id, 'train.json')), d2);
 
     // une instance de test (MIA_TRAIN_FAKE=1) garde les siens dans ses données, quels que soient les réglages

@@ -17,7 +17,7 @@ const TXT = {
   model: { fr: 'Qwen Image Edit 2511', en: 'Qwen Image Edit 2511' },
   noPrompt: { fr: 'Écris la consigne de retouche (en anglais, de préférence).', en: 'Write the edit prompt (English works best).' },
   fast: { fr: 'Rapide : 4 étapes.', en: 'Fast: 4 steps.' },
-  quality: { fr: 'Qualité : 40 étapes.', en: 'Quality: 40 steps.' },
+  quality: { fr: 'Rendu normal : 40 étapes.', en: 'Normal render: 40 steps.' },
   size: { fr: 'Taille de travail {w} × {h}.', en: 'Working size {w} × {h}.' },
   ref: { fr: 'Image d’appui utilisée.', en: 'Helper image used.' },
   refs: { fr: '{n} images d’appui utilisées (images 2 à {last}).', en: '{n} helper images used (images 2 to {last}).' },

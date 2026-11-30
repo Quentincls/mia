@@ -1,6 +1,6 @@
 'use strict';
 // Banc de la règle « que fait le bloc Modèle ? » (src/js/nodes/route.js, lue aussi par le moteur) sur les familles du
-// PC et quelques familles en ligne : ce que Quentin branche → la façon de faire retenue, ce qui manque, ce qui est
+// PC et quelques familles en ligne : ce que l’utilisateur branche → la façon de faire retenue, ce qui manque, ce qui est
 // ignoré, le choix proposé. Sans GPU ni Mia : node tools/test-route.js
 // Cas tirés de l'audit du 25/10 (une entrée d'appoint seule ne fait plus partir du texte en silence, une entrée
 // principale n'est plus jetée pour une entrée d'appoint, rien de branché = pas de choix…).

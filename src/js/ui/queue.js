@@ -1,5 +1,5 @@
 // ── File d'attente des calculs (#queue) et puce GPU de la barre de titre ──
-// Quentin ne veut plus demander « on en est où » : chaque calcul se voit,
+// l’utilisateur ne veut plus demander « on en est où » : chaque calcul se voit,
 // avec son heure de fin prévue (« fin vers 20 h 45 », usage.md §2). La file
 // est une pastille discrète en bas à droite (« 2 calculs · fin vers 20 h 45 »)
 // qui s'ouvre en liste ; elle disparaît quand rien ne tourne.
@@ -354,7 +354,7 @@ function setTrainBar(bar, fill, m) {
   if (fill.style.transform !== tf) fill.style.transform = tf;
 }
 
-/** La rangée « Entraînement LoRA · Rosa » : clic = l'écran de l'entraînement ; la croix = « Arrêter… ». */
+/** La rangée « Entraînement LoRA · Jade » : clic = l'écran de l'entraînement ; la croix = « Arrêter… ». */
 function trainRowEl() {
   let s = null;
   const label = el('div', { class: 'q-label' });
@@ -425,7 +425,7 @@ function renderQueue(jobs) {
   const n = active.length + (trOn ? 1 : 0);
   let sumName, sumState;
   if (tr && !active.length) {
-    // l'entraînement seul (ou qui vient de finir) : « LoRA · Rosa · 49 % · fin vers 3 h 40 »
+    // l'entraînement seul (ou qui vient de finir) : « LoRA · Jade · 49 % · fin vers 3 h 40 »
     const p = QT.trainPill(L2(), tr, trainBases);
     sumName = p.name;
     sumState = p.state;
@@ -516,7 +516,7 @@ function jobRow(j0) {
         j.mode === 'preview' ? t('queue.preview') : '',
         board,
       ].filter(Boolean).join(' · ');
-      // entraînement de LoRA (SPEC §8.7) : « À côté de l’entraînement « Plumo » » pendant le calcul, ou ce qui le
+      // entraînement de LoRA (SPEC §8.7) : « À côté de l’entraînement « Pipo » » pendant le calcul, ou ce qui le
       // retient (« Attend la fin de l’entraînement… : il faut ≈ 40 Go… ») à la place de la planche, entière au survol
       const st0 = { kind: j.state === 'running' ? 'running' : j.state, beside: j.beside, trainWait: j.trainWait, message: j.message };
       const why = runs.besideText(st0) || (j.state === 'queued' ? runs.trainWaitText(st0) : '');
@@ -525,7 +525,7 @@ function jobRow(j0) {
       const short = j.state === 'queued' ? QT.waitLine(j, why) : '';
       const line2 = short || why || s;
       if (sub.textContent !== line2) sub.textContent = line2;
-      // « À côté de l’entraînement « Plumo » » d'un calcul qui tourne : deux lignes aussi (l'état « 3 % · FIN VERS … » est large)
+      // « À côté de l’entraînement « Pipo » » d'un calcul qui tourne : deux lignes aussi (l'état « 3 % · FIN VERS … » est large)
       sub.classList.toggle('is-why', !!short || (j.state === 'running' && !!why));
       if (stEl.textContent !== d.text) stEl.textContent = d.text;
       stEl.dataset.tone = d.tone;
@@ -588,7 +588,7 @@ function trainHolding(s) {
 const trainHolds = (s) => !!trainHolding(s);
 
 /**
- * Who holds the GPU: a LoRA training of this Mia first (« L’entraînement « Plumo » tient le GPU (fin vers 15 h 10) ·
+ * Who holds the GPU: a LoRA training of this Mia first (« L’entraînement « Pipo » tient le GPU (fin vers 15 h 10) ·
  * à côté : « Portrait » »: its own words, even when no lock file says so), then the lock, another program, or free.
  */
 function holderText(s) {

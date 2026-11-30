@@ -1199,7 +1199,7 @@ function partialName(p) {
 }
 const modelId = (p) => sha1(lowKey(p)).slice(0, 12);
 // « Auto » prend-il une version pleine quand la machine a la place (catalogue : autoOver / autoCaps) ? NON pour
-// l'instant. Mesure du 18/11/2026 sur RTX Spark (LTX 2.5, 960x544, 121 images, graines 42 et 43) : la version pleine
+// l'instant. Mesure du 18/11/2026 sur le PC d’essai (LTX 2.5, 960x544, 121 images, graines 42 et 43) : la version pleine
 // (bf16 + Gemma bf16) et la compacte int8 donnent la même image à l'œil (écart moyen 3,1 à 3,6 sur 255, autant que
 // deux décodages du même calcul), pour 13 s et 32 Go de plus. Le mécanisme reste (et ses bancs, tools\test-variants.js)
 // pour le jour où une version pleine apporte vraiment quelque chose : la pleine se choisit à la main.
@@ -1306,7 +1306,7 @@ function buildModels(records, bundles, ctx) {
       pathLow: p.toLowerCase(), isBundle: isB, quantClass: R.quantClass(main.quant) };
     const id = modelId(p);
     let cat = catalogFor(view);
-    // Une LoRA LTX de Quentin (personnage ou lieu), reconnue par le nom.
+    // Une LoRA LTX de l’utilisateur (personnage ou lieu), reconnue par le nom.
     let ident = null;
     if (role === 'lora' && (family === 'LTX-2.x' || main.rule === 'ltxv')) ident = R.IDENTITY.find((i) => i.test.test(view.pathLow)) || null;
     if (ident) cat = null;
@@ -1365,7 +1365,7 @@ function buildModels(records, bundles, ctx) {
       m.hidden = !!cat.hidden; m.part = cat.part || null; m.tier = cat.tier || null;
       if (cat.engine) m.engine = cat.engine;
       const ver = cat.version && R.VERSIONS[cat.version];
-      if (ver) m.version = { key: cat.version, kind: ver.kind, tag: { ...ver.tag }, desc: { ...ver.desc } };
+      if (ver) m.version = { key: cat.version, kind: ver.kind, tag: { ...ver.tag }, desc: { ...ver.desc }, ...(ver.recommended ? { recommended: true } : {}) };
       if (cat.blocked) m.blocked = { code: cat.blocked.code, note: { ...cat.blocked.note } };
       // Le même modèle dans une AUTRE précision que le fichier attendu (un MiniMax bf16 là où le catalogue décrit
       // l'int8) : le libellé le dit et la mémoire fixe du catalogue, mesurée sur le fichier attendu, ne vaut plus
@@ -1437,7 +1437,7 @@ function buildModels(records, bundles, ctx) {
   return { models, byRecord };
 }
 
-// LoRA (SPEC §12.3) : à qui ils servent (`loraFor`), leur genre, leur origine, leur nom choisi par Quentin, et
+// LoRA (SPEC §12.3) : à qui ils servent (`loraFor`), leur genre, leur origine, leur nom choisi par l’utilisateur, et
 // s'ils sont utilisables. Ceux du labo sont vus par ComfyUI tels quels ; ceux ajoutés à la main ou trouvés dans
 // ses dossiers de LoRA sont prêts aussi : ensureLora les place dans models\loras\mia au premier calcul.
 function applyLoras(models, ctx) {
@@ -1498,18 +1498,18 @@ function applyLoras(models, ctx) {
       m.loraFor = trainedFor;
       m.loraForLabel = R.baseLabel(trainedFor, false);
     }
-    // Genre : celui choisi par Quentin, sinon celui de la fiche, sinon celui du personnage reconnu, sinon deviné.
+    // Genre : celui choisi par l’utilisateur, sinon celui de la fiche, sinon celui du personnage reconnu, sinon deviné.
     m.genre = (entry && R.GENRES[entry.kind] ? entry.kind : null) || sideKind || m.genre
       || R.guessGenre(`${(entry && entry.name) || sideName} ${main.lora_title || ''} ${m.trigger || ''} ${m.file}`);
     m.loraKind = m.genre === 'character' || m.genre === 'place' ? 'identity' : 'style';
-    // Nom : celui choisi par Quentin, sinon celui de la fiche, sinon le personnage reconnu, sinon tiré du fichier.
+    // Nom : celui choisi par l’utilisateur, sinon celui de la fiche, sinon le personnage reconnu, sinon tiré du fichier.
     if (entry && entry.name) m.label = { fr: entry.name, en: entry.name };
     else if (sideName) m.label = { fr: sideName, en: sideName };
     else if (!m.identity) { const nm = R.loraNameFromFile(m.file); m.label = { fr: nm, en: nm }; }
     // Étape d'entraînement : son numéro, qu'il y ait un personnage reconnu ou non — sinon « Mara »
     // s'afficherait trois fois sans qu'on puisse les distinguer (la bibliothèque les range aussi d'après lui).
-    // Une fiche d'entraînement le dit pour toute origine (« Rosa · étape 1 000 » rangé dans models\loras\mia) ; le
-    // point final (step = steps) garde « Rosa ». Sans fiche, le numéro du nom de fichier, pour l'origine « training »
+    // Une fiche d'entraînement le dit pour toute origine (« Jade · étape 1 000 » rangé dans models\loras\mia) ; le
+    // point final (step = steps) garde « Jade ». Sans fiche, le numéro du nom de fichier, pour l'origine « training »
     // seulement (dossiers d'entraînement d'avant Mia).
     const stepOf = training ? (training.step < training.steps ? training.step : null)
       : origin === 'training' ? Number((String(m.file || '').match(/(?:^|[_\-. ])0*(\d{3,6})\.(?:safetensors|sft|ckpt|pt|pth|bin)$/i) || [])[1]) || null
@@ -1885,7 +1885,7 @@ function machineIn(fromComfy, known) {
  * Le total de mémoire de la machine que Mia retient d'une session à l'autre (<userData>\data\machine.json, SPEC §7) :
  * { comfy: { memGB, gpu, at } | null, smi: { memGB, gpu, at } | null }. les deux sont gardés ; le total retenu est le plus
  * petit des deux (sur une mémoire unifiée, ComfyUI compte en plus la RAM que Windows prête au GPU : 109,7 contre 94 Go
- * sur la RTX Spark), même ComfyUI éteint depuis : le total ne saute pas d'une valeur à l'autre selon que ComfyUI tourne. Une lecture de nvidia-smi qui nomme une AUTRE carte que la précédente efface ce
+ * sur le PC d’essai), même ComfyUI éteint depuis : le total ne saute pas d'une valeur à l'autre selon que ComfyUI tourne. Une lecture de nvidia-smi qui nomme une AUTRE carte que la précédente efface ce
  * que ComfyUI avait dit (la carte a changé). Fonction pure.
  * `reading` : { source: 'comfy' | 'smi', memGB, gpu } ou null (simple lecture).
  * → { stored (à écrire), effective: { memGB, gpu, source } | null, changed (stored diffère de ce qui était gardé) }
@@ -1910,7 +1910,7 @@ function mergeMachine(stored, reading) {
       changed = true;
     }
   }
-  // Les deux lus pour la même carte : le plus petit. Sur une mémoire unifiée (RTX Spark, 19/11/2026), ComfyUI (CUDA)
+  // Les deux lus pour la même carte : le plus petit. Sur une mémoire unifiée (PC d’essai, 19/11/2026), ComfyUI (CUDA)
   // annonce 109,7 Go = les 94 Go réservés au GPU + les ~16 Go de RAM que Windows lui prête ; nvidia-smi dit 94, le réglage
   // de NVIDIA. Ce qui déborde des 94 Go est pris sur la RAM : le total honnête est celui de nvidia-smi.
   const src2 = next.comfy && next.smi && next.smi.memGB < next.comfy.memGB ? 'smi' : (next.comfy ? 'comfy' : 'smi');

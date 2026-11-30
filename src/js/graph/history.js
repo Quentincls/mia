@@ -90,7 +90,7 @@ export class History {
 
   /**
    * Réécrit tous les instantanés (passés, futurs, en cours) : un changement
-   * « système » qui n'est pas un geste de Quentin (proxy vidéo arrivé en tâche de
+   * « système » qui n'est pas un geste de l’utilisateur (proxy vidéo arrivé en tâche de
    * fond) ne doit pas être défait par un Ctrl+Z ultérieur. `fn(content)` modifie
    * le contenu sur place.
    */

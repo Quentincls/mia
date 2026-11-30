@@ -5,7 +5,7 @@
 //   - up to 9 reference images (ref_image_0…8 = « Image 1…9 », in wire order), 3 reference videos
 //     (ref_video_0…2 = « Vidéo 1…3 ») resampled to 24 fps, 2 to 15 s, with their sound, and 3 reference sounds
 //     (ref_audio_0…2 = « Son 1…3 », 15 s at most; « à essayer » until checked at the lab);
-//   - Quentin writes « Image 2 », « Vidéo 1 », « Son 1 » (FR or EN, any case): Mia turns them into <Picture 2>,
+//   - the user writes « Image 2 », « Vidéo 1 », « Son 1 » (FR or EN, any case): Mia turns them into <Picture 2>,
 //     <Video 1>, <Audio k>. The model numbers every sound together, video soundtracks first (<Audio 1> is the sound
 //     of Vidéo 1 when it has one), so « Son 1 » is shifted past them;
 //   - 24 fps, length 17k+5, sizes on the 32-px grid, 720p at most.
@@ -78,7 +78,7 @@ const list = (v) => (Array.isArray(v) ? v : (v ? [v] : [])).filter((r) => r && r
  * « Image 2 » / « image n°2 » / "Picture 2" -> <Picture 2>, « Vidéo 1 » / "video 1" -> <Video 1>, « Son 1 » /
  * "sound 1" / "audio 1" -> <Audio 1 + soundShift> (any case; `soundShift` = reference videos that bring their sound).
  * Already-written tags (<Picture 1>) are left alone. Returns { text, images, videos, sounds } (Sets of cited numbers,
- * sounds as Quentin counts them).
+ * sounds as the user counts them).
  */
 function tagPrompt(prompt, soundShift = 0) {
   const images = new Set();

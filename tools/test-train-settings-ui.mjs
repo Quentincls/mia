@@ -172,14 +172,14 @@ const W = {
     test: /^Instance de test : ses entraînements restent dans ses propres données\. · [\d\s,]+ Go libres$/,
     fake: 'Faux outil (test) : prêt · 1.0.0', ltxOk: 'LTX : prêt · ltx-trainer 1.6.2', aitkOk: 'Qwen / Flux : prêt · pas encore essayé sur cette machine',
     ltx17: 'LTX : version 1.7.0 non validée', ltxMissing: 'LTX : introuvable', aitkMissing: 'Qwen / Flux : introuvable', isDefault: 'Emplacement par défaut',
-    inProjects: /ne peut pas être dans le dossier des projets/, badPath: /n’est pas un chemin de dossier complet/, busy: /^Un entraînement est en cours \(Rosa\) : le dossier ne peut pas changer\.$/
+    inProjects: /ne peut pas être dans le dossier des projets/, badPath: /n’est pas un chemin de dossier complet/, busy: /^Un entraînement est en cours \(Jade\) : le dossier ne peut pas changer\.$/
   },
   en: {
     sec: 'Training', root: 'Trainings folder', tools: 'Training tools', def: 'Default', browse: 'Browse…',
     test: /^Test instance: its trainings stay in its own data folder\. · [\d.,]+ GB free$/,
     fake: 'Fake tool (test): ready · 1.0.0', ltxOk: 'LTX: ready · ltx-trainer 1.6.2', aitkOk: 'Qwen / Flux: ready · not tried on this machine yet',
     ltx17: 'LTX: version 1.7.0 not validated', ltxMissing: 'LTX: not found', aitkMissing: 'Qwen / Flux: not found', isDefault: 'Default place',
-    inProjects: /cannot be inside the projects folder/, badPath: /is not a full folder path/, busy: /^A training is running \(Rosa\): the folder cannot change\.$/
+    inProjects: /cannot be inside the projects folder/, badPath: /is not a full folder path/, busy: /^A training is running \(Jade\): the folder cannot change\.$/
   }
 };
 
@@ -258,7 +258,7 @@ try {
   fs.mkdirSync(set, { recursive: true });
   for (let k = 1; k <= 12; k++) { fs.writeFileSync(path.join(set, `img_${k}.png`), png(96, 96, k)); fs.writeFileSync(path.join(set, `img_${k}.txt`), `a portrait, number ${k}`); }
   const T = (call) => ev(`window.mia.train.${call}`);
-  const r = await T(`create(${J({ name: 'Rosa', base: 'fake', kind: 'character', trigger: 'rsa woman', fake: { msPerStep: 30, encodeMs: 50, loadMs: 50 } })})`);
+  const r = await T(`create(${J({ name: 'Jade', base: 'fake', kind: 'character', trigger: 'jde woman', fake: { msPerStep: 30, encodeMs: 50, loadMs: 50 } })})`);
   await T(`update(${J(r.id)}, ${J({ steps: 100000, settings: { saveEvery: 1000, sampleEvery: 0 } })})`);
   await T(`addImages(${J(r.id)}, ${J([set])})`);
   await until(`window.mia.train.get(${J(r.id)}).then((s) => !s.importing)`, 60000);

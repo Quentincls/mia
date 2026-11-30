@@ -1,6 +1,6 @@
 /* Mia — the assistants at work (SPEC §13): presence cursors, mia_say bubbles, title bar pill.
    One assistant alone: one neutral tone (light on the dark theme, dark on the light one). Several at once
-   (SPEC §13.5, asked by Quentin on 17/11/2026): one flat colour each. No glow, no gradient. */
+   (SPEC §13.5, asked by the user on 17/11/2026): one flat colour each. No glow, no gradient. */
 
 /* ── the cursor ───────────────────────────────────────────────────────── */
 .pr-cursor {

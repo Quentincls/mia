@@ -1,4 +1,4 @@
-// Contrôle « rien ne déborde » (demande de Quentin, 17/10/2026 : dans le bloc Assembler, « Passage au
+// Contrôle « rien ne déborde » (demande de l’utilisateur, 17/10/2026 : dans le bloc Assembler, « Passage au
 // noir » sortait de la carte). Dans une Mia de test pilotable par CDP, l'outil pose lui-même ce qu'il faut
 // regarder, puis mesure dans la page chaque élément visible, en français puis en anglais :
 //   a) déborde    : une boîte visible (fond, filet, ombre, image, champ) ou un texte sort de son conteneur

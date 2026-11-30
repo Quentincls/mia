@@ -64,7 +64,7 @@
       "toolVersion": null,
       "suffix": "qwenimage21",
       "enabled": true,
-      "tried": false,
+      "tried": true,
       "weights": [
         { "role": "model", "dir": "diffusion_models", "file": "qwen_image_2.1_bf16.safetensors", "sizeGB": 13.3 },
         { "role": "text_encoder", "dir": "text_encoders", "file": "qwen3vl_8b_bf16.safetensors", "sizeGB": 16.3 },
@@ -72,6 +72,7 @@
       ],
       "arch": "qwen_image_2",
       "name_or_path": "Qwen/Qwen-Image-2.1",
+      "aitk": { "hfStubs": { "repo": "Qwen/Qwen-Image-2.1", "dirs": ["processor"] } },
       "minSide": 768,
       "needCommitGB": 0,
       "defaults": {
@@ -85,7 +86,7 @@
       },
       "lengths": { "short": 1500, "normal": 2000, "long": 2500 },
       "sample": { "kind": "image", "width": 832, "height": 1024, "steps": 30, "guidance": 4 },
-      "measured": { "sPerStep": null, "sampleSec": null, "loadSec": null, "encodeSecPerImage": null, "peakVramGB": null, "checkpointMB": 700 },
+      "measured": { "sPerStep": 13.5, "sampleSec": null, "loadSec": 60, "encodeSecPerImage": null, "peakVramGB": null, "checkpointMB": 152 },
       "disk": { "cacheMBPerImage": 2, "reserveGB": 5 }
     },
     {
@@ -112,21 +113,37 @@
       "id": "minimaxh3",
       "label": { "fr": "MiniMax H3", "en": "MiniMax H3" },
       "media": "video",
+      "family": "minimax",
       "tool": "aitk",
       "toolVersion": null,
       "suffix": "minimaxh3",
-      "enabled": false,
-      "tried": false,
-      "weights": [],
-      "arch": null,
-      "name_or_path": null,
+      "enabled": true,
+      "tried": true,
+      "weights": [
+        { "role": "model", "dir": "diffusion_models", "file": "minimax_h3_fl2va_pruned_int8_convrot.safetensors", "sizeGB": 19.5, "kwarg": "dit_fl2va_pruned_path" },
+        { "role": "text_encoder", "dir": "text_encoders", "file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "sizeGB": 14.6, "kwarg": "text_encoder_path" },
+        { "role": "video_vae", "dir": "vae", "file": "minimax_h3_video_vae_fp16.safetensors", "sizeGB": 4.9, "kwarg": "video_vae_path" },
+        { "role": "audio_vae", "dir": "vae", "file": "minimax_h3_audio_vae_fp32.safetensors", "sizeGB": 0.6, "kwarg": "audio_vae_path" },
+        { "role": "training_adapter", "dir": "loras/training_adapters", "file": "minimax_h3_training_adapter_v3.safetensors", "sizeGB": 0.3, "modelKey": "assistant_lora_path" }
+      ],
+      "arch": "minimax_h3",
+      "name_or_path": "Comfy-Org/MiniMax-H3",
+      "aitk": {
+        "model": { "quantize": true, "qtype": "convrot8", "quantize_te": true, "qtype_te": "nvfp4", "low_vram": false },
+        "model_kwargs": { "partition": "fl2va_pruned" },
+        "network_kwargs": { "ignore_if_contains": ["adaln_proj"] },
+        "dataset": { "cache_latents_to_disk": true, "num_frames": 1, "do_i2v": false, "do_audio": false },
+        "train": { "timestep_type": "shift", "cache_text_embeddings": true },
+        "sample": { "num_frames": 1, "fps": 24 },
+        "hfStubs": { "repo": "MiniMaxAI/MiniMax-H3", "dirs": ["FL2VA/tokenizer", "FL2VA/processor"] }
+      },
       "minSide": 768,
-      "needCommitGB": 0,
-      "defaults": { "rank": 32, "lr": 0.0001, "batch": 1, "optimizer": "adamw", "resolutions": [768, 1024], "saveEvery": 250, "sampleEvery": 500 },
+      "needCommitGB": 60,
+      "defaults": { "rank": 16, "lr": 0.0001, "batch": 1, "optimizer": "adamw", "resolutions": [768], "saveEvery": 250, "sampleEvery": 0 },
       "lengths": { "short": 1500, "normal": 2000, "long": 2500 },
-      "sample": { "kind": "video" },
-      "measured": { "sPerStep": null, "sampleSec": null, "loadSec": null, "encodeSecPerImage": null, "peakVramGB": null, "checkpointMB": null },
-      "disk": { "cacheMBPerImage": 2, "reserveGB": 5 }
+      "sample": { "kind": "image", "width": 768, "height": 768, "steps": 28, "guidance": 1 },
+      "measured": { "sPerStep": 4.0, "sampleSec": null, "loadSec": 600, "encodeSecPerImage": 11, "peakVramGB": 47, "checkpointMB": 148 },
+      "disk": { "cacheMBPerImage": 5, "reserveGB": 5 }
     }
   ]
 }

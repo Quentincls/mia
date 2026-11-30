@@ -95,7 +95,7 @@ try {
     fs.writeFileSync(path.join(set, `img_${k}.png`), png(128, 192, k));
     fs.writeFileSync(path.join(set, `img_${k}.txt`), `a portrait, number ${k}`, 'utf8');
   }
-  const r = await T(`create(${J({ name: 'Rosa', base: 'fake', kind: 'character', trigger: 'rsa woman', fake: { msPerStep: 40, encodeMs: 100, loadMs: 100, ignoreControl: true } })})`);
+  const r = await T(`create(${J({ name: 'Jade', base: 'fake', kind: 'character', trigger: 'jde woman', fake: { msPerStep: 40, encodeMs: 100, loadMs: 100, ignoreControl: true } })})`);
   const id = r.id;
   await T(`update(${J(id)}, ${J({ steps: 100000, settings: { saveEvery: 100, sampleEvery: 0 } })})`);
   await T(`addImages(${J(id)}, ${J([set])})`);
@@ -110,7 +110,7 @@ try {
   check('× pendant un entraînement : la boîte maison s’affiche', !!b1);
   await sleep(3500);
   const b2 = await box();
-  check('… texte en français, nom et pas, boutons « Rester » et « Arrêter et quitter »', b2 && /^Fermer Mia\s?Un entraînement est en cours \(Rosa, pas[\d\s]+\/\s100\s000\)\./.test(b2.text) && /Quitter l’arrête au pas courant/.test(b2.text) && /Rester/.test(b2.text) && /Arrêter et quitter/.test(b2.text) && J(b2.buttons) === J(['stay', 'stopQuit']), b2);
+  check('… texte en français, nom et pas, boutons « Rester » et « Arrêter et quitter »', b2 && /^Fermer Mia\s?Un entraînement est en cours \(Jade, pas[\d\s]+\/\s100\s000\)\./.test(b2.text) && /Quitter l’arrête au pas courant/.test(b2.text) && /Rester/.test(b2.text) && /Arrêter et quitter/.test(b2.text) && J(b2.buttons) === J(['stay', 'stopQuit']), b2);
   check('… 3,5 s plus tard Mia est toujours ouverte, l’entraînement continue', !gone && (await stateOf(id)) === 'entrainement');
 
   // 2. « Rester »
@@ -126,7 +126,7 @@ try {
   const auto = await ev(`(async () => {
     const m = await import('./js/ui/trainclose.js');
     const got = [];
-    m.askTrainingClose({ name: 'Rosa', step: 5, steps: 10 }, (a) => got.push(a), { askMs: 300 });
+    m.askTrainingClose({ name: 'Jade', step: 5, steps: 10 }, (a) => got.push(a), { askMs: 300 });
     await new Promise((r) => setTimeout(r, 700));
     const shown = !!document.querySelector('.trq');
     document.querySelector('.trq button[data-trq="stay"]').click();
@@ -154,7 +154,7 @@ try {
     // le dossier de l'entraînement porte peut-être un autre nom : le chercher
     const root = path.join(ud, 'training');
     for (const n of fs.existsSync(root) ? fs.readdirSync(root) : []) {
-      try { const d = JSON.parse(fs.readFileSync(path.join(root, n, 'train.json'), 'utf8')); if (d.name === 'Rosa') disk = d; } catch { /* next */ }
+      try { const d = JSON.parse(fs.readFileSync(path.join(root, n, 'train.json'), 'utf8')); if (d.name === 'Jade') disk = d; } catch { /* next */ }
     }
   }
   check('… et l’entraînement est classé « interrompu »', disk && disk.state === 'interrompu', disk && disk.state);

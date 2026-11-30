@@ -1,5 +1,5 @@
 // Mia — l'entraînement de LoRA hors de son écran, sans fenêtre :
-//   - la rangée « Entraînement LoRA · Rosa » en tête de la file des calculs (src\js\ui\queuetrain.js, que
+//   - la rangée « Entraînement LoRA · Jade » en tête de la file des calculs (src\js\ui\queuetrain.js, que
 //     src\js\ui\queue.js dessine) : nom, modèle, pourcentage, heure de fin, état, croix, info-bulle, en français
 //     et en anglais ; la pastille repliée quand l'entraînement est seul ; l'heure de départ des calculs qui
 //     attendent derrière lui ; la question de la croix (« Arrêter… », la même que sur l'écran) ;
@@ -31,7 +31,7 @@ const clean = (s) => typeof s === 'string' && s.length > 0 && !/[{}]|undefined|N
 const bases = [{ id: 'ltx25', label: { fr: 'LTX 2.5', en: 'LTX 2.5' }, estimate: { sampleSec: 120 } }];
 const at340 = new Date(2026, 10, 19, 3, 40).getTime();
 const now = at340 - 3600e3;
-const base = { id: 'r1', name: 'Rosa', base: 'ltx25', step: 1240, steps: 2500, progress: 0.496, endAt: at340, seen: true };
+const base = { id: 'r1', name: 'Jade', base: 'ltx25', step: 1240, steps: 2500, progress: 0.496, endAt: at340, seen: true };
 const S = {
   attente: { ...base, state: 'attente', endAt: null },
   preparation: { ...base, state: 'preparation', phase: 'load', step: 0, progress: 0, endAt: null },
@@ -51,18 +51,18 @@ const S = {
 // ── la rangée, dans les deux langues ─────────────────────────────────
 const expect = {
   fr: {
-    label: 'Entraînement LoRA · Rosa', run: `49${NB}% · fin vers 3 h 40`, wait: 'en attente du GPU', prep: 'préparation',
+    label: 'Entraînement LoRA · Jade', run: `49${NB}% · fin vers 3 h 40`, wait: 'en attente du GPU', prep: 'préparation',
     sample: `essai · 40${NB}%`, pass: 'en pause · laisse passer les calculs', done: 'FINI · 2 500 PAS', err: 'ERREUR',
     stopped: 'ARRÊTÉ · 620', inter: 'INTERROMPU · 1 240', paused: 'EN PAUSE · 1 240', noEnd: `49${NB}%`,
-    tip: 'Rosa · LTX 2.5 · pas 1 240 / 2 500 · fin vers 3 h 40', silent: 'sans nouvelle', stopping: 'arrêt en cours',
-    pill: 'LoRA · Rosa', crossTip: 'Arrêter l’entraînement…'
+    tip: 'Jade · LTX 2.5 · pas 1 240 / 2 500 · fin vers 3 h 40', silent: 'sans nouvelle', stopping: 'arrêt en cours',
+    pill: 'LoRA · Jade', crossTip: 'Arrêter l’entraînement…'
   },
   en: {
-    label: 'LoRA training · Rosa', run: '49% · ends around 03:40', wait: 'waiting for the GPU', prep: 'preparing',
+    label: 'LoRA training · Jade', run: '49% · ends around 03:40', wait: 'waiting for the GPU', prep: 'preparing',
     sample: 'sample · 40%', pass: 'paused · letting jobs through', done: 'DONE · 2,500 STEPS', err: 'ERROR',
     stopped: 'STOPPED · 620', inter: 'INTERRUPTED · 1,240', paused: 'PAUSED · 1,240', noEnd: '49%',
-    tip: 'Rosa · LTX 2.5 · step 1,240 / 2,500 · ends around 03:40', silent: 'no news', stopping: 'stopping',
-    pill: 'LoRA · Rosa', crossTip: 'Stop the training…'
+    tip: 'Jade · LTX 2.5 · step 1,240 / 2,500 · ends around 03:40', silent: 'no news', stopping: 'stopping',
+    pill: 'LoRA · Jade', crossTip: 'Stop the training…'
   }
 };
 for (const L of ['fr', 'en']) {
@@ -125,9 +125,9 @@ check('heure de fin déjà passée : pas avant maintenant', Q.laneStart(now, { .
 // ── la question de la croix ──────────────────────────────────────────
 {
   const fr = Q.stopQuestion('fr', S.entrainement, bases);
-  check('fr · croix : « Arrêter l’entraînement de Rosa au pas 1 240 ? » + point de contrôle', sp(fr.title) === 'Arrêter l’entraînement de Rosa au pas 1 240 ?' && fr.body === 'Un point de contrôle est écrit ; tu pourras reprendre.' && fr.ok === 'Arrêter' && fr.cancel === 'Continuer', fr);
+  check('fr · croix : « Arrêter l’entraînement de Jade au pas 1 240 ? » + point de contrôle', sp(fr.title) === 'Arrêter l’entraînement de Jade au pas 1 240 ?' && fr.body === 'Un point de contrôle est écrit ; tu pourras reprendre.' && fr.ok === 'Arrêter' && fr.cancel === 'Continuer', fr);
   const en = Q.stopQuestion('en', S.entrainement, bases);
-  check('en · croix : “Stop training Rosa at step 1,240?”', en.title === 'Stop training Rosa at step 1,240?' && en.body === 'A checkpoint is written; you can resume.' && en.ok === 'Stop' && en.cancel === 'Keep training', en);
+  check('en · croix : “Stop training Jade at step 1,240?”', en.title === 'Stop training Jade at step 1,240?' && en.body === 'A checkpoint is written; you can resume.' && en.ok === 'Stop' && en.cancel === 'Keep training', en);
   const es = Q.stopQuestion('fr', { ...S.essai, sampleStep: { i: 1, of: 1, n: 10, total: 20 }, measured: { sampleSec: 120 } }, bases);
   check('fr · croix pendant un essai : « L’arrêt se fait à la fin de l’essai (≈ 1 min) »', es.body.endsWith('L’arrêt se fait à la fin de l’essai (≈ 1 min).'), es.body);
   const es2 = Q.stopQuestion('en', { ...S.essai, sampleStep: null, measured: null }, bases);
@@ -136,7 +136,7 @@ check('heure de fin déjà passée : pas avant maintenant', Q.laneStart(now, { .
   check('fr · croix pendant un essai, durée inconnue : sans durée', es3.body.endsWith('L’arrêt se fait à la fin de l’essai.'), es3.body);
   for (const k of ['attente', 'preparation', 'muet', 'passer']) {
     const q = Q.stopQuestion('fr', S[k], bases);
-    check(`fr · croix en ${k} : « Arrêter l’entraînement de Rosa ? », arrêt immédiat`, q.title === 'Arrêter l’entraînement de Rosa ?' && q.body === '', q);
+    check(`fr · croix en ${k} : « Arrêter l’entraînement de Jade ? », arrêt immédiat`, q.title === 'Arrêter l’entraînement de Jade ?' && q.body === '', q);
   }
 }
 
@@ -144,14 +144,14 @@ check('heure de fin déjà passée : pas avant maintenant', Q.laneStart(now, { .
 {
   const fn = typeof Q.gpuHolder === 'function' ? Q.gpuHolder : () => null;
   const fr = fn('fr', S.entrainement);
-  check('puce GPU · fr : « L’entraînement « Rosa » tient le GPU (fin vers 3 h 40) »', sp(fr) === 'L’entraînement « Rosa » tient le GPU (fin vers 3 h 40)', fr);
-  check('puce GPU · fr : espaces insécables dans « … »', /«\u00a0Rosa\u00a0»/.test(fr || ''), fr);
+  check('puce GPU · fr : « L’entraînement « Jade » tient le GPU (fin vers 3 h 40) »', sp(fr) === 'L’entraînement « Jade » tient le GPU (fin vers 3 h 40)', fr);
+  check('puce GPU · fr : espaces insécables dans « … »', /«\u00a0Jade\u00a0»/.test(fr || ''), fr);
   const en = fn('en', S.entrainement);
-  check('GPU chip · en: “The training “Rosa” holds the GPU (ends around 03:40)”', en === 'The training “Rosa” holds the GPU (ends around 03:40)', en);
-  const side = fn('fr', S.entrainement, 'Portrait Plumo');
-  check('puce GPU · un calcul à côté est nommé : « … · à côté : « Portrait Plumo » »', sp(side) === 'L’entraînement « Rosa » tient le GPU (fin vers 3 h 40) · à côté : « Portrait Plumo »', side);
-  check('GPU chip · en, a job alongside: “… · alongside: “Portrait””', fn('en', S.entrainement, 'Portrait') === 'The training “Rosa” holds the GPU (ends around 03:40) · alongside: “Portrait”', fn('en', S.entrainement, 'Portrait'));
-  check('puce GPU · préparation et essai : il tient le GPU, sans heure quand elle manque', sp(fn('fr', S.preparation)) === 'L’entraînement « Rosa » tient le GPU' && /tient le GPU \(fin vers/.test(sp(fn('fr', S.essai))), [fn('fr', S.preparation), fn('fr', S.essai)]);
+  check('GPU chip · en: “The training “Jade” holds the GPU (ends around 03:40)”', en === 'The training “Jade” holds the GPU (ends around 03:40)', en);
+  const side = fn('fr', S.entrainement, 'Portrait Pipo');
+  check('puce GPU · un calcul à côté est nommé : « … · à côté : « Portrait Pipo » »', sp(side) === 'L’entraînement « Jade » tient le GPU (fin vers 3 h 40) · à côté : « Portrait Pipo »', side);
+  check('GPU chip · en, a job alongside: “… · alongside: “Portrait””', fn('en', S.entrainement, 'Portrait') === 'The training “Jade” holds the GPU (ends around 03:40) · alongside: “Portrait”', fn('en', S.entrainement, 'Portrait'));
+  check('puce GPU · préparation et essai : il tient le GPU, sans heure quand elle manque', sp(fn('fr', S.preparation)) === 'L’entraînement « Jade » tient le GPU' && /tient le GPU \(fin vers/.test(sp(fn('fr', S.essai))), [fn('fr', S.preparation), fn('fr', S.essai)]);
   check('puce GPU · en attente du GPU, laisse passer, en pause, fini : ce n’est pas lui (rien)', ['attente', 'passer', 'pause', 'fini', 'erreur', 'annule'].every((k) => fn('fr', S[k]) === null) && fn('fr', null) === null);
   check('puce GPU · sans nom : « Nouveau LoRA »', /Nouveau LoRA/.test(fn('fr', { ...S.entrainement, name: '' }) || ''));
   const qs = fs.readFileSync(path.join(ROOT, 'src', 'js', 'ui', 'queue.js'), 'utf8');
@@ -161,7 +161,7 @@ check('heure de fin déjà passée : pas avant maintenant', Q.laneStart(now, { .
 // ── la 2e ligne d'une rangée de la file : la raison d'attendre, lisible (19/11 : coupée avant la partie utile) ──
 {
   const fn = typeof Q.waitLine === 'function' ? Q.waitLine : () => '';
-  const FULL = 'Attend la fin de l’entraînement « Plumo » (vers 15 h 10) : une vidéo ne part pas à côté';
+  const FULL = 'Attend la fin de l’entraînement « Pipo » (vers 15 h 10) : une vidéo ne part pas à côté';
   const SHORT = 'Une vidéo ne part pas à côté : après l’entraînement, vers 15 h 10';
   check('file : derrière un entraînement, la forme courte du moteur (la raison d’abord)', fn({ trainWait: true, waitShort: SHORT }, FULL) === SHORT);
   check('file : sans forme courte (un moteur d’avant), la phrase entière', fn({ trainWait: true }, FULL) === FULL && fn({ trainWait: true, waitShort: '  ' }, FULL) === FULL);

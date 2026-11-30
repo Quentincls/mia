@@ -1,5 +1,5 @@
 // ── Comparaison A/B ──────────────────────────────────────────────────
-// Le geste le plus parlant pour « vulgariser » (da.md §4.2) : Quentin juge
+// Le geste le plus parlant pour « vulgariser » (da.md §4.2) : l’utilisateur juge
 // ses résultats en côte à côte avec la source (usage.md §2). Trois vues :
 // - Volet : B par-dessus A, découpé par un trait vertical de 1 px et une
 //   poignée ronde de 14 px qu'on fait glisser ;

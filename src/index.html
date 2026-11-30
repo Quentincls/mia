@@ -50,7 +50,11 @@
     <div class="home-wrap">
       <div class="home-head">
         <div>
-          <h1 class="home-title" data-i18n="home.title"></h1>
+          <div class="home-titles">
+            <h1 class="home-title" data-i18n="home.title"></h1>
+            <!-- the LoRA page (ui/train.js), a peer of the projects: same place, same size -->
+            <button id="home-lora" class="home-peer" type="button" data-i18n="home.lora"></button>
+          </div>
           <p class="home-sub" id="home-count"></p>
         </div>
         <div class="home-head-actions">

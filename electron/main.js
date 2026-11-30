@@ -444,7 +444,7 @@ function createWindow() {
   win.once('ready-to-show', () => { if (trainShell) trainShell.update(); });
 
   // ---- closing: the page saves first (app:flush → app:flushed, 2 s at most), then queued writes land.
-  // app:flush carries { activeJobs }: with jobs running, the page may ask Quentin first — it answers
+  // app:flush carries { activeJobs }: with jobs running, the page may ask the user first — it answers
   // flushed({hold:true}) at once (the wait becomes HOLD_MS), then flushed({quit:true}) to quit or
   // flushed({cancel:true}) to keep Mia open. Without a hold, a bare flushed() means: saved, go.
   // app:flush also carries { training }: the active LoRA training (trainer.brief()) or null.
@@ -509,11 +509,11 @@ function createWindow() {
     const onFlushed = (ev, answer) => {
       if (ev.sender !== wc || done) return;
       const a = answer && typeof answer === 'object' ? answer : {};
-      if (a.cancel) {                          // Quentin chose to keep Mia open (a job is running)
+      if (a.cancel) {                          // the user chose to keep Mia open (a job is running)
         cancel('[window] close cancelled from the page');
         return;
       }
-      if (a.hold) {                            // the page is asking Quentin: wait for the answer
+      if (a.hold) {                            // the page is asking the user: wait for the answer
         held = true;
         clearTimeout(timer);
         // with a training running, no answer means « Rester » (test 16): Mia stays open, the training goes on
@@ -783,7 +783,7 @@ async function captureRect(rect, o = {}) {
   return img.toPNG();
 }
 
-/** Bring Mia to the front (the assistant bridge wakes it up for Quentin to watch). Never shows a test window. */
+/** Bring Mia to the front (the assistant bridge wakes it up for the user to watch). Never shows a test window. */
 function focusWindow() {
   const w = win && !win.isDestroyed() ? win : null;
   if (!w) return false;

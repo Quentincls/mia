@@ -5,7 +5,7 @@
 // début, de fin, fiche, guide…; Seedance 2.5 : jusqu'à 30 images de
 // référence, 10 vidéos, 10 sons…), au nombre qu'elle permet. Une entrée déjà
 // branchée que le nouveau modèle ne prend pas reste visible, grisée (le fil ne
-// disparaît pas sous les yeux de Quentin), et le moteur l'ignore avec une note.
+// disparaît pas sous les yeux de l’utilisateur), et le moteur l'ignore avec une note.
 // Sa sortie a le type de ce que fait la famille (vidéo ou image).
 
 import { typeOf, typeLabel, inputDefs, outputDefs, portDef } from '../catalog.js';
@@ -42,8 +42,8 @@ export function mainPorts(fam) {
 
 /**
  * Entrées d'un bloc. `connected` : ids des entrées déjà reliées (gardées, grisées, si le modèle ne les prend pas).
- * Bloc Modèle (« + Ajouter », demande de Quentin du 24/10) : on montre l'entrée principale, la Consigne, ce qui est
- * relié et ce que Quentin a ajouté (`node.data.shown`) ; `all` montre tout ce que prend la famille (menu « + »,
+ * Bloc Modèle (« + Ajouter », demande de l’utilisateur du 24/10) : on montre l'entrée principale, la Consigne, ce qui est
+ * relié et ce que l’utilisateur a ajouté (`node.data.shown`) ; `all` montre tout ce que prend la famille (menu « + »,
  * assistant), `extra` quelques entrées de plus (celles qui peuvent recevoir le fil qu'on tire, le temps du geste),
  * `hold` celles qui restent à leur place pendant le geste (le fil qu'on décroche au Ctrl+glisser).
  */

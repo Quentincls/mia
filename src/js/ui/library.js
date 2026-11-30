@@ -606,7 +606,7 @@ registerIcons({
 const GROUPS = ['video', 'image', 'depth', 'cutout', 'upscale', 'loras', 'other', 'internal', 'apps', 'partials'];
 const FOLDED = new Set(['other', 'internal', 'apps', 'partials']);
 const HINTED = new Set(['loras', 'other', 'internal', 'apps', 'partials']);
-// Lignes de l'accueil : une par capacité, dans l'ordre où Quentin s'en sert.
+// Lignes de l'accueil : une par capacité, dans l'ordre où l’utilisateur s'en sert.
 const HOME_CAPS = ['image-to-video', 'text-to-video', '3d-to-real', 'guided-video', 'reference-to-video', 'character-performance',
   'image-edit', 'text-to-image', 'upscale', 'depth', 'cutout', 'lora'];
 const GENRE_KEYS = ['character', 'place', 'style'];

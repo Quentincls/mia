@@ -17,10 +17,10 @@
         "en": "Nothing connected: LTX starts from your prompt. Connect a start image to animate it, a guide video to give it the motion, or a character sheet (to try). To blend several references, pick MiniMax H3."
       },
       "variants": [
-        { "match": "nvfp4|rtx ?50", "tag": { "fr": "Rapide", "en": "Fast" },
-          "desc": { "fr": "Même résultat, plus rapide sur les cartes RTX 50.", "en": "Same result, faster on RTX 50 cards." } },
-        { "match": ".*", "tag": { "fr": "Standard", "en": "Standard" },
-          "desc": { "fr": "Le choix sûr, qualité maximale.", "en": "The safe pick, best quality." } }
+        { "match": "nvfp4|rtx ?50", "tag": { "fr": "Plus rapide", "en": "Faster" },
+          "desc": { "fr": "Un peu plus rapide sur les cartes RTX 50, image un peu moins propre.", "en": "A little faster on RTX 50 cards, a slightly less clean picture." } },
+        { "match": ".*", "tag": { "fr": "Normale", "en": "Normal" },
+          "desc": { "fr": "La version à prendre.", "en": "The one to use." } }
       ],
       "limits": { "seconds": [2, 10], "fps": [24, 25, 30], "resolutions": ["540", "720", "1080"], "audio": true,
         "inputs": ["start", "end", "keys", "sheet", "prompt", "guide", "look", "mask", "video"] },
@@ -30,25 +30,26 @@
         { "id": "real", "executor": "real", "cap": "3d-to-real", "as": "real",
           "label": { "fr": "Rendre photoréaliste", "en": "Make it photoreal" },
           "ports": { "video": { "label": { "fr": "Rendu 3D", "en": "3D render" } }, "start": {}, "look": {} }, "required": ["video"],
-          "paramOverrides": { "passes": { "hint": { "fr": "2 passes : le mouvement se décide à mi-définition, puis le latent est agrandi ×2 et affiné, guidé par le rendu 3D en pleine définition. Auto : 1 passe, la recette validée sur les rendus 3D.", "en": "2 passes: the motion is decided at half resolution, then the latent is enlarged ×2 and refined, guided by the 3D render at full resolution. Auto: 1 pass, the recipe validated on 3D renders." } } },
-          "params": ["prompt", "keepBlacks", "passes", "lora", "loraStrength", "seed"] },
+          "paramOverrides": { "passes": { "say": { "fr": "Double : le mouvement se décide d’abord en petit, puis l’image est refaite en grand, guidée par ton rendu 3D. Auto : Simple, la recette validée sur les rendus 3D.", "en": "Double: the motion is decided small first, then the picture is redone large, guided by your 3D render. Auto: Single, the recipe validated on 3D renders." } } },
+          "params": ["prompt", "keepBlacks", "render", "passes", "lora", "loraStrength", "seed"] },
         { "id": "guided", "executor": "guided", "cap": "guided-video", "as": "guided", "promptRequired": true,
           "label": { "fr": "Vidéo guidée", "en": "Guided video" },
           "ports": { "guide": {}, "start": {}, "look": {}, "mask": {} }, "required": ["guide"],
-          "params": ["prompt", "follow", "strength", "resolution", "lora", "loraStrength", "seed"] },
+          "paramOverrides": { "passes": { "say": { "fr": "Double : le mouvement et les formes se décident d’abord en petit, puis l’image est refaite en grand. Auto : Double, la recette officielle (Simple recopiait les volumes de la 3D en 1080p).", "en": "Double: the motion and shapes are decided small first, then the picture is redone large. Auto: Double, the official recipe (Single copied the 3D volumes at 1080p)." } } },
+          "params": ["prompt", "follow", "strength", "resolution", "render", "passes", "lora", "loraStrength", "seed"] },
         { "id": "i2v", "executor": "i2v", "cap": "image-to-video", "as": "i2v",
           "label": { "fr": "Animer une image", "en": "Animate an image" },
           "ports": { "start": {}, "end": {}, "keys": { "multi": true, "max": 4, "trial": true }, "sheet": { "trial": true } }, "required": ["start"],
-          "params": ["prompt", "duration", "format", "resolution", "passes", "fps", "lora", "loraStrength", "enhance", "seed"] },
+          "params": ["prompt", "duration", "format", "resolution", "render", "passes", "fps", "lora", "loraStrength", "enhance", "seed"] },
         { "id": "sheet", "executor": "t2v", "cap": "text-to-video", "as": "t2v", "promptRequired": true, "trial": true,
           "label": { "fr": "Vidéo depuis une fiche personnage", "en": "Video from a character sheet" },
           "ports": { "sheet": {} }, "required": ["sheet"],
-          "params": ["prompt", "duration", "resolution", "lora", "loraStrength", "enhance", "seed"] },
+          "params": ["prompt", "duration", "resolution", "render", "lora", "loraStrength", "enhance", "seed"] },
         { "id": "t2v", "executor": "t2v", "cap": "text-to-video", "as": "t2v", "promptRequired": true,
           "label": { "fr": "Vidéo depuis un texte", "en": "Video from text" },
           "ports": {}, "required": [],
-          "paramOverrides": { "passes": { "hint": { "fr": "2 passes : le mouvement se décide à mi-définition, puis le latent est agrandi ×2 et affiné. Auto : 1 passe.", "en": "2 passes: the motion is decided at half resolution, then the latent is enlarged ×2 and refined. Auto: 1 pass." } } },
-          "params": ["prompt", "duration", "format", "resolution", "passes", "lora", "loraStrength", "enhance", "seed"] }
+          "paramOverrides": { "passes": { "say": { "fr": "Double : le mouvement se décide d’abord en petit, puis l’image est refaite en grand. Auto : Double (plus détaillé et plus rapide en 1080p, essais du 27/11).", "en": "Double: the motion is decided small first, then the picture is redone large. Auto: Double (more detailed and faster at 1080p, trials of 27/11)." } } },
+          "params": ["prompt", "duration", "format", "resolution", "render", "passes", "lora", "loraStrength", "enhance", "seed"] }
       ]
     },
     "minimax": {
@@ -93,7 +94,7 @@
           "label": { "fr": "Animer une image", "en": "Animate an image" },
           "ports": { "start": {}, "end": {}, "keys": { "multi": true, "max": 4 }, "audio": { "trial": true } },
           "required": ["start"],
-          "params": ["prompt", "duration", "format", "resolution", "h3mode", "lora", "loraStrength", "seed"] },
+          "params": ["prompt", "duration", "format", "resolution", "h3mode", "pika", "lora", "loraStrength", "seed"] },
         { "id": "extend", "executor": "i2v", "cap": "image-to-video", "as": "i2v", "promptRequired": true,
           "label": { "fr": "Prolonger une vidéo", "en": "Extend a video" },
           "ports": { "video": { "label": { "fr": "Vidéo à prolonger", "en": "Video to extend" } } }, "required": ["video"],
@@ -104,7 +105,7 @@
         { "id": "t2v", "executor": "i2v", "cap": "image-to-video", "as": "i2v", "promptRequired": true,
           "label": { "fr": "Vidéo depuis un texte", "en": "Video from text" },
           "ports": { "keys": { "multi": true, "max": 4, "trial": true }, "audio": { "trial": true } }, "required": [],
-          "params": ["prompt", "duration", "format", "resolution", "h3mode", "lora", "loraStrength", "seed"] }
+          "params": ["prompt", "duration", "format", "resolution", "h3mode", "pika", "lora", "loraStrength", "seed"] }
       ]
     },
     "pan2": {

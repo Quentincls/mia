@@ -2,7 +2,7 @@
 // Un bloc Modèle (type `gen`) porte une famille de modèles (LTX, MiniMax, Wan…
 // sur ce PC, ou Seedance, Kling… en ligne). Chaque famille sait faire
 // plusieurs choses (« workflows » : texte → vidéo, image → vidéo, références,
-// vidéo guidée…). Ce que Quentin branche décide du workflow : une image de
+// vidéo guidée…). Ce que l’utilisateur branche décide du workflow : une image de
 // début → animer l'image ; des références → les mélanger ; rien → partir du
 // texte. Quand deux workflows vont aussi bien (modifier ou prolonger une
 // vidéo), le bloc propose le choix.
@@ -127,7 +127,7 @@ const MAIN_PORTS = ['start', 'refs', 'refVideos', 'guide', 'video', 'image', 'ch
 
 /**
  * Le workflow que fera le bloc, d'après les entrées branchées (`connected` : ids de ports, la Consigne comprise ou
- * non) et le choix gardé par Quentin quand deux vont aussi bien (`choice` : id de workflow).
+ * non) et le choix gardé par l’utilisateur quand deux vont aussi bien (`choice` : id de workflow).
  * → { workflow, ties: [workflows à égalité], unused: [ports branchés qui ne servent pas], missing: [ports à brancher],
  *     blocked: vrai si aucun workflow n'est possible avec ce qui est branché }
  * Règles (audit du 25/10) :
@@ -170,7 +170,7 @@ function chooseWorkflowNow(fam, connected, choice) {
     };
   });
   const ok = scored.filter((s) => s.eligible);
-  // modèle en ligne (30/10, rapport cloud-ui) : un mode choisi par Quentin passe devant le score, même s'il ne va
+  // modèle en ligne (30/10, rapport cloud-ui) : un mode choisi par l’utilisateur passe devant le score, même s'il ne va
   // pas avec les fils actuels — le bloc dit alors ce qui lui manque, et ignore avec une note ce qui ne lui sert pas.
   // `auto` : ce que Mia aurait choisi seule (pour proposer d'y revenir). Sur ce PC, le choix ne départage toujours
   // que deux façons qui vont aussi bien (planches d'avant inchangées).

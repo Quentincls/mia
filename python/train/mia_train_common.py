@@ -149,7 +149,7 @@ def strip_trigger(caption: str, trigger: str) -> str:
         return text
     rest = text[len(trig):]
     if rest and not re.match(r"[\s,;:.!\-]", rest):
-        return text                      # « rsa womanly » does not start with the trigger « rsa woman »
+        return text                      # « jde womanly » does not start with the trigger « jde woman »
     return rest.lstrip(" ,;:.!-").strip()
 
 
@@ -311,10 +311,19 @@ class Session:
     def weights(self, models_dir: str | os.PathLike | None) -> tuple[dict, list[str]]:
         """→ ({role: path}, [names of the missing files]) for the base, under <engine>\\models."""
         found, missing = {}, []
+        # MIA_WEIGHT_PATHS (JSON {rôle: chemin}, posé par le service) : un poids rangé hors de <moteur>\models, là où
+        # l'inventaire des modèles l'a vu (extra_model_paths de ComfyUI : MiniMax H3 sur un autre disque)
+        try:
+            over = json.loads(os.environ.get("MIA_WEIGHT_PATHS") or "{}")
+        except (TypeError, ValueError):
+            over = {}
+        if not isinstance(over, dict):
+            over = {}
         for w in self.base.get("weights") or []:
-            path = Path(models_dir or "") / str(w.get("dir") or "") / str(w.get("file") or "")
-            found[str(w.get("role"))] = path
-            if not models_dir or not path.is_file():
+            role = str(w.get("role"))
+            path = Path(str(over[role])) if over.get(role) else Path(models_dir or "") / str(w.get("dir") or "") / str(w.get("file") or "")
+            found[role] = path
+            if (not over.get(role) and not models_dir) or not path.is_file():
                 missing.append(str(w.get("file")))
         return found, missing
 

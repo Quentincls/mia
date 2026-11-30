@@ -9,7 +9,7 @@
  *     himself. Online (paid) ones arrive unticked.
  * Off (Réglages → Assistants → « Demander mon feu vert », or the switch « Je valide · Auto » at the bottom
  * left of the board — one preference, prefs.assistantAsk, both sides): assistants act and compute at once, heavy jobs
- * of the PC and paid online ones included (Quentin's decision, 19/11/2026: « Oui ils partent aussi pour les calculs
+ * of the PC and paid online ones included (the user’s decision, 19/11/2026: « Oui ils partent aussi pour les calculs
  * payants »), with neither card nor « À générer ».
  * Switching (SPEC §13.7, « Je valide · Auto »):
  *  - to « Auto » while a request card waits: that request is accepted (the assistant goes on);

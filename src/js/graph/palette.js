@@ -1,5 +1,5 @@
 // ── Palette « Ajouter un bloc » ───────────────────────────────────────
-// Panneau centré (da.md §4.9, refait le 28/10 à la demande de Quentin) : la
+// Panneau centré (da.md §4.9, refait le 28/10 à la demande de l’utilisateur) : la
 // recherche et « Tout · Sur ce PC · En ligne » en haut ; à gauche Tout,
 // Favoris et les catégories en langage simple ; au milieu une ligne courte
 // par entrée (nom, et en mono le modèle qu'elle prendra et sa mémoire, ou

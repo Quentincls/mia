@@ -29,6 +29,23 @@
 .tr-trigger { text-transform: none; letter-spacing: 0; }
 .tr-by { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
+/* the list and a draft are pages like the home page: same width, same margins, same title (home.css .home-wrap) */
+.tr-list, .tr-draft { width: 100%; max-width: 1240px; margin: 0 auto; padding: calc(var(--tb-h) + 36px) 40px 28px; }
+.tr-list { gap: 0; }
+.tr-list > .tr-head { align-items: baseline; gap: 22px; margin-bottom: 28px; }
+.tr-list > .tr-head > .btn { align-self: center; }
+/* « Projets  LoRA »: the pair of the home page (home.css .home-titles), the page shown is lit */
+.tr-tab { font: 620 var(--fs-display)/1.3 var(--font-display); letter-spacing: -.02em; color: var(--txt-3); }
+.tr-link.tr-tab:hover { color: var(--txt-2); }
+.tr-tab.on { color: var(--txt); }
+.tr-draft { gap: 14px; }
+.tr-draft > .tr-head { min-height: 18px; }
+.tr-draft > .tr-title { flex: 0 0 auto; font: 620 var(--fs-display)/1.25 var(--font-display); letter-spacing: -.02em; margin: -6px 0 6px; }
+/* an empty place: a glyph, one line that says what to do, the button that does it */
+.tr-empty-ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; color: var(--txt-2); background: var(--surface-3); margin-bottom: 6px; }
+.tr-empty-title { font-size: 15px; font-weight: 600; color: var(--txt); }
+.tr-empty-list .tr-hint, .tr-set-empty .tr-hint { font-size: 12.5px; max-width: 360px; margin-bottom: 10px; }
+
 /* an assistant's suggestion, on the page it is about */
 .tr-prop {
   display: flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 6px 6px 6px 12px;
@@ -37,16 +54,17 @@
 .tr-prop-text { color: var(--txt); overflow: hidden; text-overflow: ellipsis; }
 
 /* ══ the list ══ */
-.tr-rows { display: flex; flex-direction: column; border-top: 1px solid var(--line-2); }
+.tr-rows { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.tr-rows > .tr-row:last-child { border-bottom: 0; }
 .tr-row {
-  display: grid; align-items: center; column-gap: 16px; min-height: 52px; padding: 6px 8px;
+  display: grid; align-items: center; column-gap: 16px; min-height: 64px; padding: 8px 16px 8px 10px;
   /* the name keeps a reasonable width; the free space goes after the state, before the size and the date */
-  grid-template-columns: 64px 6px minmax(120px, 280px) 132px 116px minmax(196px, 1fr) 76px 124px;
+  grid-template-columns: 72px 6px minmax(120px, 280px) 132px 116px minmax(196px, 1fr) 76px 124px;
   border-bottom: 1px solid var(--line); cursor: default; transition: background var(--dur);
 }
 .tr-row:hover { background: var(--wash); }
 .tr-row-thumb {
-  width: 64px; height: 40px; border-radius: 5px; overflow: hidden; background: var(--node-well);
+  width: 72px; height: 46px; border-radius: 7px; overflow: hidden; background: var(--node-well);
   display: grid; place-items: center; border: 1px solid var(--line);
 }
 .tr-row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -54,7 +72,7 @@
 .tr-dot { width: 6px; height: 6px; border-radius: 50%; }
 .tr-dot.on { background: var(--txt); }
 .tr-dot.on.err { background: var(--state-err); }
-.tr-row-name { font-size: 13.5px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-row-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tr-row .kicker { overflow: hidden; text-overflow: ellipsis; }
 .tr-row-base, .tr-row-kind { color: var(--txt-2); }
 .tr-row-state.live { color: var(--txt); }
@@ -65,25 +83,31 @@
 .tr-row-locate { grid-column: 7 / 9; justify-self: end; }
 .tr-row.missing .tr-row-name { color: var(--txt-2); }
 .tr-empty-list {
-  flex: 1 1 auto; display: grid; place-items: center; min-height: 200px;
-  border: 1px dashed var(--line-2); border-radius: 10px; color: var(--txt-2); font-size: 13px; text-align: center; padding: 24px;
+  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 280px;
+  border: 1px dashed var(--line-2); border-radius: 12px; color: var(--txt-2); font-size: 13px; text-align: center; padding: 24px;
 }
 .tr-drop {
   display: none; position: absolute; inset: 0; z-index: 6; place-items: center; pointer-events: none;
   background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px dashed var(--line-strong); border-radius: 10px;
   color: var(--txt); font-size: 13px; text-align: center; padding: 24px;
 }
-.tr-list > .tr-drop { inset: calc(var(--tb-h) + 50px) 24px 16px; }
+.tr-list > .tr-drop { inset: calc(var(--tb-h) + 96px) 40px 28px; border-radius: 12px; }
 .tr-dropping .tr-drop { display: grid; }
 
 /* ══ the draft ══ */
 .tr-draft-grid {
-  flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 420px minmax(0, 1fr);
-  border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden;
+  flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 16px;
 }
-.tr-form { overflow-y: auto; padding: 8px 16px 14px; border-right: 1px solid var(--line-2); min-width: 0; }
-.tr-f { display: grid; grid-template-columns: 124px minmax(0, 1fr); column-gap: 12px; padding: 7px 0; align-items: start; }
-.tr-f-label { padding-top: 9px; white-space: normal !important; line-height: 1.35; }
+/* two cards, as on the home page: what the LoRA is (left), what it learns from (right) */
+.tr-form, .tr-set { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.tr-form { overflow-y: auto; padding: 12px 20px 16px; min-width: 0; }
+/* the label above its control, the control as wide as the card: one column to read from top to bottom */
+.tr-f { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 7px; padding: 8px 0; align-items: start; }
+.tr-f-label { white-space: normal !important; line-height: 1.35; }
+.tr-form > .tr-f > .tr-f-ctl > .seg { width: 100%; }
+.tr-len { display: flex; align-items: center; gap: 14px; width: 100%; }
+.tr-len > .seg { flex: 1 1 0; min-width: 0; }
+.tr-form > .tr-f .seg .seg-opt { flex: 1 1 0; justify-content: center; }
 .tr-f-ctl { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
 .tr-f-ctl > .tf { width: 100%; }
 .tr-steps { display: flex; align-items: center; gap: 10px; }
@@ -96,6 +120,7 @@
 .tr-adv:hover { color: var(--txt); }
 .tr-adv-chev { display: grid; place-items: center; transition: transform var(--dur-exit) var(--ease-out); }
 .tr-adv.open .tr-adv-chev { transform: rotate(90deg); }
+.tr-form > .tr-adv { margin-top: 8px; }
 .tr-adv-body { padding: 2px 0 4px 18px; }
 .tr-plain-labels .tr-f { grid-template-columns: minmax(0, 1fr); row-gap: 5px; padding: 6px 0; }
 .tr-plain-labels .tr-f-label {
@@ -106,18 +131,18 @@
 
 /* a choice with a second line and greyed options (the models): the house segmented look */
 .tr-choice {
-  display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 10px; max-width: 100%;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 2px; padding: 2px; border-radius: 10px; width: 100%;
   background: var(--seg-track); border: 1px solid var(--line);
 }
 .tr-choice-opt {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 11px 6px; border-radius: 8px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px 9px; border-radius: 8px; min-width: 0;
   color: var(--txt-2); transition: color var(--dur), background var(--dur);
 }
 .tr-choice-opt:hover { color: var(--txt); }
 .tr-choice-opt.on { background: var(--seg-on); color: var(--seg-on-txt); }
 .tr-choice-opt.off { opacity: .42; }
 .tr-choice-opt.off:hover { color: var(--txt-2); }
-.tr-choice-name { font-size: 12px; font-weight: 550; white-space: nowrap; }
+.tr-choice-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .tr-choice-sub { font: 500 9.5px/1.2 var(--font-kicker); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 
 .tr-checks { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -136,9 +161,10 @@
 .tr-check-box svg { display: block; }
 
 /* the set */
-.tr-set { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; min-width: 0; min-height: 0; }
+.tr-set { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; min-width: 0; min-height: 0; }
 .tr-set > .tr-drop { inset: 8px; }
-.tr-set-head { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.tr-set-head { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; min-height: 24px; }
+.tr-set-head > .btn[hidden] { display: none; }
 .tr-set-count { font-size: 12.5px; color: var(--txt-2); font-variant-numeric: tabular-nums; }
 .tr-set-count.kicker { color: var(--txt); }
 .tr-thumbs {
@@ -169,8 +195,9 @@
 .tr-thumb:hover .tr-thumb-x, .tr-thumb-x:focus-visible { opacity: 1; }
 .tr-thumb-x svg { display: block; }
 .tr-set-empty {
-  flex: 1 1 0; min-height: 104px; display: grid; place-items: center; text-align: center; padding: 24px;
-  border: 1px dashed var(--line-2); border-radius: 8px; color: var(--txt-2); font-size: 13px;
+  flex: 1 1 0; min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  text-align: center; padding: 24px;
+  border: 1px dashed var(--line-2); border-radius: 10px; color: var(--txt-2); font-size: 13px;
 }
 .tr-cap { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; padding-top: 10px; border-top: 1px solid var(--line); }
 .tr-cap > .tf { width: 100%; }
@@ -185,6 +212,7 @@
 .tr-notice .tr-link { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 
 .tr-foot { display: flex; align-items: center; gap: 16px; flex: 0 0 auto; min-height: 36px; min-width: 0; }
+.tr-draft > .tr-foot { padding-top: 4px; }
 .tr-why { min-width: 0; color: var(--txt-2); }
 .tr-why.kicker { white-space: normal; }
 .tr-why.reason { font-size: 12.5px; line-height: 1.4; color: var(--txt); }
@@ -316,7 +344,7 @@
 
 /* ══ the chip of the title bar ══ */
 .tr-chip {
-  position: relative; display: inline-flex; align-items: center; height: 28px; max-width: 360px; padding: 0 9px 2px;
+  position: relative; display: inline-flex; align-items: center; gap: 7px; height: 28px; max-width: 380px; padding: 0 10px 0 8px;
   border-radius: 8px; color: var(--txt-2); white-space: nowrap; flex: 0 1 auto; min-width: 0;
   font: 500 11px/1 var(--font-kicker, var(--font-mono)); letter-spacing: .04em;
   font-variant-numeric: tabular-nums;
@@ -325,6 +353,13 @@
 .tr-chip:hover { background: var(--surface-3); color: var(--txt); }
 .tr-chip:active { scale: .96; }
 .tr-chip-txt { overflow: hidden; text-overflow: ellipsis; }
+.tr-chip-ico { display: grid; place-items: center; flex: 0 0 auto; }
+/* at rest it is a door, like « Modèles » beside it: same letters, same weight */
+.tr-chip.s-rest { font: 550 12.5px/1 var(--font-ui); letter-spacing: 0; }
+/* with something to say (a training at work, done, in error) it is a framed pill: one sees it can be clicked */
+.tr-chip:not(.s-rest) { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--line); }
+.tr-chip:not(.s-rest):hover { background: var(--surface-hi); }
+body.on-train .tr-chip.s-rest { color: var(--txt); background: var(--surface-3); }
 .tr-chip.s-run, .tr-chip.s-done, .tr-chip.s-proposal { color: var(--txt); }
 .tr-chip.err { color: var(--state-err); }
 .tr-chip-gauge { position: absolute; left: 9px; right: 9px; bottom: 4px; height: 2px; border-radius: 1px; overflow: hidden; background: var(--line-2); }

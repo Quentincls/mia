@@ -485,7 +485,7 @@ async function exportSequence(x, info, tmpDir, base, report) {
   const digits = Math.max(4, String(Math.max(0, (info.frames || 1) - 1)).length);
   const vf = [info.skip ? 'trim=start_frame=1,setpts=PTS-STARTPTS' : null, info.alpha ? 'format=rgba' : 'format=rgb24']
     .filter(Boolean).join(',');
-  // « nom.0000.png » : la convention de nommage d'Unreal, que Quentin et les logiciels de montage reconnaissent.
+  // « nom.0000.png » : la convention de nommage d'Unreal, que l’utilisateur et les logiciels de montage reconnaissent.
   await ff(x, ['-hide_banner', '-nostdin', '-y', '-v', 'error', ...decoderArgs(info), '-i', info.abs, '-map', '0:v:0',
     '-vf', vf, '-fps_mode', 'passthrough', '-start_number', '0', '-compression_level', '4',
     path.join(tmpDir, `${base}.%0${digits}d.png`)],

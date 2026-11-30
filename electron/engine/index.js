@@ -314,7 +314,7 @@ const HOLD_MAX_MIN = 30;
 // beside a LoRA training that is in its « entrainement » state, settled (BESIDE_SETTLE_*), when the GPU memory used
 // (the larger of nvidia-smi NOW and the training's known peak), plus the model's MEASURED peak (m.mem.gb with basis
 // 'measured' / 'derived': FLUX.2 Klein 9B ≈ 29, Qwen-Image 2.1 ≈ 23, measured on 19/11/2026 beside an LTX training),
-// plus this margin, stays STRICTLY under the machine's one total (94 GB on the RTX Spark). A figure « tuned for 24 GB »
+// plus this margin, stays STRICTLY under the machine's one total (94 GB on the test PC). A figure « tuned for 24 GB »
 // (basis 'catalog') or read from the file is no peak: the job waits, as for no estimate at all. A video always waits
 // (its peak grows with its resolution and length, besideIsVideo). 16 GB: the margin Mia keeps everywhere above a
 // measured peak in unified memory (scanner-rules MEM_MARGIN_GB) — what was not measured (a layout image, two LoRAs, an
@@ -346,7 +346,7 @@ const GIB = 1024 ** 3;
 // A cancelled or failed version keeps only these; the rest (partial video, frames…) goes to the Recycle Bin.
 const KEEP_ON_FAIL = new Set(['run.json', 'log.txt']);
 // Settings that change a block's duration a lot, learned apart (timings.json).
-const TIMING_PARAMS = ['speed', 'detail', 'h3mode'];
+const TIMING_PARAMS = ['speed', 'detail', 'h3mode', 'pika'];
 // First-run lock estimates (minutes) until real durations are learned — from the catalog's estimates.
 const DEFAULT_MINUTES = {
   'i2v|preview': 2, 'i2v|final': 9, 't2v|preview': 2, 't2v|final': 9, 'real|preview': 3, 'real|final': 20,
@@ -1882,7 +1882,7 @@ class Engine extends EventEmitter {
     return { ok: false, reason: 'memory', ...out };
   }
 
-  /** « Attend de la place à côté de l’entraînement « Plumo » (fin vers 15 h 10) : il faut ≈ 29 Go, 40 sont libres moins 16 de marge » */
+  /** « Attend de la place à côté de l’entraînement « Pipo » (fin vers 15 h 10) : il faut ≈ 29 Go, 40 sont libres moins 16 de marge » */
   besideWaitMessage(v, short = false) {
     const L = this.lang();
     const n = (x) => String(Math.round(x * 10) / 10).replace('.', L === 'en' ? '.' : ',');
@@ -1963,7 +1963,7 @@ class Engine extends EventEmitter {
     return this.tr(same ? 'besideOther' : 'besideFirst', { first: first.label });
   }
 
-  /** « Attend la fin de l’entraînement « Plumo » (vers 15 h 10) : une vidéo ne part pas à côté » */
+  /** « Attend la fin de l’entraînement « Pipo » (vers 15 h 10) : une vidéo ne part pas à côté » */
   besideVideoMessage(v, short = false) {
     const q = short ? 'Q' : '';                    // the queue's short words (waitShort)
     return v.endAt ? this.tr('besideVideoEnd' + q, { name: v.name, at: clock(v.endAt, this.lang()) }) : this.tr('besideVideo' + q, { name: v.name });
@@ -3252,7 +3252,7 @@ class Engine extends EventEmitter {
   /**
    * One status round: ComfyUI stats (+ its queue), the lock, and the memory used. The memory used is the one of ALL
    * the programs, as nvidia-smi and Windows say: the larger of ComfyUI's figure and nvidia-smi's last reading
-   * (smiUsedNow). On the RTX Spark (unified memory) ComfyUI's figure (cudaMemGetInfo: total − free) does not count
+   * (smiUsedNow). On the test PC (unified memory) ComfyUI's figure (cudaMemGetInfo: total − free) does not count
    * what the other programs hold — a LoRA training of 46 GB read 2.9 GB on 19/11/2026 —, on a usual PC both agree.
    * nvidia-smi is read at every round (3 s) while a training holds or wants the GPU or local work runs, and
    * SMI_TAIL_MS after, else every SMI_MS (smiEveryMs, smiDue); at once when ComfyUI's figure moves (a model freed);
@@ -3320,7 +3320,7 @@ class Engine extends EventEmitter {
 
   /**
    * nvidia-smi's last memory reading (GB, all programs) of the card ComfyUI computes on, when it is recent enough to
-   * count (SMI_FRESH_MS); else null. One NVIDIA card (the RTX Spark also lists its NPU, without figures: no card):
+   * count (SMI_FRESH_MS); else null. One NVIDIA card (the test PC also lists its NPU, without figures: no card):
    * that one. Several: the one bearing ComfyUI's card name (devName), only when exactly one does; two cards of the
    * same name, or none: null, ComfyUI's figure alone (nvidia-smi lists the cards in PCI order, CUDA the fastest first).
    */
@@ -3354,7 +3354,7 @@ class Engine extends EventEmitter {
       });
     return query.then((stdout) => {
       let reading = null;
-      // one line per card; the ones without a total (« [N/A] »: the RTX Spark's NPU) are no card to read
+      // one line per card; the ones without a total (« [N/A] »: the test PC's NPU) are no card to read
       const gpus = [];
       for (const line of String(stdout == null ? '' : stdout).split(/\r?\n/)) {
         const [name, used, total] = line.split(',').map((x) => x.trim());

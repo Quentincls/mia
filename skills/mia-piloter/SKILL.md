@@ -106,19 +106,52 @@ mia_say {text:"C’est prêt : regarde le bloc « Repeinte du plan 05 »."}
 - Consignes LTX : en **anglais** (« sujet + action + caméra + lumière + photoreal, cinematic »). Traduis et dis-le
   à l'utilisateur dans sa langue.
 
+### Noms à l'écran et identifiants (30/11)
+Les identifiants et les valeurs n'ont pas changé : règle toujours par identifiant, avec les valeurs de
+`mia_catalog`. Ce que l'utilisateur lit à l'écran :
+
+| Identifiant | À l'écran | Valeurs |
+|---|---|---|
+| `render` (LTX : i2v, t2v, guided, real, bloc Modèle) | Rendu | `normal` (défaut) · `draft` = Esquisse |
+| `h3mode` (MiniMax : animer, texte) | Rendu | `draft` Esquisse · `fast` Rapide · `standard` Normal (défaut) |
+| `pika` (MiniMax) | Style Pika | `true` / `false` ; allumé, il remplace « Rendu » |
+| `speed` (Retoucher une image) | Rendu | `fast` Rapide (défaut) · `quality` Normal |
+| `passes` (LTX, Avancé) | Affinage | `auto` · `1` Simple · `2` Double |
+| `follow` (Vidéo guidée) | Ce que Mia garde du guide | `depth` Les volumes · `edges` Les volumes et les traits |
+| `strength` (Vidéo guidée, Avancé) | Coller au guide | 0,3 à 1,5 (1 = normal) |
+| `loraStrength` (Avancé) | Présence du LoRA | 0 à 2 ; suit seule la valeur conseillée du LoRA |
+| `lora` | Personnage ou lieu | id du LoRA, `none` |
+| `resolution` | Résolution | vidéo `540` `720` `768` `1080` ; image `1024` (1K) `1440` (1,5K) `2048` (2K) |
+| `prompt` | Consigne (sur tous les blocs) | texte |
+| `enhance` (LTX) | Enrichir la consigne — **plus affiché à l'écran** | accepté par `mia_set_params`, à laisser éteint (voir mia-recettes-video §12) |
+
+- **« Affinage : Auto »** fait, selon le bloc : Vidéo depuis un texte = Double ; Vidéo guidée = deux étapes en rendu
+  final (une passe avec une Zone libre) ; Animer une image = Double seulement avec une image de fin ou des
+  images-clés ; Rendre photoréaliste = Simple. Laisse `auto` sauf demande.
+- Un réglage sans effet avec le modèle choisi est **masqué** à l'écran, et le régler ne change rien : `h3mode` et
+  `pika` seulement avec MiniMax ; `passes`, `render`, `enhance` seulement avec LTX ; `negative` (« À éviter ») pas
+  avec LTX.
+- Le menu de modèle est le même partout ; dans un bloc de tâche il ne montre que les modèles qui savent faire le
+  bloc, avec « Choisir pour moi » en tête (= `auto`). Versions de LTX : « Normale » (conseillée, celle d'`auto`),
+  « Plus rapide », « Pour entraîner » : laisse `auto`.
+- L'écran n'affiche plus de phrase sous les réglages (elles sont en infobulle sur le nom du réglage) : dis toi-même
+  à l'utilisateur, dans `mia_say`, ce que ton choix change.
+
 ## Calculs
-- Chaque bloc a **un seul bouton « Générer »** à l'écran (demande de Quentin du 28/10) : `mia_run` sans mode
-  calcule ses réglages tels quels (`final`) ; ce sont eux (définition, durée, étapes) qui décident du temps, affiché
-  à côté du bouton. Les blocs de génération acceptent aussi `mode:"preview"` (basse définition, plus court) : l'essai
-  rapide de mia-recettes-video avant un long calcul vidéo, pour juger le mouvement.
+- Chaque bloc a **un seul bouton « Générer »** à l'écran (depuis le 28/10) : `mia_run` sans mode
+  calcule ses réglages tels quels ; ce sont eux (définition, durée, rendu) qui décident du temps, affiché à côté du
+  bouton. **Attention à « Rendu »** : un bloc LTX laissé sur Esquisse (`render:"draft"`) ne calcule que l'aperçu
+  (le DÉBUT du plan, ~2 s, en petit), avec le bouton comme avec `mia_run` sans mode. Pour le plan entier :
+  `mia_set_params {render:"normal"}` ou `mia_run {mode:"final"}`. `mode:"preview"` demande le même aperçu sans
+  toucher au réglage. Un aperçu bon ne garantit pas le final : un plan en final, regardé, avant les autres.
 - `mia_run` calcule aussi l'amont périmé. Un bloc en aval prend la **version courante** de l'amont : étoile ›
   dernier rendu final › dernier aperçu ; sans version, l'amont est calculé avec ses réglages
   tels quels (`final`), même depuis Finition, Son ou Exporter ; en aperçu seulement si tu demandes `preview`. (Pas d'outil pour épingler : l'utilisateur met l'étoile.)
 - Lourds (GPU, verrou partagé, un seul à la fois) : tous les blocs IA + `finish`, `composite`, `cutout`.
   Légers : `frame`, `trim`, `resize`, `sequence`, `sound`, `looks`, `export`. Un job peut attendre le GPU
   (`waiting-gpu`, `waitingFor` = qui le tient) : ne force rien, préviens l'utilisateur.
-- Durées (rendu final, GPU de 24 Go) : Animer une image 5-9 min, Rendre photoréaliste ~9 min par 4 s, Vidéo
-  guidée ~8 min par 4 s, Animer un personnage ~14 min par 5 s. Donne l'heure de fin prévue (« fin vers 20 h 45 »,
+- Durées (rendu final 1080p, PC d’essai, pour 5 s) : Animer une image et Vidéo depuis un texte ≈ 4 à 7 min, Vidéo
+  guidée ≈ 9 min, Rendre photoréaliste ≈ 11 min, Animer un personnage ≈ 14 min. Donne l'heure de fin prévue (« fin vers 20 h 45 »,
   depuis `etaS`) et ne reste jamais muet plus de 5 minutes.
 
 ## Regarder et montrer
@@ -177,8 +210,12 @@ couleur par plan, comme si plusieurs personnes étaient sur la planche.
 - Le son (Média audio) ne va que dans le bloc **Son** (`sound.audio`).
 - Recette : remplis ses Média vides avec `mia_import_media {into}`. Un Média vide sur une entrée **requise** bloque
   le calcul (« Glisse un fichier dans « … » ») ; sur une entrée facultative, il est ignoré.
-- LoRA : le catalogue liste tous les LoRA, mais un LoRA LTX (`loraFor:"ltx"`) ne marche que sur les blocs LTX
-  (`i2v`, `t2v`, `real`, `guided` en LTX) ; sur `perform` (Wan), `edit` (Qwen) ou avec MiniMax → erreur.
+- LoRA : un LoRA ne sert que sur le modèle pour lequel il a été entraîné (`loraFor` dans `mia_catalog`). Un LoRA
+  LTX va sur les blocs LTX (`i2v`, `t2v`, `real`, `guided`) et est **refusé** sur MiniMax, Wan ou Qwen ; un LoRA
+  MiniMax (`loraFor:"minimax"`) va sur les blocs MiniMax qui ont le réglage `lora` (animer, texte, guidée,
+  prolonger ; pas Références) ; de même pour Wan, Qwen Image Edit, Klein et Qwen-Image 2.1. Le message d'erreur dit
+  pour quel modèle le LoRA est fait. Non vérifié à ce jour : un LoRA MiniMax sorti de l'entraîneur de Mia, chargé
+  dans un bloc de génération.
 - Capacité absente (`capabilities[x] = false`, `missing`) : le bloc ne partira pas ; dis à l'utilisateur ce qui
   manque (il l'installe depuis la bibliothèque de Mia), ne télécharge rien toi-même.
 - Ne déplace, renomme, vide ni supprime **jamais** ses planches ou ses blocs sans qu'il le demande ; ne retire
@@ -186,6 +223,32 @@ couleur par plan, comme si plusieurs personnes étaient sur la planche.
 - Un message d'erreur de Mia est clair et dit quoi faire (ports compatibles, valeurs permises) : suis-le au lieu
   de deviner.
 - Nouveau type de bloc ajouté au code : le serveur MCP lit le catalogue à son démarrage → relancer l'assistant.
+- **Ne ferme ni ne relance Mia pendant un calcul ou un entraînement**, et ne le demande pas à l'utilisateur sans
+  le prévenir : un calcul en cours dans sa fenêtre est perdu. Le code changé sur le disque ne prend effet qu'au
+  démarrage suivant de Mia.
+- **MiniMax** donne une belle image et suit bien le mouvement, mais sans LoRA MiniMax du personnage il perd son
+  identité (un LoRA LTX ne va pas sur lui) : pour un personnage connu, LTX + son LoRA LTX (voir mia-recettes-video §3).
+
+## Entraîner un LoRA (outils `mia_train_*`)
+`mia_train_options` (lecture) → `mia_request {training:true}` → `mia_train_prepare` (chemins absolus, une légende
+par image ; décris la scène, jamais les traits fixes du personnage ; ne mets PAS le mot déclencheur, Mia l'ajoute) →
+`mia_train_start` (en « Je valide » ce n'est qu'une proposition que l'utilisateur lance) → `mia_train_status` ou un
+`mia_train_wait` à la fois. **Un seul entraînement à la fois** ; il dure des heures.
+
+| Base (`base`) | Modèle | Rythme mesuré ici | À savoir |
+|---|---|---|---|
+| `ltx25` | LTX 2.5 | ≈ 5,8 s par pas | la base des LoRA vidéo de l'utilisateur |
+| `qwen21` | Qwen-Image 2.1 | ≈ 13,5 s par pas (lot de 2) | LoRA d'images |
+| `minimaxh3` | MiniMax H3 | ≈ 4 s par pas (images en 768, rang 16) | voir ci-dessous |
+
+Avec `minimaxh3` :
+- la **préparation** lit chaque image avec un gros lecteur de texte AVANT le pas 1 : environ 30 à 35 min pour 130
+  images, journal presque muet. C'est normal : ne l'arrête pas, ne le relance pas ;
+- **aucun aperçu** pendant l'entraînement (`sampleEvery` 0, jamais essayé : ne l'active pas) ;
+- la mémoire du PC est **presque pleine** : rien d'autre ne doit calculer pendant ce temps (Mia libère le moteur
+  avant de commencer) ; préviens l'utilisateur ;
+- une LoRA MiniMax faite dans Mia n'a pas encore été comparée à la LoRA LTX : ne promets pas qu'elle est meilleure.
+Une base qui n'est pas prête dit pourquoi (`ready:false`, `why`, `missing`).
 
 ## Sans MCP (secours)
 Le pont local de Mia : `%APPDATA%\Mia\data\bridge.json` = `{port, token, pid}` (127.0.0.1 seulement, effacé à la
@@ -233,8 +296,8 @@ de l'outil sans `mia_` (`status`, `catalog`, `create_project`, `run`, `wait`…)
     `start`/`end`/`keys` + `audio` (un son à suivre : la vidéo se cale dessus) → animer ; `keys` ou `audio` sans
     image → depuis le texte ; `guide` → guidée ; `video` → **prolonger** (le résultat est la vidéo entière, rallongée
     de `duration` secondes).
-  - **Wan Animate 2** : `character` + `motion` ; réglages `motionFidelity` (fidélité au mouvement) et `likeness`
-    (ressemblance), 0 à 2, 1 = normal.
+  - **Wan Animate 2** : `character` + `motion` ; réglages `motionFidelity` (« Fidélité au geste ») et `likeness`
+    (« Ressemblance »), 0 à 2, 1 = normal.
   - **Qwen Image Edit** : `image` + `ref` (jusqu'à 2 images d'appui) ; la consigne les cite « image 2 », « image 3 »
     (l'image à retoucher est l'image 1).
   - **FLUX.2 Klein 9B** (`fam:klein`) : rien → une image depuis la consigne (`format`, `resolution` 1024 = 1K ou

@@ -434,8 +434,8 @@ class Trainer {
   }
 
   /**
-   * A « by » that comes from the page is an assistant's name relayed by presence.js, never Quentin nor Mia:
-   * « user » (or nothing given explicitly but an empty string) and « Mia » become « Assistant ». Quentin's own clicks
+   * A « by » that comes from the page is an assistant's name relayed by presence.js, never the user nor Mia:
+   * « user » (or nothing given explicitly but an empty string) and « Mia » become « Assistant ». the user’s own clicks
    * carry no « by » at all and stay « user ». Only the main process may sign as Mia (automatic resume, final LoRA).
    */
   static pageBy(v) {
@@ -573,11 +573,37 @@ class Trainer {
     return out;
   }
 
+  /**
+   * Where a weight of a base is on disk: under <engine>\models first, else wherever the model inventory saw that
+   * file (ComfyUI's extra_model_paths: MiniMax H3 lives on another drive). → absolute path, or null.
+   */
+  weightPath(w) {
+    const er = this.engineRoot();
+    const own = er ? path.join(er, 'models', w.dir, w.file) : '';
+    if (own && fs.existsSync(own)) return own;
+    let inv = null;
+    try { inv = this.ctx.models && typeof this.ctx.models.inventory === 'function' ? this.ctx.models.inventory() : null; } catch { inv = null; }
+    const m = inv && (inv.models || []).find((x) => x.file === w.file && x.path && fs.existsSync(x.path));
+    return m ? path.normalize(m.path) : null;
+  }
+
+  /** {role: absolute path} for the weights that are NOT under <engine>\models (the tool is told where they are). */
+  weightPaths(base) {
+    const er = this.engineRoot();
+    const out = {};
+    for (const w of (base && base.weights) || []) {
+      const p = this.weightPath(w);
+      if (p && !(er && p === path.join(er, 'models', w.dir, w.file))) out[w.role] = p;
+    }
+    return out;
+  }
+
   /** Is this base usable now? → {ready, why:{code, fr, en}|null, missing:[{file, sizeGB}], version} */
   baseState(base) {
     const tool = TOOLS[base.tool];
     const why = (code, vars) => ({ code, ...both(code, vars) });
-    if (!base.tried) return { ready: false, why: why('untried'), missing: [], version: null };
+    // MIA_TRAIN_UNTRIED=1 (instance de test seulement) : laisse lancer l'essai court qui validera une base
+    if (!base.tried && process.env.MIA_TRAIN_UNTRIED !== '1') return { ready: false, why: why('untried'), missing: [], version: null };
     if (tool.gpu && process.env.MIA_NO_GPU === '1') return { ready: false, why: why('nogpu'), missing: [], version: null };
     const toolsDir = this.toolsDir();
     if (tool.gpu && !toolsDir) return { ready: false, why: why('noEngine'), missing: [], version: null };   // nowhere to look for the tools
@@ -591,7 +617,7 @@ class Trainer {
       const er = this.engineRoot();
       if (!er) return { ready: false, why: why('noEngine'), missing: [], version: d.version };
       for (const w of base.weights) {
-        if (!fs.existsSync(path.join(er, 'models', w.dir, w.file))) missing.push({ file: w.file, sizeGB: w.sizeGB });
+        if (!this.weightPath(w)) missing.push({ file: w.file, sizeGB: w.sizeGB });
       }
     }
     if (missing.length) {
@@ -1682,7 +1708,8 @@ class Trainer {
     this.writeAlive(item);
     d.run += 1;
     const token = crypto.randomBytes(8).toString('hex');
-    const cmd = tool.command({ dir: item.dir, run: d.run, token, resumeFrom, toolsDir: this.toolsDir(), root: this.miaRoot(), engineRoot: this.engineRoot() });
+    const cmd = tool.command({ dir: item.dir, run: d.run, token, resumeFrom, toolsDir: this.toolsDir(), root: this.miaRoot(), engineRoot: this.engineRoot(),
+      weightPaths: this.weightPaths(this.base(d.base)) });
     const fd = fs.openSync(path.join(item.dir, 'log.txt'), 'a');
     let child;
     try {
@@ -1898,7 +1925,14 @@ class Trainer {
     const d = item.doc;
     const c = this.cfg;
     if (d.state === 'essai') return { warn: null, kill: c.sampleKillMs };
-    if (d.state === 'preparation') return { warn: null, kill: c.loadKillMs };
+    if (d.state === 'preparation') {
+      // a base whose preparation is long by nature (MiniMax H3 reads every image through a 32B text encoder: ≈ 34 min
+      // for 130 images, 27/11/2026) is given twice its expected time, never less than the usual limit
+      const b = this.base(d.base);
+      const m = b ? this.measuredOf(b) : {};
+      const expected = ((m.loadSec || 0) + (m.encodeSecPerImage || 0) * ((d.dataset && d.dataset.count) || 0)) * 1000;
+      return { warn: null, kill: Math.max(c.loadKillMs, 2 * expected) };
+    }
     const pace = (this.pace(item) || 0) * 1000;
     return { warn: Math.max(c.warnMinMs, c.warnPaces * pace), kill: Math.max(c.killMinMs, c.killPaces * pace) };
   }

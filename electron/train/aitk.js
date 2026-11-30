@@ -28,7 +28,7 @@ function detect({ toolsDir, root }) {
   return { ok: true, version: null, python, why: null };
 }
 
-function command({ dir, run, token, resumeFrom, toolsDir, root, engineRoot }) {
+function command({ dir, run, token, resumeFrom, toolsDir, root, engineRoot, weightPaths = null }) {
   const real = pythonFor(C.venvPython(toolsDir, VENV));
   return {
     exe: real.exe,
@@ -40,6 +40,8 @@ function command({ dir, run, token, resumeFrom, toolsDir, root, engineRoot }) {
       MIA_TRAIN_PYTHON: real.exe,
       MIA_TRAIN_TOOLS: toolsDir,
       MODELS_PATH: engineRoot ? path.join(engineRoot, 'models') : '',
+      // un poids rangé hors de <moteur>\models (MiniMax H3 sur un autre disque) : son chemin, par rôle
+      ...(weightPaths && Object.keys(weightPaths).length ? { MIA_WEIGHT_PATHS: JSON.stringify(weightPaths) } : {}),
       HF_HOME: path.join(toolsDir, 'hf')                  // nothing in the user profile
     }
   };

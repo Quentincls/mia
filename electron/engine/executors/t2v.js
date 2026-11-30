@@ -47,7 +47,10 @@ function plan(x) {
   // takes the sheet's shape (the Ingredients template)
   const ratio = sheet ? E.formatRatio(null, x.inputs.sheet.meta, 16 / 9)
     : E.formatRatio(x.params.format === 'auto' ? '16:9' : x.params.format, null, 16 / 9);
-  const passes = E.ltxPasses(x, { autoTwo: false, preview, sheet });
+  // Auto = 2 passes depuis le 27/11/2026 : deux essais côte à côte en 1080p, 5 s (un quai au crépuscule, un pêcheur
+  // en mer, graines 42 et 7) : image plus détaillée, scène plus riche et mieux conforme à la consigne, et plus rapide
+  // (253 s contre 385 s). « Affinage : Simple » garde la passe unique ; l'aperçu et la fiche restent en une passe.
+  const passes = E.ltxPasses(x, { autoTwo: true, preview, sheet });
   const twoPass = passes.two;
   // LTX is trusted up to its family limit (SPEC §22), the bound the block shows
   const dur = Math.max(1, Math.min(E.maxSeconds(E.model(x, 'model'), 'ltx'), Number(x.params.duration) || 5));

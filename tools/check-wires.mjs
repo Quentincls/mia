@@ -1,4 +1,4 @@
-// Contrôle « les fils tombent sur les pastilles » (demande de Quentin, 16/10/2026).
+// Contrôle « les fils tombent sur les pastilles » (demande de l’utilisateur, 16/10/2026).
 // Pour chaque fil d'une planche ouverte dans une Mia pilotable par CDP, compare le bout du fil
 // au centre de la pastille du port, en pixels écran, après plusieurs gestes (chargement,
 // zoom, dézoom, repli, largeur, rechargement de la page).

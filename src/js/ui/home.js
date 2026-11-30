@@ -34,6 +34,8 @@ const isCut = (n) => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.cli
 register({
   fr: {
     'home.title': 'Projets',
+    'home.lora': 'LoRA',
+    'home.loraTip': 'Tes LoRA : en créer un, suivre un entraînement',
     'home.search': 'Rechercher…',
     'home.sort': 'Trier',
     'home.new': 'Nouvelle planche',
@@ -137,6 +139,8 @@ register({
   },
   en: {
     'home.title': 'Projects',
+    'home.lora': 'LoRA',
+    'home.loraTip': 'Your LoRAs: make one, follow a training',
     'home.search': 'Search…',
     'home.sort': 'Sort',
     'home.new': 'New board',
@@ -361,6 +365,12 @@ export function initHome(cb = {}) {
   const newBtn = $('#home-new');
   // the title becomes a breadcrumb inside a project: the shell's static text must not overwrite it
   titleEl?.removeAttribute('data-i18n');
+  // « LoRA », beside « Projets »: the page where LoRAs are made and followed (ui/train.js listens to « train:open »)
+  const loraBtn = $('#home-lora');
+  if (loraBtn) {
+    loraBtn.addEventListener('click', () => emit('train:open', {}));
+    tip(loraBtn, () => t('home.loraTip'));
+  }
 
   let projects = [];      // every board, with folderId
   let folders = [];       // [{ id, name, color, created, updated, boards, thumbs }]
@@ -545,6 +555,7 @@ export function initHome(cb = {}) {
   function paintTitle(folder) {
     if (!titleEl) return;
     if (renamingCrumb) return;
+    if (loraBtn) loraBtn.hidden = !!folder;
     if (!folder) {
       titleEl.classList.remove('crumbs');
       titleEl.textContent = t('home.title');

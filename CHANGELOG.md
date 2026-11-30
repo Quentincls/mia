@@ -10,11 +10,142 @@ Chaque version commence par **En bref** (en français) et **In short** (en angla
 celles que Mia affiche dans « Nouveautés ». Suivent le détail (Ajouté, Changé, Corrigé) et, à la fin, ce qui ne
 concerne que les développeurs.
 
+## 0.13.0 — 30/11/2026
+
+### En bref
+- **Les LoRA ont leur page, facile à trouver** : sur l’accueil, **LoRA** est écrit à côté de **Projets** ; dans la
+  barre de titre, le bouton **LoRA** (à côté de Modèles) y mène aussi, depuis n’importe où. Un clic ouvre toujours la
+  liste de tes LoRA, l’entraînement en cours en première ligne ; « Nouveau LoRA » est en haut à droite.
+- **Créer un LoRA, une page refaite** : même largeur et même titre que l’accueil, deux cartes (les réglages à
+  gauche, les images à droite), chaque libellé au-dessus de son réglage, les modèles côte à côte, et un bouton
+  « Choisir un dossier… » pour qui préfère cliquer plutôt que glisser.
+- **Vidéo guidée bien meilleure en 1080p** : le rendu final se fait maintenant en deux étapes, comme la recette
+  officielle de LTX (le mouvement et les formes d’abord en petit, puis l’image refaite en grand). En une passe, le
+  modèle recopiait les volumes de la 3D (un bloc gris à la place d’un corps) ; en deux étapes, les personnages sont
+  justes. L’aperçu ne change pas. « Affinage : Simple » (dans Avancé) garde l’ancienne méthode.
+- **Entraîner un LoRA MiniMax H3 ou Qwen-Image 2.1** : les deux modèles rejoignent LTX 2.5 dans « Entraîner ».
+  Essais courts réussis sur le PC d’essai depuis l’écran de Mia : MiniMax H3 4 s par pas (environ 2 h 15 pour 2 000 pas,
+  plus une demi-heure de préparation des images), Qwen-Image 2.1 13,5 s par pas. Avec MiniMax, la mémoire est
+  presque pleine : rien d’autre ne doit calculer pendant l’entraînement.
+- **Vidéo depuis un texte plus détaillée et plus rapide avec LTX** : « Affinage : Auto » calcule maintenant en deux
+  temps (en petit, puis refait en grand). Deux essais côte à côte en 1080p : image plus détaillée, scène plus riche,
+  environ 4 minutes au lieu de 6 pour 5 secondes. « Affinage : Simple » garde l’ancienne méthode.
+- **Les mêmes mots partout** : « Rendu » aussi dans Retoucher une image (Rapide / Normal), « Résolution » dans Image
+  depuis un texte, « Consigne » dans Animer un personnage. Avec MiniMax, **Style Pika** devient un réglage à part.
+  Sous le nom du modèle : seulement ses limites utiles au bloc. Estimations de durée au même format.
+- **« Rendu », le même réglage de qualité pour tous les modèles vidéo**, juste sous Résolution : avec LTX,
+  **Esquisse** (seulement le début du plan, en petite définition, en 1 à 2 minutes : pour chercher) ou **Normal** ;
+  avec MiniMax, Esquisse, Rapide, Normal ou Pika.
+- **Des noms neutres dans le code publié** : les exemples, les bancs d’essai et les commentaires ne portent plus de
+  noms de projets, de personnages ni de machine.
+- **« Enrichir la consigne » (LTX) n’est plus affiché** : à l’essai, la consigne réécrite était du charabia. Le
+  réglage reste accepté pour les planches qui l’utilisent.
+- **Des blocs nets** : plus de phrase permanente sous les réglages (l’explication se lit en laissant la souris sur
+  le nom du réglage), libellés sur une ligne, contrôles alignés, « Avancé » séparé d’un trait.
+- **Un seul menu de modèle partout** : les blocs de tâche (Vidéo guidée, Animer une image…) ouvrent le même grand menu
+  que le bloc Modèle, déjà filtré sur ce que le bloc sait faire, avec « Choisir pour moi » en première ligne. Les
+  modèles qu’on ne peut pas choisir n’y apparaissent plus. Un réglage ne s’affiche que s’il sert avec le modèle
+  choisi : « Style Pika » avec MiniMax, « Affinage » avec LTX.
+- **Des blocs plus simples sur ce PC** : chaque bloc de génération ne montre plus que les réglages qui changent
+  vraiment l’image ; le reste est dans « Avancé ».
+- **Vidéo guidée** : « Suivre : Profondeur / Contours » devient **Ce que Mia garde du guide** : « Les volumes » (le
+  bon choix le plus souvent) ou « Les volumes et les traits » (si ta 3D est déjà détaillée).
+- **Choix du modèle** : tu choisis LTX 2.5, Mia prend la bonne version. Les autres sont repliées sous « Autres
+  versions » et nommées par ce que tu verras : **Normale** (conseillée), **Plus rapide**, **Pour entraîner**. Les Go
+  de mémoire ne s’affichent plus que si un modèle est trop lourd pour la machine.
+
+### In short
+- **LoRAs have their own page, easy to find**: on the home page, **LoRA** sits beside **Projects**; in the title bar,
+  the **LoRA** button (beside Models) leads there too, from anywhere. A click always opens the list of your LoRAs,
+  the training at work on the first line; “New LoRA” is at the top right.
+- **Making a LoRA, a page redone**: same width and same title as the home page, two cards (settings on the left,
+  images on the right), each label above its control, the models side by side, and a “Choose a folder…” button for
+  those who would rather click than drop.
+- **Guided video much better at 1080p**: the final render now runs in two stages, like LTX’s official recipe (motion
+  and shapes first at a small size, then the picture redone large). In one pass the model copied the 3D volumes (a
+  grey block instead of a body); in two stages the characters come out right. The preview does not change.
+  “Refinement: Single” (under Advanced) keeps the old method.
+- **Train a MiniMax H3 or Qwen-Image 2.1 LoRA**: both models join LTX 2.5 under “Train”. Short trials passed on the
+  test PC from Mia’s own screen: MiniMax H3 4 s per step (about 2 h 15 for 2,000 steps, plus half an hour preparing
+  the images), Qwen-Image 2.1 13.5 s per step. With MiniMax the memory is almost full: nothing else should compute
+  during the training.
+- **Video from text more detailed and faster with LTX**: “Refinement: Auto” now computes in two steps (small first,
+  then redone large). Two side-by-side trials at 1080p: more detail, a richer scene, about 4 minutes instead of 6
+  for 5 seconds. “Refinement: Single” keeps the old method.
+- **The same words everywhere**: “Render” also in Edit an image (Fast / Normal), “Resolution” in Image from text,
+  “Prompt” in Animate a character. With MiniMax, **Pika style** becomes a setting of its own. Under the model’s
+  name: only its limits that matter for the block. Time estimates in one format.
+- **“Render”, the same quality setting for every video model**, right under Resolution: with LTX, **Sketch** (only the
+  start of the shot, at a small size, in 1 to 2 minutes: to explore) or **Normal**; with MiniMax, Sketch, Fast, Normal
+  or Pika.
+- **Neutral names in the published code**: examples, test benches and comments no longer carry names of projects,
+  characters or a machine.
+- **“Enrich the prompt” (LTX) is no longer shown**: in the trial the rewritten prompt was gibberish. The setting
+  is still accepted for the boards that use it.
+- **Clean blocks**: no more permanent sentence under the settings (hover a setting’s name to read its explanation),
+  one-line labels, aligned controls, “Advanced” set apart by a line.
+- **One model menu everywhere**: task blocks (Guided video, Animate an image…) open the same large menu as the Model
+  block, already filtered on what the block can do, with “Pick for me” as the first line. Models you cannot pick no
+  longer show there. A setting only shows when it works with the chosen model: “Pika style” with MiniMax, “Refinement”
+  with LTX.
+- **Simpler blocks on this PC**: each generation block now shows only the settings that really change the picture;
+  the rest is under “Advanced”.
+- **Guided video**: “Follow: Depth / Outlines” becomes **What Mia keeps from the guide**: “Volumes” (the right pick
+  most of the time) or “Volumes and lines” (when your 3D is already detailed).
+- **Model choice**: pick LTX 2.5 and Mia takes the right version. The others are folded under “Other versions” and
+  named by what you will see: **Normal** (recommended), **Faster**, **For training**. Memory in GB only shows when a
+  model is too heavy for the machine.
+
+### Changé
+- En « Avancé » désormais : « Coller au guide » (ex « Fidélité au guide »), « Présence du LoRA » (ex « Force », qui
+  suit toujours la force conseillée du LoRA) et « Affinage » (ex « Passes » : Auto, Simple, Double).
+- Phrases affichées sous : Résolution, Vitesse, Rendu (MiniMax), Garder les zones noires, Graine, Cadence, Fidélité
+  des références, Respect du cadrage, Ampleur du changement, Fidélité au mouvement, Ressemblance au personnage.
+- Les identifiants et les valeurs des réglages ne changent pas : les planches et les assistants continuent de marcher.
+
+### Pour les développeurs
+- Pont des assistants : instructions du serveur, descriptions d’outils, `mcp/README.md` et les skills `mia-piloter`
+  et `mia-recettes-video` décrivent les réglages d’aujourd’hui (« Rendu », « Affinage » par bloc, noms à l’écran
+  contre identifiants, trois bases d’entraînement, tableau « essayé, gardé, pas gardé »).
+- Catalogue : `hidden: true` sur un réglage = gardé et accepté, pas montré (`enhance`).
+- Banc du pont (`tools/test-bridge.js`) : son dernier contrôle (« bridge.json removed when Mia quits ») dépend du
+  temps que met la Mia de test à quitter ; il lui arrive de ne pas s’afficher, les 245 autres étant bons.
+- Entraînement : base `minimaxh3` remplie et `qwen21` validée (`train-bases.json`, `tried: true`). Nouveau bloc `aitk`
+  d’une base (réglages ai-toolkit : `model`, `model_kwargs`, `network_kwargs`, `dataset`, `train`, `sample`, `hfStubs`) et
+  poids avec `kwarg` / `modelKey` (`mia_train_aitk.py build_config`). Un poids hors de `<moteur>\models` est trouvé par
+  l’inventaire des modèles (`trainer.js weightPath`, env `MIA_WEIGHT_PATHS`). `ensure_hf_stubs` : hors ligne,
+  transformers exige un `config.json` absent des dépôts ; Mia en pose un vide dans son cache (même lecteur de texte
+  qu’en ligne, vérifié). Préparation longue : la limite de silence vaut deux fois le temps attendu
+  (`silenceLimits`). `MIA_TRAIN_UNTRIED=1` (instance de test) laisse lancer une base pas encore essayée. Les petits
+  fichiers de configuration (`MiniMaxAI/MiniMax-H3`, `Qwen/Qwen-Image-2.1`) doivent être dans `<outils>\hf` : pas
+  encore dans l’installeur.
+- `t2v.js` : `ltxPasses(… autoTwo: true)`. Essais du 27/11 dans `tableau-recettes.md` des notes de séance : non retenus
+  après essai regardé — DFR, Double pour animer et 3D → réel, sigmas officiels de Qwen-Image 2.1 Turbo, MiniMax 20 pas
+  sans LoRA, LoRA rapide MiniMax 768p.
+- Réglage `pika` (interrupteur, `families: ["minimax"]`) : `i2v.js h3ModeOf` le lit avant `h3mode` (un ancien
+  `h3mode: "pika"` reste honoré) ; `TIMING_PARAMS` le compte. `speed` s’affiche « Rendu » (valeurs inchangées).
+- Réglage `render` (`draft` / `normal`, `families: ["ltx"]`) sur `i2v`, `t2v`, `guided`, `real`, `gen` : « Esquisse »
+  fait lancer le mode `preview` par « Générer » (`runs.js wantsDraft`, aussi suivi par `mia_run` sans `mode`). Les
+  phrases `say` et les `hint` des choix ne s’affichent plus dans le bloc : infobulle du libellé (`params.js label`).
+- `familyPicker({ task: true })` : le menu des familles dans les blocs de tâche (`param.caps`), valeur gardée "auto" ou
+  id de modèle (inchangée) ; `modelPicker` ne sert plus qu’aux listes simples (Profondeur, Agrandir, LoRA). Catalogue :
+  `families` / `notFamilies` sur un réglage (`params.js shown`). `h3mode` et `enhance` ajoutés à `i2v`, `enhance` à
+  `t2v` (`hashOmitDefault`). Les modèles `blocked` ne sont plus listés dans les menus (bibliothèque seulement).
+  `scanner-rules.js` : `ltx-pixel-upscaler` en pièce cachée, `CATALOG_REV` 9.
+- `guided.js` : `twoStages()` sur `ltx_layout_single` (gabarit officiel `LTX-2.5_ICLoRA_Union_Control_Distilled`) :
+  grille de sortie de 128 px, étape 1 à demi-taille, `LTXVCropGuides`, `LTXVLatentUpsampler`, `LTXVImgToVideoInplace`
+  (image de début ou clé de continuité), 3 pas sans guide. Réglage `passes` ajouté à `guided` (auto = 2). Une « Zone
+  libre » garde la passe unique (pas essayé). Essai A/B GPU du 27/11 : un plan de deux personnages, 1080p.
+- Catalogue : `say` sur un réglage = phrase toujours visible sous sa rangée ; `hint` d’un choix de segmenté = phrase
+  du choix en cours (`params.js`, `applySays`). `mia_catalog` relaie `say` dans `hint`.
+- `scanner-rules.js` : `VERSIONS` renommées, `recommended` sur la version que Mia prend seule, `CATALOG_REV` 8
+  (l’inventaire est relu au prochain démarrage).
+
 ## 0.12.0 — 26/11/2026
 
 ### En bref
 - **MiniMax jusqu’à 3 fois plus rapide** : un nouveau réglage **Rendu** sur MiniMax (animer une image, partir d’un
-  texte) : **Esquisse** (2 étapes, environ 2 min 30 au lieu de 8 min pour 5 s sur la Spark) pour chercher le mouvement
+  texte) : **Esquisse** (2 étapes, environ 2 min 30 au lieu de 8 min pour 5 s sur le PC d’essai) pour chercher le mouvement
   et le cadrage, **Rapide** (4 étapes, presque la qualité habituelle en 2 fois moins de temps), **Standard** (comme
   avant) et **Pika** (le style de Pika H3 Flex).
 - **PAN 2, un nouveau modèle vidéo** : un modèle « du monde » qui suit de près les actions et les mouvements de caméra
@@ -24,7 +155,7 @@ concerne que les développeurs.
 
 ### In short
 - **MiniMax up to 3 times faster**: a new **Render** setting on MiniMax (animate an image, start from text): **Sketch**
-  (2 steps, about 2 min 30 instead of 8 min for 5 s on the Spark) to find the motion and framing, **Fast** (4 steps,
+  (2 steps, about 2 min 30 instead of 8 min for 5 s on the test PC) to find the motion and framing, **Fast** (4 steps,
   close to the usual quality in half the time), **Standard** (as before) and **Pika** (the Pika H3 Flex look).
 - **PAN 2, a new video model**: a “world” model that closely follows the actions and camera moves you describe, second
   by second. No sound, and slow (about 30 min for 5 s at 720p): for the shots that matter. Mia writes a detailed
@@ -49,7 +180,7 @@ concerne que les développeurs.
 - `electron/engine/executors/pan2.js` (deux calculs : légende par Qwen 3.5 avec la consigne système des auteurs, puis
   vidéo) ; `workflows/pan2_caption.api.json`, `workflows/pan2_i2v.api.json`, `workflows/pan2/` (Apache-2.0, ifm-ai/PAN2).
 - `tools/fixtures/comfy_object_info.json` refait depuis ComfyUI 0.46.3, listes de fichiers limitées aux modèles publics.
-- Essais GPU du 25/11 (Spark) : 487 s (Standard), 354 s (Pika), 267 s (Rapide), 143 s (Esquisse) pour 5 s en
+- Essais GPU du 25/11 (PC d’essai) : 487 s (Standard), 354 s (Pika), 267 s (Rapide), 143 s (Esquisse) pour 5 s en
   704 × 1248 ; PAN 2 ≈ 31 s par étape. `ModelSamplingSD3` ne doit jamais précéder PAN 2 (multiplicateur forcé à 1000 :
   du bruit).
 
@@ -158,7 +289,7 @@ concerne que les développeurs.
 - **Chaque calcul en attente dit pourquoi**, en clair : « Une vidéo ne part pas à côté : après l’entraînement, vers
   15 h 10 », « Manque de mémoire : il faut ≈ 23 Go, 34 libres moins 16 de marge »…
 - **La jauge GPU dit juste** : elle compte la mémoire prise par tous les programmes, comme le panneau NVIDIA. Avant,
-  sur la RTX Spark, elle affichait « 2,9 / 94 Go » pendant un entraînement qui en prenait 46.
+  sur le PC d’essai, elle affichait « 2,9 / 94 Go » pendant un entraînement qui en prenait 46.
 - **« Je valide » ou « Claude agit seul »**, en un clic en bas à gauche de la planche : avec « Je valide », Claude
   attend ton feu vert ; avec « Claude agit seul », il lance tout sans te demander,
   **y compris les calculs en ligne payants**, pour quand tu n’es pas devant ton PC. « Pause » l’arrête toujours.
@@ -169,7 +300,7 @@ concerne que les développeurs.
 - **Et aussi** : plus de fenêtre noire au démarrage de ComfyUI (moteur dans un environnement virtuel Python), tes
   résultats restent à jour si le dossier du moteur change de place, et un seul chiffre pour la mémoire de la
   machine, le même partout.
-- **Mia existe aussi pour les PC ARM64** (Windows sur processeur ARM, comme la RTX Spark) : un installateur et une
+- **Mia existe aussi pour les PC ARM64** (Windows sur processeur ARM) : un installateur et une
   version portable arm64, en plus de ceux pour les PC classiques (x64), comme avant. Sur ARM64, le moteur (ComfyUI)
   s’installe à la main : l’installation automatique reste pour les PC x64.
 
@@ -185,7 +316,7 @@ concerne que les développeurs.
 - **Each waiting job says why**, plainly: “A video does not run alongside: after the training, around 3:10 PM”,
   “Not enough memory: needs ≈ 23 GB, 34 free minus the 16 GB margin”…
 - **The GPU gauge tells the truth**: it counts the memory taken by all programs, as NVIDIA’s panel does. Before, on
-  the RTX Spark, it showed “2.9 / 94 GB” during a training that took 46.
+  the test PC, it showed “2.9 / 94 GB” during a training that took 46.
 - **“I approve” or “Claude acts alone”**, one click at the bottom left of the board: with “I approve”, Claude waits
   for your go-ahead; with “Claude acts alone”, it starts everything without asking you,
   **paid online computations included**, for when you are away from your PC. “Pause” still stops it. A training
@@ -194,7 +325,7 @@ concerne que les développeurs.
   next to your machine’s. “Auto” stays on the compact one: same picture, less time and memory.
 - **Also**: no more black window when ComfyUI starts (engine in a Python virtual environment), your results stay
   current if the engine folder moves, and one number for the machine’s memory, the same everywhere.
-- **Mia now also exists for ARM64 PCs** (Windows on an ARM processor, like the RTX Spark): an installer and a
+- **Mia now also exists for ARM64 PCs** (Windows on an ARM processor): an installer and a
   portable arm64 version, besides the ones for regular PCs (x64), as before. On ARM64, the engine (ComfyUI) is
   installed by hand: the automatic install stays for x64 PCs.
 
@@ -218,16 +349,16 @@ concerne que les développeurs.
   vidéo ou image avec la bande des tuiles, points de contrôle et « Mettre dans Mes LoRA », cadence, mémoire GPU et
   RAM, ÉVÈNEMENTS filtrables, journal de l’outil, « Pause », « Arrêter… », « Reprendre », « Laisser passer »,
   « Essayer sur une planche » à la fin). Tes images et tes légendes d’origine ne sont jamais modifiées.
-- Puce de la barre de titre : « ENTRAÎNER » au repos, puis « LORA · ROSA 49 % », « GPU OCCUPÉ », « ESSAI », « EN
+- Puce de la barre de titre : « ENTRAÎNER » au repos, puis « LORA · JADE 49 % », « GPU OCCUPÉ », « ESSAI », « EN
   PAUSE », « FINI » ou « ERREUR » (ces deux-là jusqu’à ce que tu aies ouvert l’entraînement), « 1 PROPOSITION ».
 - Erreurs d’un entraînement en clair, chacune avec son explication : mémoire GPU pleine, mémoire Windows
   insuffisante, disque plein, fichier de poids introuvable, reprise refusée, outil muet, outil arrêté ; reprise
   proposée depuis le dernier point de contrôle.
-- File des calculs : rangée « Entraînement LoRA · Rosa » en tête (pourcentage, heure de fin, croix qui demande avant
+- File des calculs : rangée « Entraînement LoRA · Jade » en tête (pourcentage, heure de fin, croix qui demande avant
   d’arrêter) ; l’heure de fin de la file est comptée après l’entraînement.
 - Bibliothèque → Mes LoRA : bouton « Entraîner un LoRA », mention « ENTRAÎNÉ ICI · 300 PAS », ligne « Entraînement »
   dans le détail, « Voir l’entraînement », « Retirer de Mes LoRA » (question d’abord, fichier et fiche à la
-  corbeille), étapes intermédiaires repliées sous leur LoRA final (« Rosa · étape 100 »).
+  corbeille), étapes intermédiaires repliées sous leur LoRA final (« Jade · étape 100 »).
 - Réglages → Entraînement : dossier des entraînements et dossier des outils (champ, « Parcourir… », dépôt d’un
   dossier, « Par défaut »), état de chaque outil, place libre ; un dossier dans le moteur, les projets ou un dossier
   de LoRA est refusé ; rien ne change pendant un entraînement.
@@ -257,23 +388,23 @@ concerne que les développeurs.
 - Réglages → Entraînement : « Générer pendant un entraînement » (activé par défaut). Une génération sur ce PC part à
   côté d’un entraînement qui fait ses pas quand la mémoire utilisée (lue à l’instant, jamais moins que le pic connu de
   l’entraînement), plus le pic **mesuré** de son modèle, plus une marge de 16 Go (la même que partout ailleurs dans
-  Mia), reste sous le total de la machine ; une à la fois. Pics mesurés le 19/11 sur la RTX Spark à côté d’un
+  Mia), reste sous le total de la machine ; une à la fois. Pics mesurés le 19/11 sur le PC d’essai à côté d’un
   entraînement LTX : FLUX.2 Klein 9B ≈ 29 Go en 1K, Qwen-Image 2.1 ≈ 23 Go jusqu’en 2K (la bibliothèque et le bloc
   Modèle les montrent aussi sur cette machine : « Mesuré pour une image en 1344 × 768 »). Elle attend pendant la
   préparation et les essais de l’entraînement, ses trois premiers pas après chacun d’eux, et quand Mia n’a pas mesuré
   la mémoire de son modèle (un chiffre « réglé pour 24 Go » ne compte pas). Une vidéo attend toujours la fin. Le
   calcul suivant de la file dit qu’il attend le calcul à côté. À la fin de chaque calcul, même modèle compris, ComfyUI
   rend sa mémoire pour l’essai suivant de l’entraînement. Ligne « Calcul à côté : {bloc} » dans ÉVÈNEMENTS ; « À côté
-  de l’entraînement « Plumo » » sur le bloc et dans la file ; la raison d’une attente, chiffres compris, au même
+  de l’entraînement « Pipo » » sur le bloc et dans la file ; la raison d’une attente, chiffres compris, au même
   endroit. Assistants : `mia_run` fait pareil ; `mia_jobs` et `mia_wait` donnent `besideTraining` et
   `waitsForTraining`.
-- Mia pour les PC Windows ARM64 (comme la RTX Spark) : un installateur et une version portable arm64
+- Mia pour les PC Windows ARM64 : un installateur et une version portable arm64
   (`Mia-0.10.0-arm64-installation.exe`, `Mia-0.10.0-arm64-portable.zip`), en plus de ceux pour les PC classiques
   (x64), qui gardent leurs noms. Sur ARM64, l’assistant « Installer le moteur de Mia » n’est pas prévu (il installe
   un Python et un PyTorch x64) : le moteur s’y installe à la main, puis « J’ai déjà un moteur ».
 - Les outils d’entraînement ne sont pas installés par Mia : ltx-trainer 1.6.2 de Lightricks pour LTX 2.5,
   ai-toolkit pour Qwen-Image 2.1, dans le dossier « entrainement » à côté du moteur (voir `docs/INSTALL.md`).
-  L’entraînement de LTX 2.5 n’a été essayé que sur la RTX Spark : il y prend ≈ 46 Go de mémoire au plus fort, et
+  L’entraînement de LTX 2.5 n’a été essayé que sur le PC d’essai : il y prend ≈ 46 Go de mémoire au plus fort, et
   les durées estimées viennent de cette machine.
 
 ### Changé
@@ -284,7 +415,7 @@ concerne que les développeurs.
   il faut ≈ 23 Go, 34 libres moins 16 de marge », « Après le calcul en cours à côté »… La phrase complète reste au
   survol et sur le bloc.
 - Un calcul local lancé pendant un entraînement, quand il ne peut pas partir à côté (voir « Générer pendant un
-  entraînement »), attend, avec la raison : « En file : entraînement « Rosa » en cours (fin vers 3 h 40) ». Un calcul
+  entraînement »), attend, avec la raison : « En file : entraînement « Jade » en cours (fin vers 3 h 40) ». Un calcul
   sans GPU passe quand même, y compris pendant un calcul à côté, sauf pendant le chargement du modèle de
   l’entraînement. Les calculs légers du PC (extraire une image, redimensionner…) attendent toujours.
 - Un LoRA rangé dans `models\loras\mia` avec une fiche `.mia.json` d’entraînement : son nom, son genre et son modèle
@@ -292,7 +423,7 @@ concerne que les développeurs.
   quelle que soit son origine. L’inventaire des modèles est refait une fois au démarrage (`CATALOG_REV` 6).
 - « Auto » ne change pas : il garde la version compacte de LTX 2.5. Le mécanisme qui lui ferait prendre une version
   pleine quand la machine a la place existe (`autoOver` / `autoCaps` au catalogue, `autoByMemory` au scan), mais le
-  service ne le demande pas (`AUTO_BY_MEMORY = false`, `electron/scanner.js`) : essai du 18/11/2026 sur RTX Spark,
+  service ne le demande pas (`AUTO_BY_MEMORY = false`, `electron/scanner.js`) : essai du 18/11/2026 sur le PC d’essai,
   la pleine et la compacte int8 donnent la même image (écart moyen 3,1 à 3,6 sur 255, autant que deux décodages du
   même calcul) pour 13 s et 32 Go de plus. S’il est rallumé un jour, un résultat fait en Auto avec l’ancien défaut
   reste « à jour » (`legacyDefault`).
@@ -306,12 +437,12 @@ concerne que les développeurs.
 
 ### Corrigé
 - Pendant un entraînement de LoRA, la fenêtre de la puce GPU disait « GPU libre » alors que l’entraînement tenait
-  46 Go ; elle dit maintenant « L’entraînement « Plumo » tient le GPU (fin vers 15 h 10) », et nomme le calcul qui
+  46 Go ; elle dit maintenant « L’entraînement « Pipo » tient le GPU (fin vers 15 h 10) », et nomme le calcul qui
   tourne à côté (« · à côté : « Portrait » »).
-- La file coupait la raison d’une attente avant sa partie utile (« Attend la fin de l’entraînement « Plumo » (… »).
+- La file coupait la raison d’une attente avant sa partie utile (« Attend la fin de l’entraînement « Pipo » (… »).
 - Pendant un entraînement de LoRA, la mémoire GPU affichée (puce, fenêtre de la puce, écran d’entraînement,
   `mia_status`, `mia_train_status`) ne comptait que ce que ComfyUI voyait : sur une machine à mémoire unifiée
-  comme la RTX Spark, l’entraînement (46 Go) n’y apparaissait pas. Mia prend maintenant le plus grand de ComfyUI et
+  comme le PC d’essai, l’entraînement (46 Go) n’y apparaissait pas. Mia prend maintenant le plus grand de ComfyUI et
   du pilote NVIDIA (nvidia-smi), relu toutes les 3 s pendant un entraînement ou un calcul.
 - Les calculs en attente derrière un entraînement gardaient le message de leur mise en file : le 2ᵉ calcul lourd
   et les vidéos disaient « En file : entraînement … en cours » pendant qu’une image tournait à côté, et seule la
@@ -319,13 +450,13 @@ concerne que les développeurs.
   chaque changement, sans clignoter ; l’ordre de la file et les départs ne changent pas.
 - Une image placée derrière une vidéo (ou derrière un modèle dont Mia n’a pas mesuré la mémoire) disait
   « Attend son tour à côté de l’entraînement … », alors qu’elle ne partira qu’à la fin de l’entraînement. Elle dit
-  maintenant « Attend la fin de l’entraînement « Plumo » (vers 15 h 10), puis « LTX 2.5 », placé avant lui dans la
+  maintenant « Attend la fin de l’entraînement « Pipo » (vers 15 h 10), puis « LTX 2.5 », placé avant lui dans la
   file ». Avec « 4 variantes », les suivantes disent « un autre « Qwen 2.1 » passe avant » au lieu de nommer leur
   propre bloc.
-- Une image placée derrière **trois** vidéos disait dans la file « Après l’entraînement (vers 6 h 07), puis « Plumo
+- Une image placée derrière **trois** vidéos disait dans la file « Après l’entraînement (vers 6 h 07), puis « Pipo
   marche dans le village » », comme si elle partait juste après la première. Les calculs placés avant elle sont
   maintenant comptés : « Après l’entraînement (vers 6 h 07), puis 3 calculs placés avant » (la phrase entière, sur le
-  bloc, nomme le premier : « … dont « Plumo marche dans le village » »). De même, à côté de l’entraînement : « Son tour
+  bloc, nomme le premier : « … dont « Pipo marche dans le village » »). De même, à côté de l’entraînement : « Son tour
   à côté : 3 calculs passent avant ».
 - Deux clics rapides sur un réglage (par exemple « Claude agit seul » puis « Je valide ») pouvaient remettre un
   instant le premier choix, le temps que Mia l’enregistre : en « Je valide », des actions d’assistants passaient alors

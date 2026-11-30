@@ -259,7 +259,7 @@ body.kbd .win-btn:focus-visible::before { box-shadow: inset 0 0 0 1.5px var(--ac
    One travelling highlight around the border, after Ryan Mulligan's
    "Shiny CTA" — Slate's only decorative effect. Mia keeps it for the primary
    launch-type actions only, and drops Slate's speckle and rising glow (the
-   "rich" layer): Quentin reads those as AI slop. In light the button is a
+   "rich" layer): the user reads those as AI slop. In light the button is a
    plain ink pill (da.md §2). */
 @property --sh-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 @property --sh-span { syntax: "<percentage>"; initial-value: 5%; inherits: false; }

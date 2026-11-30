@@ -187,7 +187,7 @@ toujours, dans les deux modes. Pour l’assistant : `mia_request` et `mia_pendin
 
 ### Entraîner un LoRA avec un assistant
 
-Dis-lui par exemple « entraîne un LoRA de Rosa sur LTX avec les images de ce dossier », en lui donnant le chemin
+Dis-lui par exemple « entraîne un LoRA de Jade sur LTX avec les images de ce dossier », en lui donnant le chemin
 complet du dossier. Tu gardes la main à deux endroits :
 
 1. **Le feu vert.** La carte dit « Il prépare un entraînement de LoRA. Tu le lanceras toi-même ensuite. » Après
@@ -242,17 +242,39 @@ donne les points de départ de la ligne « Partir de : » (entrée et ce qu'elle
 sont validés (essais du 24/10).
 
 MiniMax a un réglage `h3mode` (« Rendu », pour animer une image et partir d'un texte) : `draft` (Esquisse, 2 étapes,
-environ 3 fois plus vite), `fast` (Rapide, 4 étapes), `standard` (8 étapes, par défaut) et `pika` (le style Pika H3 Flex,
-6 étapes). PAN 2 (`fam:pan2`, sans son, lent) suit de près les actions et la caméra décrites seconde par seconde : Mia
+environ 3 fois plus vite), `fast` (Rapide, 4 étapes) et `standard` (Normal, 8 étapes, par défaut). Le style Pika H3
+Flex est un interrupteur à part, `pika: true` (« Style Pika », 6 étapes ; il remplace « Rendu » tant qu'il est
+allumé ; `h3mode` n'accepte plus `pika`, mais une planche qui le garde calcule toujours en Pika). PAN 2 (`fam:pan2`, sans son, lent) suit de près les actions et la caméra décrites seconde par seconde : Mia
 fait rédiger sa description détaillée par Qwen 3.5 à partir de la consigne (elle apparaît dans la version) ; une
 consigne qui est déjà une légende JSON de PAN 2 (sept clés) est utilisée telle quelle. Essais GPU du 25/11.
 
-Sur ce PC, le réglage `passes` des blocs LTX (`auto`, `1`, `2`, ou leurs libellés « Auto », « 1 passe »,
-« 2 passes ») choisit une ou deux passes ; `auto` en fait deux dès qu'une image de fin ou des images-clés sont
-branchées.
+**« Rendu » des blocs LTX** (`render`, sous « Résolution » dans Animer une image, Vidéo depuis un texte, Vidéo
+guidée, Rendre photoréaliste et le bloc Modèle) : `normal` (défaut) ou `draft` (Esquisse). Un bloc laissé sur
+`draft` ne calcule que l'aperçu (le début du plan, environ 2 s, en petite définition), avec le bouton « Générer »
+comme avec `mia_run` sans `mode`. Pour le plan entier : `mia_set_params {render: "normal"}` ou
+`mia_run {mode: "final"}`. « Retoucher une image » appelle aussi « Rendu » son réglage `speed` (`fast` Rapide,
+`quality` Normal).
 
-**Versions d’un modèle et mémoire** : quand un modèle du PC existe en plusieurs versions (LTX 2.5 : « Compacte »,
-« Compacte · RTX 50 », « Pleine »), `mia_catalog` donne pour chaque choix de modèle `version` (dans la langue de Mia)
+**« Affinage » des blocs LTX** (`passes`, dans « Avancé » : `auto`, `1` Simple, `2` Double ; les libellés sont aussi
+acceptés). Ce que fait `auto` : Vidéo depuis un texte = Double ; Vidéo guidée = deux étapes en rendu final (une
+passe quand une « Zone libre » est branchée) ; Animer une image = Double seulement quand une image de fin ou des
+images-clés sont branchées ; Rendre photoréaliste = Simple. Un aperçu est toujours en une passe.
+
+**Noms à l'écran, identifiants inchangés** : `follow` = « Ce que Mia garde du guide » (`depth` Les volumes,
+`edges` Les volumes et les traits) ; `strength` = « Coller au guide » ; `loraStrength` = « Présence du LoRA » ;
+`resolution` = « Résolution » (images : 1K, 1,5K, 2K) ; `prompt` = « Consigne ». Un réglage sans effet avec le
+modèle choisi est masqué à l'écran (`h3mode`, `pika` hors MiniMax ; `passes`, `render`, `enhance` hors LTX ;
+`negative` avec LTX). `enhance` (« Enrichir la consigne », LTX) n'est plus affiché du tout : à l'essai, la consigne
+réécrite était du charabia. `mia_set_params` l'accepte encore ; à réessayer avec le lecteur de texte non compressé.
+
+**Entraîner un LoRA** : **un seul entraînement à la fois**. Trois bases (`mia_train_options`) : `ltx25` (LTX 2.5,
+environ 5,8 s par pas), `qwen21` (Qwen-Image 2.1, environ 13,5 s par pas) et `minimaxh3` (MiniMax H3, environ 4 s
+par pas, images en 768, rang 16). Avec `minimaxh3`, la préparation dure environ 30 à 35 min pour 130 images avant
+le premier pas, il n'y a pas d'aperçu pendant l'entraînement, et rien d'autre ne doit calculer (mémoire presque
+pleine). Un LoRA ne sert que sur le modèle pour lequel il a été entraîné : un LoRA LTX est refusé sur MiniMax.
+
+**Versions d’un modèle et mémoire** : quand un modèle du PC existe en plusieurs versions (LTX 2.5 : « Normale »,
+« Plus rapide », « Pour entraîner »), `mia_catalog` donne pour chaque choix de modèle `version` (dans la langue de Mia)
 et `memoryGB`, la mémoire qu’il prendra à peu près sur cette machine (une estimation, qui monte avec la définition et
 la durée). `machine.memoryGB` est la mémoire totale de la machine, `capabilities.<capacité>.memoryGB` celle du modèle
 que « auto » lancera. Le plus simple est de laisser `"auto"` (ou `fam:ltx` sur un bloc Modèle) : « auto » garde la
@@ -271,11 +293,15 @@ son libellé) : le mode choisi passe devant ce que disent les fils, le bloc dit 
 modifier est `@video_1` et les vidéos de référence partent de `@video_2`), le tarif public (`price`) et les
 champs que Mia n'envoie pas encore (`unsupported`). `mia_get_board` ajoute `model.mode`, `model.modes` (ce qui
 manque à chacun), `model.accepts` (les entrées du mode au palier choisi), `model.price`, `model.cite`, et montre
-les réglages `hf.*` du mode avec leurs défauts. `mia_set_params` vérifie chaque valeur selon le mode et le
+les réglages `hf.*` du mode avec leurs défauts. 
+
+`mia_set_params` vérifie chaque valeur selon le mode et le
 palier en cours (une valeur permise seulement dans un autre mode est gardée, avec une note) et répond avec les
 réglages que le bloc montre ; `mia_connect` répond `ignored: true` et une note quand le fil ne sert pas au mode
-en cours (ou pas au palier choisi : image de fin en Kling 3.0 Turbo, la note donne alors le palier qui la prend). Un texte envoyé au pont dans l'encodage de la console Windows (cp1252) est relu tel quel : plus de
-« � » dans les titres.
+en cours (ou pas au palier choisi : image de fin en Kling 3.0 Turbo, la note donne alors le palier qui la prend).
+
+**Piège, encodage** : un texte envoyé au pont dans l'encodage de la console Windows (cp1252) est relu tel quel :
+plus de « � » dans les titres.
 
 **File des calculs en ligne** : un calcul en ligne n'attend jamais la carte graphique ; plusieurs partent en même
 temps, jusqu'au réglage « Calculs en ligne simultanés » (Réglages → Comptes en ligne, 4 par défaut, 16 au plus).

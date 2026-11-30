@@ -123,7 +123,7 @@ function portrait(k) {
     return [t(0), t(120), t(240)];
   };
 }
-function makeSet(dir, { n, captions = n, small = 0, tiny = 0, other = 0, prefix = 'rosa' }) {
+function makeSet(dir, { n, captions = n, small = 0, tiny = 0, other = 0, prefix = 'jade' }) {
   fs.mkdirSync(dir, { recursive: true });
   const scenes = ['seated by a window, soft light', 'walking in the rain at night', 'close-up, looking away', 'in a kitchen, morning light', 'on a train, reflections on the glass',
     'in a field at dusk', 'reading at a desk, lamp light', 'laughing, outdoors, backlit'];
@@ -392,7 +392,7 @@ async function look(name, lang, { sizes = SIZES, noScroll = true, primary = null
 
 const WORDS = {
   fr: {
-    rest: 'ENTRAÎNER', list: 'Entraînements', newLora: 'Nouveau LoRA', home: '‹ Accueil', crumb: '‹ Entraînements', start: 'Lancer l’entraînement', del: 'Supprimer le brouillon',
+    rest: 'LoRA', list: 'LoRA', newLora: 'Nouveau LoRA', home: 'Projets', crumb: '‹ LoRA', start: 'Lancer l’entraînement', del: 'Supprimer le brouillon',
     training: 'ENTRAÎNEMENT', stepWord: 'PAS', left: 'RESTE', ends: 'FIN VERS', last: 'DERNIER PAS IL Y A', sample: 'ESSAI DU PAS', render: 'DU RENDU', resumesIn: 'REPREND DANS',
     paused: 'GPU RENDU · NE REPREND PAS SEUL', pauseAt: 'EN PAUSE AU PAS', done: 'FINI ·', error: 'ERREUR AU PAS', oom: 'Mémoire GPU pleine.', stopped: 'ARRÊTÉ AU PAS', load: 'CHARGEMENT DU MODÈLE', loadSub: 'Mia peut ralentir',
     bPause: 'Pause', bStop: 'Arrêter…', bResume: 'Reprendre', bResumeFrom: 'Reprendre depuis le pas', bLog: 'Voir le journal de l’outil', bTrash: 'Mettre à la corbeille',
@@ -403,10 +403,10 @@ const WORDS = {
     untried: 'Pas encore essayé sur cette machine', images: 'IMAGES', back: '‹ Retour à ',
     oomWhy: 'L’outil a demandé plus de mémoire que la carte n’en avait de libre.', oomEvent: 'Erreur au pas 229 : Mémoire GPU pleine.', toolLog: 'Journal de l’outil',
     toolStopped: 'L’outil s’est arrêté (code', toolWhy: 'Ses dernières lignes sont dans le journal de l’outil.', toolEvent: /^Erreur au pas \d+ : L’outil s’est arrêté \(code 1\)\.$/,
-    evPaused: 'Pause au pas', evStopped: 'Arrêt au pas', tryBoard: 'Essayer sur une planche', testBoard: 'Essai Aida', tryNoLora: 'n’est pas encore dans la liste des LoRA'
+    evPaused: 'Pause au pas', evStopped: 'Arrêt au pas', tryBoard: 'Essayer sur une planche', testBoard: 'Essai Zoe', tryNoLora: 'n’est pas encore dans la liste des LoRA'
   },
   en: {
-    rest: 'TRAIN', list: 'Trainings', newLora: 'New LoRA', home: '‹ Home', crumb: '‹ Trainings', start: 'Start training', del: 'Delete draft',
+    rest: 'LoRA', list: 'LoRA', newLora: 'New LoRA', home: 'Projects', crumb: '‹ LoRA', start: 'Start training', del: 'Delete draft',
     training: 'TRAINING', stepWord: 'STEP', left: 'LEFT', ends: 'ENDS AROUND', last: 'LAST STEP', sample: 'SAMPLE AT STEP', render: 'RENDER STEP', resumesIn: 'RESUMES IN',
     paused: 'GPU RELEASED · DOES NOT RESUME BY ITSELF', pauseAt: 'PAUSED AT STEP', done: 'DONE ·', error: 'ERROR AT STEP', oom: 'GPU memory full.', stopped: 'STOPPED AT STEP', load: 'LOADING THE MODEL', loadSub: 'Mia may slow down',
     bPause: 'Pause', bStop: 'Stop…', bResume: 'Resume', bResumeFrom: 'Resume from step', bLog: 'Show tool log', bTrash: 'Move to Recycle Bin',
@@ -417,11 +417,11 @@ const WORDS = {
     untried: 'Not tried on this machine yet', images: 'IMAGES', back: '‹ Back to ',
     oomWhy: 'The tool asked for more memory than the card had free.', oomEvent: 'Error at step 229: GPU memory full.', toolLog: 'Tool log',
     toolStopped: 'The tool stopped (code', toolWhy: 'Its last lines are in the tool log.', toolEvent: /^Error at step \d+: The tool stopped \(code 1\)\.$/,
-    evPaused: 'Paused at step', evStopped: 'Stopped at step', tryBoard: 'Try it on a board', testBoard: 'Aida test', tryNoLora: 'is not in the list of LoRAs yet'
+    evPaused: 'Paused at step', evStopped: 'Stopped at step', tryBoard: 'Try it on a board', testBoard: 'Zoe test', tryNoLora: 'is not in the list of LoRAs yet'
   }
 };
 
-const ids = {};          // rosa, aida, atelier, lena, port
+const ids = {};          // jade, zoe, atelier, emma, port
 
 async function open(id) {
   await ev(`(window.__mia.app.openTrain(${J(id)}), 1)`);
@@ -459,7 +459,7 @@ async function longName(lang, withChip) {
   check(`${lang} · nom de 40 caractères : ligne de la liste lisible (nom puis modèle, sans chevauchement)`, !!row && row.text === LONG && row.base, row);
 }
 
-/** Les entraînements du décor : un fini, un en erreur, un arrêté, un brouillon incomplet — et Rosa, prête à partir. */
+/** Les entraînements du décor : un fini, un en erreur, un arrêté, un brouillon incomplet — et Jade, prête à partir. */
 async function setup(imgs) {
   // des essais en image de vraie taille (192 × 256) : la liste et l'instrument les montrent comme de vrais essais
   const fake = (o) => ({ msPerStep: 8, encodeMs: 200, loadMs: 300, sampleMs: 300, sampleSize: [192, 256], ...o });
@@ -473,15 +473,15 @@ async function setup(imgs) {
     }
     return r.id;
   };
-  // un nom de 40 caractères, fini (avant Aida : c'est Aida, plus récente, que la puce montre d'abord)
+  // un nom de 40 caractères, fini (avant Zoe : c'est Zoe, plus récente, que la puce montre d'abord)
   ids.long = await make({ name: LONG, base: 'fake', kind: 'character', trigger: 'prt long', fake: fake({}) }, imgs.full, { steps: 200, settings: { saveEvery: 100, sampleEvery: 100 } });
   let r = await T(`start(${J(ids.long)})`);
   check('décor : le nom de 40 caractères va au bout', LONG.length === 40 && !!(await waitState(ids.long, `s.state === 'fini'`, 60000)), await getState(ids.long));
-  // Aida : fini (300 pas, 3 essais, 3 points)
-  ids.aida = await make({ name: 'Aida', base: 'fake', kind: 'character', trigger: 'aida woman', fake: fake({}) }, imgs.full, { steps: 300, settings: { saveEvery: 100, sampleEvery: 100 } });
-  r = await T(`start(${J(ids.aida)})`);
-  check('décor : Aida démarre (faux outil)', r && r.ok !== false, r);
-  check('décor : Aida va au bout', !!(await waitState(ids.aida, `s.state === 'fini'`, 60000)), await getState(ids.aida));
+  // Zoe : fini (300 pas, 3 essais, 3 points)
+  ids.zoe = await make({ name: 'Zoe', base: 'fake', kind: 'character', trigger: 'zoe woman', fake: fake({}) }, imgs.full, { steps: 300, settings: { saveEvery: 100, sampleEvery: 100 } });
+  r = await T(`start(${J(ids.zoe)})`);
+  check('décor : Zoe démarre (faux outil)', r && r.ok !== false, r);
+  check('décor : Zoe va au bout', !!(await waitState(ids.zoe, `s.state === 'fini'`, 60000)), await getState(ids.zoe));
   // Quai : l'outil signale lui-même une erreur (sa ligne brute va au journal, l'écran dit une phrase propre)
   ids.quai = await make({ name: 'Quai', base: 'fake', kind: 'place', trigger: 'qai dock', fake: fake({ failAt: 140, failCode: 'tool' }) }, imgs.full, { steps: 400, settings: { saveEvery: 100, sampleEvery: 100 } });
   r = await T(`start(${J(ids.quai)})`);
@@ -492,11 +492,11 @@ async function setup(imgs) {
   check('décor : Atelier finit en erreur', !!(await waitState(ids.atelier, `s.state === 'erreur'`, 60000)), await getState(ids.atelier));
   // Port : arrêté au vol par « Arrêter… » (plus tard, par l'écran)
   ids.port = await make({ name: 'Port de nuit', base: 'fake', kind: 'style', trigger: 'prt night', fake: fake({ msPerStep: 25 }) }, imgs.full, { steps: 2000, settings: { saveEvery: 100, sampleEvery: 0 } });
-  // Lena : brouillon incomplet (légendes manquantes, images trop petites, fichiers écartés), préparé par un assistant
-  ids.lena = await make({ name: 'Lena', base: 'fake', kind: 'character', trigger: 'lna woman', by: 'Claude' }, imgs.partial);
-  await T(`setCaption(${J(ids.lena)}, 'lena_02.png', 'standing on a pier at dawn, wind in her hair, 35mm film still', 'Claude')`);
-  // Rosa : 32 images légendées, 2 500 pas ; elle traversera le changement de langue
-  ids.rosa = await make({ name: 'Rosa', base: 'fake', kind: 'character', trigger: 'rsa woman', fake: { msPerStep: 60, encodeMs: 900, loadMs: 3500, sampleMs: 9000, sampleSteps: 25, sampleKind: 'video' } }, imgs.rosa, { steps: 2500 });
+  // Emma : brouillon incomplet (légendes manquantes, images trop petites, fichiers écartés), préparé par un assistant
+  ids.emma = await make({ name: 'Emma', base: 'fake', kind: 'character', trigger: 'lna woman', by: 'Claude' }, imgs.partial);
+  await T(`setCaption(${J(ids.emma)}, 'emma_02.png', 'standing on a pier at dawn, wind in her hair, 35mm film still', 'Claude')`);
+  // Jade : 32 images légendées, 2 500 pas ; elle traversera le changement de langue
+  ids.jade = await make({ name: 'Jade', base: 'fake', kind: 'character', trigger: 'jde woman', fake: { msPerStep: 60, encodeMs: 900, loadMs: 3500, sampleMs: 9000, sampleSteps: 25, sampleKind: 'video' } }, imgs.jade, { steps: 2500 });
 }
 
 async function listAndDraft(lang) {
@@ -505,17 +505,17 @@ async function listAndDraft(lang) {
   await open(null);
   let s = await snap();
   check(`${lang} · liste : la vue « Entraînements » est affichée, onglet de planche éteint`, s.view === 'train' && s.title === W.list && !s.activeTab, s);
-  check(`${lang} · liste : « ‹ Accueil » en tête (aucune planche quittée)`, s.crumbs[0] === W.home, s.crumbs);
+  check(`${lang} · liste : « ${W.home} » en tête, à côté du titre (aucune planche quittée)`, s.crumbs[0] === W.home, s.crumbs);
   check(`${lang} · liste : une ligne par entraînement, avec son état`, s.rows >= 5 && s.rowStates.some((x) => x.startsWith(W.rowDone)) && s.rowStates.includes(W.rowError) && s.rowStates.includes(W.rowDraft), s.rowStates);
   check(`${lang} · liste : vignette, taille et date sur les lignes`, await ev(`(() => { const r = [...document.querySelectorAll('#view-train .tr-row')]; return r.some((x) => x.querySelector('.tr-row-thumb img')) && r.every((x) => /\\d/.test((x.querySelector('.tr-row-date') || {}).textContent || '')) && r.some((x) => /\\d/.test((x.querySelector('.tr-row-size') || {}).textContent || '')); })()`));
   check(`${lang} · liste : point « non vu » sur l’erreur pas encore ouverte`, await ev(`!!document.querySelector('#view-train .tr-row .tr-dot.on.err')`) || lang !== LANGS[0]);
   // la taille de chaque dossier est mesurée (jamais « 0 MO » pour un dossier qui pèse quelque chose)
   const sizes = await ev(`[...document.querySelectorAll('#view-train .tr-row')].map((r) => ({ id: r.dataset.id, size: (r.querySelector('.tr-row-size') || {}).textContent || '' }))`);
   check(`${lang} · liste : une taille mesurée sur chaque ligne, aucune à zéro`, sizes.length >= 6 && sizes.every((x) => /^\d[\d  ,.]* (KO|MO|GO|KB|MB|GB)$/.test(x.size) && !/^0 /.test(x.size)), sizes);
-  const aidaSize = (sizes.find((x) => x.id === ids.aida) || {}).size || '';
-  const lenaSize = (sizes.find((x) => x.id === ids.lena) || {}).size || '';
+  const zoeSize = (sizes.find((x) => x.id === ids.zoe) || {}).size || '';
+  const emmaSize = (sizes.find((x) => x.id === ids.emma) || {}).size || '';
   const kb = (t) => { const m = /^([\d  ,.]+) (KO|MO|GO|KB|MB|GB)$/.exec(t); if (!m) return 0; const n = parseFloat(m[1].replace(/[  ]/g, '').replace(lang === 'fr' ? ',' : /,/g, lang === 'fr' ? '.' : '')); return n * ({ KO: 1, KB: 1, MO: 1024, MB: 1024, GO: 1048576, GB: 1048576 })[m[2]]; };
-  check(`${lang} · liste : Aida finie (images, essais, points) pèse plus que le brouillon Lena (« ${aidaSize} » > « ${lenaSize} »)`, kb(aidaSize) > kb(lenaSize), [aidaSize, lenaSize]);
+  check(`${lang} · liste : Zoe finie (images, essais, points) pèse plus que le brouillon Emma (« ${zoeSize} » > « ${emmaSize} »)`, kb(zoeSize) > kb(emmaSize), [zoeSize, emmaSize]);
   // pas de grand trou entre le nom et le modèle
   const gaps = await ev(`[...document.querySelectorAll('#view-train .tr-row')].map((r) => Math.round(r.querySelector('.tr-row-base').getBoundingClientRect().left - r.querySelector('.tr-row-name').getBoundingClientRect().left))`);
   check(`${lang} · liste : le modèle suit le nom de près (${Math.max(...gaps)} px au plus du début du nom)`, gaps.every((g) => g > 100 && g <= 300), gaps);
@@ -525,12 +525,12 @@ async function listAndDraft(lang) {
     const rows = await T('list()');
     const thumbOf = (id) => (rows.find((x) => x.id === id) || {}).thumb || '';
     const st = (file) => { const px = readPng(file); return px ? lumaStats(px) : null; };
-    const aidaThumb = st(thumbOf(ids.aida));
-    check('liste : vignette d’Aida (son dernier essai) sombre et nuancée, pas un aplat', !!aidaThumb && aidaThumb.mean > 8 && aidaThumb.mean < 110 && aidaThumb.std > 10 && aidaThumb.max < 250, aidaThumb);
-    const sampleDir = path.dirname(thumbOf(ids.aida));
+    const zoeThumb = st(thumbOf(ids.zoe));
+    check('liste : vignette d’Zoe (son dernier essai) sombre et nuancée, pas un aplat', !!zoeThumb && zoeThumb.mean > 8 && zoeThumb.mean < 110 && zoeThumb.std > 10 && zoeThumb.max < 250, zoeThumb);
+    const sampleDir = path.dirname(thumbOf(ids.zoe));
     const own = fs.existsSync(sampleDir) ? fs.readdirSync(sampleDir).filter((f) => f.endsWith('.png')).sort().map((f) => fs.readFileSync(path.join(sampleDir, f)).toString('base64')) : [];
     const other = thumbOf(ids.quai) && thumbOf(ids.quai).endsWith('.png') ? fs.readFileSync(thumbOf(ids.quai)).toString('base64') : null;
-    check('liste : les essais d’Aida diffèrent entre eux, et de ceux de Quai', own.length === 3 && new Set(own).size === 3 && !!other && !own.includes(other), { aida: own.length, quai: !!other });
+    check('liste : les essais d’Zoe diffèrent entre eux, et de ceux de Quai', own.length === 3 && new Set(own).size === 3 && !!other && !own.includes(other), { zoe: own.length, quai: !!other });
   }
   // l'heure d'une ligne s'écrit comme une heure (« 1 h 16 »), pas en capitales comme une durée (« 1 H 16 »)
   const dates = await ev(`[...document.querySelectorAll('#view-train .tr-row-date')].map((n) => n.innerText)`);
@@ -561,9 +561,9 @@ async function listAndDraft(lang) {
   await settle(200);
   check(`${lang} · liste : Échap ferme d’abord le menu, la vue reste`, (await ev(`window.__mia.state.view`)) === 'train' && (await ev(`document.getElementById('contextmenu').hidden`)) === true);
 
-  // ── le brouillon incomplet (Lena)
-  await open(ids.lena);
-  await ev(`(() => { const t = document.querySelector('#view-train .tr-thumb[data-name="lena_02.png"]'); if (t) t.click(); return 1; })()`);
+  // ── le brouillon incomplet (Emma)
+  await open(ids.emma);
+  await ev(`(() => { const t = document.querySelector('#view-train .tr-thumb[data-name="emma_02.png"]'); if (t) t.click(); return 1; })()`);
   await settle(300);
   s = await snap();
   const d = await ev(`(() => { const v = document.getElementById('view-train'); const q = (x) => [...v.querySelectorAll(x)].filter(window.__tcs.vis); return {
@@ -572,18 +572,18 @@ async function listAndDraft(lang) {
     dots: q('.tr-thumb-dot').length, smalls: q('.tr-thumb-small').length, capBy: (v.querySelector('.tr-cap-by') || {}).textContent, capName: (v.querySelector('.tr-cap-name') || {}).textContent, cap: (v.querySelector('.tr-cap textarea') || {}).value,
     models: q('.tr-choice-opt').map((n) => ({ t: n.textContent, off: n.classList.contains('off'), tip: n.dataset.tip || '' })), by: (v.querySelector('.tr-by') || {}).textContent, estimate: (v.querySelector('.tr-estimate') || {}).textContent, del: q('.tr-foot .btn-ghost').map((n) => n.textContent)
   }; })()`);
-  check(`${lang} · brouillon : fil d’Ariane « ‹ Accueil » puis « ‹ Entraînements », titre = nom`, s.crumbs[0] === W.home && s.crumbs[1] === W.crumb && s.title === 'Lena', s);
+  check(`${lang} · brouillon : fil d’Ariane « ${W.crumb} », titre = nom`, s.crumbs.length === 1 && s.crumbs[0] === W.crumb && s.title === 'Emma', s);
   check(`${lang} · brouillon : six réglages visibles, le reste sous « Avancés » replié`, d.labels.length === 6 && (await ev(`document.querySelector('#view-train .tr-adv-body').hidden`)) === true, d.labels);
   check(`${lang} · brouillon : « ${W.prepared} »`, (d.by || '').includes(W.prepared), d.by);
   check(`${lang} · brouillon : compteur d’images et de légendes`, /12 images · 9 (légendes|captions)/.test(d.count || ''), d.count);
   check(`${lang} · brouillon : repères « sans légende » (3) et « trop petite » (2) sur les vignettes`, d.thumbs === 12 && d.dots === 3 && d.smalls === 2, d);
   check(`${lang} · brouillon : phrases du jeu (sans légende, trop petites, écartée, ignoré)`, [W.noCaption, W.small, W.tiny, W.skipped].every((w) => d.notices.some((n) => n.includes(w))), d.notices);
   check(`${lang} · brouillon : bouton éteint, raison à sa droite (« 3 ${W.noCaption} »)`, d.goOff && d.go === W.start && (d.why || '').includes(W.noCaption), d);
-  check(`${lang} · brouillon : légende de l’image choisie, « ${W.written} »`, d.capName === 'lena_02.png' && (d.cap || '').startsWith('standing on a pier') && d.capBy === W.written, d);
-  check(`${lang} · brouillon : Qwen-Image 2.1 grisé, raison en info-bulle maison`, d.models.some((m) => m.t.includes('Qwen-Image 2.1') && m.off && m.tip === W.untried) && d.models.some((m) => m.t.includes('LTX 2.5')), d.models);
+  check(`${lang} · brouillon : légende de l’image choisie, « ${W.written} »`, d.capName === 'emma_02.png' && (d.cap || '').startsWith('standing on a pier') && d.capBy === W.written, d);
+  check(`${lang} · brouillon : Qwen-Image 2.1 grisé, raison en info-bulle maison`, d.models.some((m) => m.t.includes('Qwen-Image 2.1') && m.off && !!m.tip)   /* 27/11/2026 : Qwen est essayé ; ici il est grisé faute d'outil */ && d.models.some((m) => m.t.includes('LTX 2.5')), d.models);
   check(`${lang} · brouillon : « ${W.del} »`, d.del.includes(W.del), d.del);
   await look('brouillon', lang, { primary: 1 });
-  await proposalPass(lang, ids.lena, 'brouillon', 1);
+  await proposalPass(lang, ids.emma, 'brouillon', 1);
   // « trop petites » : un clic sur la phrase n'affiche qu'elles
   await ev(`(() => { const b = document.querySelector('#view-train .tr-notice.n-small .tr-link'); if (b) b.click(); return 1; })()`);
   await settle(250);
@@ -596,9 +596,9 @@ async function listAndDraft(lang) {
   await look('brouillon-avances', lang, { sizes: [SIZES[0]], primary: 1 });
   await ev(`(document.querySelector('#view-train .tr-adv').click(), 1)`);
 
-  // ── le brouillon prêt (Rosa) : estimation à droite du bouton
-  if ((await getState(ids.rosa)).state === 'pret') {
-    await open(ids.rosa);
+  // ── le brouillon prêt (Jade) : estimation à droite du bouton
+  if ((await getState(ids.jade)).state === 'pret') {
+    await open(ids.jade);
     const r = await ev(`(() => { const v = document.getElementById('view-train'); return { off: !!v.querySelector('.tr-foot .btn-primary.is-disabled'), why: (v.querySelector('.tr-why') || {}).textContent, est: (v.querySelector('.tr-estimate') || {}).textContent, count: (v.querySelector('.tr-set-count') || {}).textContent }; })()`);
     check(`${lang} · brouillon prêt : bouton allumé, « ≈ … · … ${W.estimate} »`, !r.off && /^≈ /.test(r.why || '') && (r.why || '').includes(W.estimate), r);
     check(`${lang} · brouillon prêt : durée estimée sous la durée`, /^≈ /.test(r.est || ''), r.est);
@@ -687,12 +687,12 @@ async function donePage(lang, id, name, big = 'img') {
   for (const [w, h] of SIZES) {
     await setViewport(w, h);
     const tg = await ev(`(() => { const n = document.querySelector('#view-train .tr-done-text .tr-nowrap'); if (!n) return null; const r = document.createRange(); r.selectNodeContents(n); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))); return { text: n.textContent, lines: lines.size }; })()`);
-    check(`${lang} · fin · ${w} px : le mot déclencheur tient sur une ligne (« ${tg && tg.text} »)`, !!tg && tg.lines === 1 && tg.text.includes(id === ids.rosa ? 'rsa woman' : 'aida woman'), tg);
+    check(`${lang} · fin · ${w} px : le mot déclencheur tient sur une ligne (« ${tg && tg.text} »)`, !!tg && tg.lines === 1 && tg.text.includes(id === ids.jade ? 'jde woman' : 'zoe woman'), tg);
   }
 }
 
 /**
- * « Essayer sur une planche » : la planche s'ouvre (ou « Essai Aida » est créée) avec UN bloc de génération, la consigne =
+ * « Essayer sur une planche » : la planche s'ouvre (ou « Essai Zoe » est créée) avec UN bloc de génération, la consigne =
  * le mot déclencheur ; le modèle suit la famille de la base (la base de test n'en a pas : celui par défaut) ; un LoRA
  * que l'inventaire ne connaît pas encore → le bloc est posé quand même et un message le dit ; connu → choisi.
  */
@@ -712,7 +712,7 @@ async function tryBoard(lang, id, name, trigger) {
   check(`${lang} · … base sans famille (faux modèle) : le modèle par défaut du bloc`, !!gen[0] && gen[0].params.model === 'fam:ltx', gen[0] && gen[0].params.model);
   // une base Qwen (famille qwen21), et un LoRA que l'inventaire connaît : modèle et LoRA posés
   const file = await ev(`window.mia.train.get(${J(id)}).then((s) => s.lora && s.lora.file)`);
-  await ev(`(() => { const inv = window.__mia.state.inventory || { models: [] }; inv.models = [...(inv.models || []).filter((m) => m.id !== 'lora-essai-banc'), { id: 'lora-essai-banc', path: ${J(file)}, kind: 'lora', name: 'Aida' }]; window.__mia.state.inventory = inv; return 1; })()`);
+  await ev(`(() => { const inv = window.__mia.state.inventory || { models: [] }; inv.models = [...(inv.models || []).filter((m) => m.id !== 'lora-essai-banc'), { id: 'lora-essai-banc', path: ${J(file)}, kind: 'lora', name: 'Zoe' }]; window.__mia.state.inventory = inv; return 1; })()`);
   await ev(`window.__mia.app.tryLora({ name: ${J(name)}, trigger: ${J(trigger)}, file: ${J(file)}, family: 'qwen21', testName: ${J(W.testBoard)} })`);
   await settle(400);
   const n2 = (await nodes()).filter((n) => n.type === 'gen' && !gen.some((g) => g.id === n.id));
@@ -744,32 +744,32 @@ async function stopPage(lang) {
   await look('arrete', lang, { sizes: [SIZES[0]], primary: 0 });
 }
 
-/** Rosa en français : attente du chargement, en cours, essai, pause. */
-async function rosaFirstHalf(lang) {
+/** Jade en français : attente du chargement, en cours, essai, pause. */
+async function jadeFirstHalf(lang) {
   const W = WORDS[lang];
-  await open(ids.rosa);
+  await open(ids.jade);
   await ev(`(document.querySelector('#view-train .tr-foot .btn-primary').click(), 1)`);
   // préparation : chargement du modèle (barre indéterminée, phrase d'attente)
-  check(`${lang} · chargement : atteint`, !!(await waitState(ids.rosa, `s.state === 'preparation' && s.phase === 'load'`, 20000)));
+  check(`${lang} · chargement : atteint`, !!(await waitState(ids.jade, `s.state === 'preparation' && s.phase === 'load'`, 20000)));
   await until(`(document.querySelector('#view-train .tr-c-part') || {}).textContent.startsWith(${J(W.load)})`, 5000);
   let s = await snap();
   check(`${lang} · chargement : « ${W.load} », barre indéterminée, « ${W.loadSub}… », seul [${W.bStop}]`, (s.c[0] || '').startsWith(W.load) && (s.bar || '').includes('b-indeterminate') && (s.cSub || '').startsWith(W.loadSub) && s.acts.length === 1 && s.acts[0].text === W.bStop, s);
   // aucun pas encore : rien à droite de PERTE (jamais « 0,000 ${W.mean} »), et l'assistant lit null, pas 0
-  const lossNow = await ev(`window.mia.train.get(${J(ids.rosa)}).then((g) => ({ mean: g.loss.mean100, steps: g.curve.length, right: (document.querySelector('#view-train .tr-loss .tr-cell-right') || {}).textContent }))`);
+  const lossNow = await ev(`window.mia.train.get(${J(ids.jade)}).then((g) => ({ mean: g.loss.mean100, steps: g.curve.length, right: (document.querySelector('#view-train .tr-loss .tr-cell-right') || {}).textContent }))`);
   check(`${lang} · chargement : rien à droite de PERTE, loss.mean100 null (pas « 0,000 ${W.mean} »)`, lossNow.steps > 0 || (lossNow.mean === null && !lossNow.right), lossNow);
   await look('chargement', lang, { sizes: [SIZES[0]], primary: 0 });
   // en cours, après le premier essai (pas 500) et deux points
-  check(`${lang} · en cours : atteint le pas 560`, !!(await waitState(ids.rosa, `s.state === 'entrainement' && s.step >= 560`, 120000)), await getState(ids.rosa));
-  await ev(`window.mia.train.note(${J(ids.rosa)}, { text: 'visage stable', by: 'Claude' })`);
-  await ev(`window.mia.train.get(${J(ids.rosa)}, { watch: 'Claude' })`);
-  await ev(`window.mia.train.addToLoras(${J(ids.rosa)}, 250)`);
+  check(`${lang} · en cours : atteint le pas 560`, !!(await waitState(ids.jade, `s.state === 'entrainement' && s.step >= 560`, 120000)), await getState(ids.jade));
+  await ev(`window.mia.train.note(${J(ids.jade)}, { text: 'visage stable', by: 'Claude' })`);
+  await ev(`window.mia.train.get(${J(ids.jade)}, { watch: 'Claude' })`);
+  await ev(`window.mia.train.addToLoras(${J(ids.jade)}, 250)`);
   await settle(1300);
   s = await snap();
   check(`${lang} · en cours : ligne d’état « ${W.training} · ${W.stepWord} n / 2 500 · % · ${W.left} · ${W.ends} · ${W.last} »`,
     s.c[0] === W.training && new RegExp(`^${W.stepWord} \\d`).test(s.c[1] || '') && /2[\s,. ]500$/.test(s.c[1] || '') && /%$/.test(s.c[2] || '') && s.c.some((x) => x.includes(W.left)) && s.c.some((x) => x.startsWith(W.ends)) && s.c.some((x) => x.includes(W.last)), s.c);
   check(`${lang} · en cours : barre de progression, [${W.bPause}] [${W.bStop}]`, (s.bar || '').includes('b-progress') && s.acts.map((a) => a.text).join('|') === `${W.bPause}|${W.bStop}` && s.acts.every((a) => !a.off), s);
-  check(`${lang} · en cours : puce « LORA · ROSA n % » avec sa jauge`, /^LORA · ROSA \d+/.test(s.chip || '') && s.chip.includes('%') && s.chipGauge, s.chip);
-  check(`${lang} · en cours : en-tête « FAUX MODÈLE · PERSONNAGE · « rsa woman » · 32 IMAGES »`, (s.meta || '').includes('rsa woman') && (s.meta || '').includes(`32 ${W.images}`), s.meta);
+  check(`${lang} · en cours : puce « LORA · JADE n % » avec sa jauge`, /^LORA · JADE \d+/.test(s.chip || '') && s.chip.includes('%') && s.chipGauge, s.chip);
+  check(`${lang} · en cours : en-tête « FAUX MODÈLE · PERSONNAGE · « jde woman » · 32 IMAGES »`, (s.meta || '').includes('jde woman') && (s.meta || '').includes(`32 ${W.images}`), s.meta);
   check(`${lang} · en cours : « ${W.watching} · … »`, (s.by || '').includes(W.watching), s.by);
   check(`${lang} · en cours : essais 1 / 5, un essai (vidéo) en grand, tuiles à venir`, s.samplesRight === '1 / 5' && s.tiles === 5 && s.tilesHave === 1 && s.big === 'video', s);
   const vid = await until(`(() => { const v = document.querySelector('#view-train .tr-big > video'); const p = document.querySelector('#view-train .tr-big > .media-ctl.pl'); return v && p && v.readyState >= 2 ? { controls: v.controls, muted: v.muted, loop: v.loop, paused: v.paused, w: v.videoWidth } : null; })()`, 8000);
@@ -777,7 +777,7 @@ async function rosaFirstHalf(lang) {
   check(`${lang} · en cours : points de contrôle listés, le pas 250 « ${W.inLoras} »`, s.cks.length >= 2 && (await ev(`[...document.querySelectorAll('#view-train .tr-ck')].some((l) => l.textContent.includes('250') && l.querySelector('.tr-ck-added'))`)), s.cks);
   check(`${lang} · en cours : évènements (encodage, chargement, point, essai, note signée)`, s.events.length >= 5 && s.events.includes(W.note), s.events);
   check(`${lang} · en cours : filtre des évènements Tout / Mia / Claude`, (await ev(`[...document.querySelectorAll('#view-train .tr-ev-head .seg-opt')].map((n) => n.textContent).join('|')`)) === (lang === 'fr' ? 'Tout|Mia|Claude' : 'All|Mia|Claude'));
-  const evs = await ev(`window.__tcs.events(${J(ids.rosa)}, ${J(lang)})`);
+  const evs = await ev(`window.__tcs.events(${J(ids.jade)}, ${J(lang)})`);
   check(`${lang} · en cours : ÉVÈNEMENTS dans un seul ordre (le temps), heures plausibles — l’essai vidéo n’a pas l’heure de son fichier source`, evs.sorted && evs.inRange && evs.sameOnScreen, evs);
   const lb = await logButtons(W);
   check(`${lang} · en cours : un seul bouton « ${W.toolLog} »`, lb.length === 1 && lb[0] === W.toolLog, lb);
@@ -787,23 +787,25 @@ async function rosaFirstHalf(lang) {
   // navigation : Échap ramène d'où l'on vient, l'entraînement continue, la puce reste ; un clic sur la puce y revient
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
-  check(`${lang} · Échap : retour à l’accueil, la puce continue d’afficher l’entraînement`, !!(await until(`window.__mia.state.view === 'home'`, 8000)) && /^LORA · ROSA/.test((await snap()).chip || ''));
+  check(`${lang} · Échap : retour à l’accueil, la puce continue d’afficher l’entraînement`, !!(await until(`window.__mia.state.view === 'home'`, 8000)) && /^LORA · JADE/.test((await snap()).chip || ''));
   await ev(`(document.getElementById('tb-train').click(), 1)`);
-  check(`${lang} · clic sur la puce : l’instrument de l’entraînement actif`, !!(await until(`window.__mia.state.view === 'train' && (document.querySelector('#view-train .tr-run .tr-title') || {}).textContent === 'Rosa'`, 8000)));
+  check(`${lang} · clic sur la puce : la page des LoRA, l’entraînement actif en première ligne`, !!(await until(`window.__mia.state.view === 'train' && ((document.querySelector('#view-train .tr-list .tr-row') || {}).dataset || {}).id === ${J(ids.jade)}`, 8000)));
+  await ev(`(document.querySelector('#view-train .tr-list .tr-row').click(), 1)`);
+  check(`${lang} · clic sur sa ligne : l’instrument de l’entraînement actif`, !!(await until(`window.__mia.state.view === 'train' && (document.querySelector('#view-train .tr-run .tr-title') || {}).textContent === 'Jade'`, 8000)));
   // essai en cours (pas 1 000)
-  check(`${lang} · essai : atteint`, !!(await waitState(ids.rosa, `s.state === 'essai' && s.sampleStep && s.sampleStep.n >= 2`, 120000)), await getState(ids.rosa));
+  check(`${lang} · essai : atteint`, !!(await waitState(ids.jade, `s.state === 'essai' && s.sampleStep && s.sampleStep.n >= 2`, 120000)), await getState(ids.jade));
   await settle(700);
   s = await snap();
   check(`${lang} · essai : « ${W.sample} 1 000 · … ${W.render} … », barre figée, tuile en cours`, (s.c[0] || '').startsWith(W.sample) && s.c[0].includes(W.render) && (s.bar || '').includes('b-frozen') && s.running, s);
-  check(`${lang} · essai : « ${W.resumesIn} ≈ … » et puce « LORA · ROSA · ${W.chipSample} »`, s.c.some((x) => x.startsWith(W.resumesIn)) && (s.chip || '').endsWith(W.chipSample), s);
+  check(`${lang} · essai : « ${W.resumesIn} ≈ … » et puce « LORA · JADE · ${W.chipSample} »`, s.c.some((x) => x.startsWith(W.resumesIn)) && (s.chip || '').endsWith(W.chipSample), s);
   await look('essai', lang, { primary: 0 });
   // la fin de l'essai, suivie de près : la durée disparaît sous une seconde, jamais « ≈ 0 S »
   const zero = await until(`(() => { const p = [...document.querySelectorAll('#view-train .tr-c-part')].map((n) => n.textContent); if (p.some((t) => /≈ 0 S$/.test(t))) return 'zéro'; return p[0] && !p[0].startsWith(${J(W.sample)}) ? 'fini' : null; })()`, 30000, 50);
   check(`${lang} · essai : jusqu’à sa fin, jamais « ${W.resumesIn} ≈ 0 S »`, zero === 'fini', zero);
   // pause : par le bouton de l'écran, après l'essai
-  await waitState(ids.rosa, `s.state === 'entrainement' && s.step >= 1030`, 60000);
+  await waitState(ids.jade, `s.state === 'entrainement' && s.step >= 1030`, 60000);
   await ev(`(document.querySelector('#view-train [data-act="pause"]').click(), 1)`);
-  check(`${lang} · pause : atteinte par le bouton`, !!(await waitState(ids.rosa, `s.state === 'pause'`, 30000)), await getState(ids.rosa));
+  check(`${lang} · pause : atteinte par le bouton`, !!(await waitState(ids.jade, `s.state === 'pause'`, 30000)), await getState(ids.jade));
   await pausePage(lang);
 }
 
@@ -813,38 +815,40 @@ async function pausePage(lang) {
   await settle(400);
   const s = await snap();
   check(`${lang} · pause : « ${W.pauseAt} … · ${W.paused} », barre grise`, (s.c[0] || '').startsWith(W.pauseAt) && s.c[0].endsWith(W.paused) && (s.bar || '').includes('b-paused'), s);
-  check(`${lang} · pause : [${W.bResume}] [${W.bStop}], puce « LORA · ROSA · ${W.chipPaused} »`, s.acts.map((a) => a.text).join('|') === `${W.bResume}|${W.bStop}` && (s.chip || '').endsWith(W.chipPaused), s);
+  check(`${lang} · pause : [${W.bResume}] [${W.bStop}], puce « LORA · JADE · ${W.chipPaused} »`, s.acts.map((a) => a.text).join('|') === `${W.bResume}|${W.bStop}` && (s.chip || '').endsWith(W.chipPaused), s);
   // ÉVÈNEMENTS dit « Pause au pas … », comme la ligne C — jamais « Arrêt au pas » pour une pause
   check(`${lang} · pause : ÉVÈNEMENTS se termine par « ${W.evPaused} … », sans « ${W.evStopped} »`, s.events.some((e) => e.startsWith(W.evPaused)) && !s.events.some((e) => e.startsWith(W.evStopped)), s.events.slice(-4));
   await look('pause', lang, { primary: 0 });
-  await proposalPass(lang, ids.rosa, 'pause', 0);
+  await proposalPass(lang, ids.jade, 'pause', 0);
 }
 
-/** Rosa en anglais : la fenêtre a été rechargée pendant la pause ; reprise, en cours, essai, fin. */
-async function rosaSecondHalf(lang) {
+/** Jade en anglais : la fenêtre a été rechargée pendant la pause ; reprise, en cours, essai, fin. */
+async function jadeSecondHalf(lang) {
   const W = WORDS[lang];
-  await open(ids.rosa);
+  await open(ids.jade);
   await pausePage(lang);
   await ev(`(document.querySelector('#view-train [data-act="resume"]').click(), 1)`);
-  check(`${lang} · reprise par le bouton : repart du point de contrôle`, !!(await waitState(ids.rosa, `s.state === 'entrainement' && s.step > s.resumedFrom && s.resumedFrom >= 1000`, 60000)), await getState(ids.rosa));
-  await waitState(ids.rosa, `s.state === 'entrainement' && s.step >= 1180`, 60000);
+  check(`${lang} · reprise par le bouton : repart du point de contrôle`, !!(await waitState(ids.jade, `s.state === 'entrainement' && s.step > s.resumedFrom && s.resumedFrom >= 1000`, 60000)), await getState(ids.jade));
+  await waitState(ids.jade, `s.state === 'entrainement' && s.step >= 1180`, 60000);
   await settle(1200);
   let s = await snap();
   check(`${lang} · en cours : ligne d’état complète`, s.c[0] === W.training && s.c.some((x) => x.includes(W.left)) && s.c.some((x) => x.startsWith(W.ends)) && s.c.some((x) => x.includes(W.last)), s.c);
   check(`${lang} · en cours : la courbe et les essais sont revenus après le rechargement de la fenêtre`, s.tilesHave >= 2 && s.big === 'video' && s.cks.length >= 4 && s.events.includes(W.note), s);
   await look('en-cours', lang, { primary: 0 });
-  check(`${lang} · essai : atteint`, !!(await waitState(ids.rosa, `s.state === 'essai' && s.sampleStep && s.sampleStep.n >= 2`, 120000)), await getState(ids.rosa));
+  check(`${lang} · essai : atteint`, !!(await waitState(ids.jade, `s.state === 'essai' && s.sampleStep && s.sampleStep.n >= 2`, 120000)), await getState(ids.jade));
   await settle(700);
   s = await snap();
   check(`${lang} · essai : « ${W.sample} 1,500 · ${W.render} … »`, (s.c[0] || '').startsWith(W.sample) && s.c[0].includes(W.render) && s.running, s.c);
   await look('essai', lang, { primary: 0 });
   // la fin : la puce dit FINI tant que l'écran n'a pas été rouvert
   await ev(`(window.__mia.app.goHome(), 1)`);
-  check(`${lang} · fin : Rosa va au bout`, !!(await waitState(ids.rosa, `s.state === 'fini'`, 240000)), await getState(ids.rosa));
-  check(`${lang} · fin : puce « LORA · ROSA · ${W.chipDone} » tant que l’écran n’est pas ouvert`, !!(await until(`(document.querySelector('#tb-train .tr-chip-txt').textContent || '').endsWith(${J(W.chipDone)})`, 8000)), (await snap()).chip);
+  check(`${lang} · fin : Jade va au bout`, !!(await waitState(ids.jade, `s.state === 'fini'`, 240000)), await getState(ids.jade));
+  check(`${lang} · fin : puce « LORA · JADE · ${W.chipDone} » tant que l’écran n’est pas ouvert`, !!(await until(`(document.querySelector('#tb-train .tr-chip-txt').textContent || '').endsWith(${J(W.chipDone)})`, 8000)), (await snap()).chip);
   await ev(`(document.getElementById('tb-train').click(), 1)`);
-  await until(`window.__mia.state.view === 'train' && (document.querySelector('#view-train .tr-run .tr-title') || {}).textContent === 'Rosa'`, 8000);
-  await donePage(lang, ids.rosa, 'Rosa', 'video');
+  await until(`window.__mia.state.view === 'train' && !!document.querySelector('#view-train .tr-list .tr-row[data-id=${J(ids.jade)}]')`, 8000);
+  await ev(`(document.querySelector('#view-train .tr-list .tr-row[data-id=${J(ids.jade)}]').click(), 1)`);
+  await until(`window.__mia.state.view === 'train' && (document.querySelector('#view-train .tr-run .tr-title') || {}).textContent === 'Jade'`, 8000);
+  await donePage(lang, ids.jade, 'Jade', 'video');
   check(`${lang} · fin : puce revenue à « ${W.rest} » une fois l’écran ouvert`, !!(await until(`document.querySelector('#tb-train .tr-chip-txt').textContent === ${J(W.rest)}`, 8000)), (await snap()).chip);
 }
 
@@ -888,8 +892,8 @@ try {
   const setRoot = path.join(path.dirname(info.dataDir), 'jeu-de-test');
   const imgs = {
     full: makeSet(path.join(setRoot, 'douze'), { n: 12, prefix: 'img' }),
-    rosa: makeSet(path.join(setRoot, 'rosa'), { n: 32, prefix: 'rosa' }),
-    partial: makeSet(path.join(setRoot, 'lena'), { n: 12, captions: 9, small: 2, tiny: 1, other: 2, prefix: 'lena' })
+    jade: makeSet(path.join(setRoot, 'jade'), { n: 32, prefix: 'jade' }),
+    partial: makeSet(path.join(setRoot, 'emma'), { n: 12, captions: 9, small: 2, tiny: 1, other: 2, prefix: 'emma' })
   };
 
   const [l1, l2] = [LANGS[0], LANGS[1] || null];
@@ -909,27 +913,27 @@ try {
   log(`${l1} : erreur, fin, arrêt…`);
   await errorPage(l1);
   s = await snap();
-  check(`${l1} · puce : « LORA · AIDA · ${WORDS[l1].chipDone} » (fini pas encore vu)`, (s.chip || '') === `LORA · AIDA · ${WORDS[l1].chipDone}`, s.chip);
-  await donePage(l1, ids.aida, 'Aida');
-  await tryBoard(l1, ids.aida, 'Aida', 'aida woman');
+  check(`${l1} · puce : « LORA · ZOE · ${WORDS[l1].chipDone} » (fini pas encore vu)`, (s.chip || '') === `LORA · ZOE · ${WORDS[l1].chipDone}`, s.chip);
+  await donePage(l1, ids.zoe, 'Zoe');
+  await tryBoard(l1, ids.zoe, 'Zoe', 'zoe woman');
   await longName(l1, true);
   await stopPage(l1);
   await backToBoard(l1);
-  log(`${l1} : Rosa — chargement, en cours, essai, pause…`);
-  await rosaFirstHalf(l1);
+  log(`${l1} : Jade — chargement, en cours, essai, pause…`);
+  await jadeFirstHalf(l1);
   if (l2) {
     log(`${l2} : rechargement de la fenêtre pendant la pause…`);
     await setLang(l2);
     await setViewport(...SIZES[0]);
     s = await snap();
-    check(`${l2} · rechargement de la fenêtre : la puce retrouve l’entraînement en pause`, (s.chip || '') === `LORA · ROSA · ${WORDS[l2].chipPaused}`, s.chip);
+    check(`${l2} · rechargement de la fenêtre : la puce retrouve l’entraînement en pause`, (s.chip || '') === `LORA · JADE · ${WORDS[l2].chipPaused}`, s.chip);
     await listAndDraft(l2);
     await errorPage(l2);
     await longName(l2, false);
-    log(`${l2} : Rosa — pause, reprise, en cours, essai, fin…`);
-    await rosaSecondHalf(l2);
+    log(`${l2} : Jade — pause, reprise, en cours, essai, fin…`);
+    await jadeSecondHalf(l2);
   } else {
-    await ev(`window.mia.train.control(${J(ids.rosa)}, 'stop')`);
+    await ev(`window.mia.train.control(${J(ids.jade)}, 'stop')`);
   }
   check('aucune erreur dans la console de la page', pageErrors.length === 0, pageErrors.slice(0, 5));
 } catch (err) {

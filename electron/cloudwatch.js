@@ -1,5 +1,5 @@
 'use strict';
-// La veille des modèles en ligne (SPEC §23.8, demande de Quentin du 25/11) : Mia repère les modèles que Higgsfield
+// La veille des modèles en ligne (SPEC §23.8, demande de l’utilisateur du 25/11) : Mia repère les modèles que Higgsfield
 // ajoute et que son catalogue ne connaît pas, les montre sur l'accueil (« 3 nouveaux modèles en ligne ») et les
 // installe d'un clic, sans attendre une nouvelle version de Mia.
 //

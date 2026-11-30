@@ -765,8 +765,8 @@ export function remoteText(st) {
 
 /**
  * Ce qui retient un calcul derrière un entraînement de LoRA (SPEC §8.7), sans le « En file : » du moteur (le bloc et
- * la file disent déjà « En file ») : « Entraînement « Rosa » en cours (fin vers 3 h 40) », « Attend de la place à
- * côté de l’entraînement « Plumo » : il faut ≈ 29 Go, 40 sont libres moins 16 de marge ». '' sans raison.
+ * la file disent déjà « En file ») : « Entraînement « Jade » en cours (fin vers 3 h 40) », « Attend de la place à
+ * côté de l’entraînement « Pipo » : il faut ≈ 29 Go, 40 sont libres moins 16 de marge ». '' sans raison.
  */
 export function trainWaitText(st) {
   if (!st || !st.trainWait || !st.message) return '';
@@ -774,7 +774,7 @@ export function trainWaitText(st) {
   return m.charAt(0).toUpperCase() + m.slice(1);
 }
 
-/** « À côté de l’entraînement « Plumo » » : le calcul tourne à côté d'un entraînement de LoRA (SPEC §8.7), sinon ''. */
+/** « À côté de l’entraînement « Pipo » » : le calcul tourne à côté d'un entraînement de LoRA (SPEC §8.7), sinon ''. */
 export function besideText(st) {
   return st && st.beside && st.kind === 'running' ? t('run.st.beside', { name: st.beside }) : '';
 }
@@ -986,7 +986,31 @@ export async function cancelJob(jobId) {
 }
 
 // Le bouton « Lancer » d'un bloc émet node:run ; c'est ici qu'on parle au moteur.
+/**
+ * « Rendu : Esquisse » (27/11/2026) : le bouton « Générer » d'un bloc LTX lance alors l'aperçu du moteur (petite
+ * définition, premières secondes). Vrai seulement si le réglage vaut pour le modèle du bloc (catalogue : `families`).
+ */
+export function wantsDraft(nodeId) {
+  const type = typeOf(nodeId);
+  const node = editor()?.getNode?.(nodeId);
+  const p = (type?.params || []).find((x) => x.id === 'render');
+  if (!p || !node || node.params?.render !== 'draft' || !type.modes?.includes('preview')) return false;
+  const mp = (type.params || []).find((x) => x.kind === 'model' && !(x.caps || []).includes('lora'));
+  const v = mp ? String(node.params?.[mp.id] ?? mp.default ?? 'auto') : 'auto';
+  if (v.startsWith('hf:')) return false;
+  let key = null;
+  if (v.startsWith('fam:')) key = v.slice(4);
+  else if (v !== 'auto' && v !== '') key = findModel(appState.inventory, v)?.baseKey || null;
+  else {
+    const cap = (mp?.caps || [])[0];
+    const def = cap ? appState.inventory?.capabilities?.[cap]?.default : null;
+    key = def ? (findModel(appState.inventory, def)?.baseKey || null) : null;
+  }
+  return !(key && Array.isArray(p.families) && !p.families.includes(key));
+}
+
 async function handleRun({ nodeId, mode } = {}) {
+  if (mode == null && wantsDraft(nodeId)) mode = 'preview';
   // un seul « Générer » : sans mode demandé, un bloc à deux modes calcule ses réglages tels quels (« final ») ;
   // l'aperçu (petite définition, plus court) ne part que quand un assistant le demande
   if (mode == null && typeOf(nodeId)?.modes?.includes('final')) mode = 'final';

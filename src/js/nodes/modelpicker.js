@@ -117,6 +117,7 @@ strings({
   'node.model.pickForMeUnmeasured': 'Mia garde la version compacte pour ce bloc : la pleine n’y a pas encore été essayée.',
   'node.model.blockedTitle': 'Modèle non proposé',
   'node.model.blockedNote': 'Recette non validée',
+  'node.model.best': 'Conseillée',
 }, {
   'node.model.auto': 'Auto',
   'node.model.autoSub': 'The best installed model for this block',
@@ -192,6 +193,7 @@ strings({
   'node.model.pickForMeUnmeasured': 'Mia keeps the compact version for this block: the full one has not been tried here yet.',
   'node.model.blockedTitle': 'Model not offered',
   'node.model.blockedNote': 'Recipe not validated',
+  'node.model.best': 'Recommended',
 });
 
 // ── données ──────────────────────────────────────────────────────────
@@ -221,8 +223,9 @@ export function modelsFor(caps = []) {
     && !(x.caps || []).every((c) => covered.has(c) || !caps.includes(c)));
   // reconnus mais pas proposés (`blocked` : recette non validée, SPEC §7) : ils n'ont aucune capacité, on les rattache
   // au bloc par leur famille (une de ses façons de faire est celle du bloc). Montrés grisés, avec leur raison.
-  const blocked = models.filter((m) => m.blocked && !m.hidden && m.license !== 'forbidden'
-    && (profileOf(m)?.workflows || []).some((wf) => caps.includes(wf.cap)));
+  // 27/11/2026 : plus montrés dans les listes (une ligne grisée qu'on ne peut pas choisir) ; ils restent dans la
+  // bibliothèque des modèles, avec leur raison. Une planche qui en garde un le voit toujours en alerte sur sa carte.
+  const blocked = [];
   return { ready, greyed, missing, blocked };
 }
 
@@ -261,6 +264,8 @@ export const blockedWhy = (m) => (m?.blocked ? tl(m.blocked.note || m.statusNote
 /** À droite d'une ligne de modèle : sa mémoire prévue, « Trop lourd » si elle dépasse la machine ; à défaut le poids du fichier. */
 function sideOf(m) {
   if (isTooBig(m)) return { text: t('node.model.tooBig'), over: true };
+  // une version d'une famille : la mémoire ne se dit que quand elle bloque (27/11/2026, le chiffre est dans la fiche)
+  if (m && m.version) return { text: '', over: false };
   return { text: memText(m) || sizeText(m.sizeGB), over: false };
 }
 
@@ -451,7 +456,12 @@ export function modelChips(m, param, { short = false } = {}) {
   const out = [];
   if (lims.has('seconds') && Array.isArray(lim.seconds)) out.push(t('node.model.chip.seconds', { n: lim.seconds[1] }));
   if (lims.has('resolutions') && Array.isArray(lim.resolutions) && lim.resolutions.length) {
-    out.push(t('node.model.chip.res', { n: lim.resolutions[lim.resolutions.length - 1] }));
+    const top = String(lim.resolutions[lim.resolutions.length - 1]);
+    // une image : le mot du réglage « Résolution » du bloc (« 1,5K »), pas « 1440P »
+    const img = (param?.caps || []).every((c) => c === 'text-to-image' || c === 'image-edit');
+    const opt = img ? types().flatMap((ty) => ty.params || []).filter((p) => p.id === 'resolution').flatMap((p) => p.options || [])
+      .find((o) => String(o.value) === top && /K$/i.test(tl(o.label))) : null;
+    out.push(opt ? tl(opt.label) : t('node.model.chip.res', { n: top }));
   }
   if (!short && lims.has('fps') && Array.isArray(lim.fps) && lim.fps.length === 1) out.push(t('node.model.chip.fps', { n: lim.fps[0] }));
   if (lims.has('audio') && lim.audio) out.push(t('node.model.chip.sound'));
@@ -465,7 +475,7 @@ export function modelPurpose(m) {
 }
 
 // ── les modèles du PC qui ne savent pas faire ce bloc, et où ils servent ─
-// (Quentin, 24/10 : « Pourquoi je vois pas LTX ? » dans Vidéo à partir de références.) Un modèle du même
+// (l’utilisateur, 24/10 : « Pourquoi je vois pas LTX ? » dans Vidéo à partir de références.) Un modèle du même
 // genre de résultat (vidéo, image retouchée…) qui manque au panneau doit y être, grisé, avec la raison.
 const OUTPUT_GROUPS = [
   ['image-to-video', 'text-to-video', '3d-to-real', 'guided-video', 'reference-to-video', 'character-performance'],
@@ -571,7 +581,8 @@ export function modelPicker({ param, value, onChange, base, lead = false }) {
       // la version et la mémoire qu'elle prendra ici d'abord (« PLEINE · ≈ 71 GO »), puis ce que le modèle sait faire ;
       // un modèle reconnu mais pas proposé : sa version et la raison, en alerte
       const chips = (m.blocked ? [v?.tag, t('node.model.blockedNote')]
-        : [v?.tag, memText(m), ...modelChips(m, param, { short: true })]).filter(Boolean);
+        : [m.version && m.version.recommended ? '' : v?.tag, m.version ? (isTooBig(m) ? t('node.model.tooBig') : '') : memText(m),
+          ...modelChips(m, param, { short: true })]).filter(Boolean);
       // espaces insécables : un mot ne se coupe pas en deux lignes, « · » ne commence jamais une ligne ; une puce
       // longue (« Complète (non distillée) ») garde ses espaces, sinon elle sort d'un bloc étroit
       cardChips.textContent = chips.map((c) => (String(c).length > 16 ? String(c) : String(c).replace(/ /g, '\u00a0'))).join('\u00a0· ');
@@ -882,6 +893,7 @@ export function modelPicker({ param, value, onChange, base, lead = false }) {
         el('span', { class: 'mp-main' },
           el('span', { class: 'mp-line' },
             el('span', { class: 'mp-name' }, title),
+            m.version && m.version.recommended && !pinnedRow ? el('span', { class: 'mp-badge' }, t('node.model.best')) : null,
             chips.length ? el('span', { class: 'mp-fam' }, chips.join(' · ')) : null),
           sub ? el('span', { class: 'mp-sub' }, sub) : null),
         el('span', { class: 'mp-side' }, side.text ? el('span', { class: `mp-size${side.over ? ' over' : ''}` }, side.text) : null, pin));
